@@ -56,6 +56,8 @@ group :development, :test do
   gem 'rubocop-rails-omakase', require: false
 
   gem 'factory_bot_rails'
+  # Statically typed factory methods [https://github.com/Verseth/ruby-factory_bot-sorbet]
+  gem 'factory_bot-sorbet', require: 'factory_bot/sorbet'
 
   gem 'cypress-on-rails'
 

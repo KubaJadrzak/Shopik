@@ -1,10 +1,11 @@
 # frozen_string_literal: true
+# typed: strict
 
 require 'test_helper'
 
 class ResignPaymentJobTest < ActiveJob::TestCase
   test 'resign payment in awaiting state and last updated more than 1 hour ago' do
-    payment = FactoryBot.create(:payment, state: 'new', updated_at: 1.day.ago)
+    payment = f.payment(:create, state: 'new', updated_at: 1.day.ago)
     payable = payment.payable
 
     ResignPaymentJob.perform_now
@@ -17,7 +18,7 @@ class ResignPaymentJobTest < ActiveJob::TestCase
   end
 
   test 'does not resign payment which was updated less than 1 hour ago' do
-    payment = FactoryBot.create(:payment, state: 'new', updated_at: Time.current)
+    payment = f.payment(:create, state: 'new', updated_at: Time.current)
     payable = payment.payable
 
     ResignPaymentJob.perform_now

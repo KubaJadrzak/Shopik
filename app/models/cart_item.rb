@@ -11,7 +11,10 @@ class CartItem < ApplicationRecord
 
   #: -> BigDecimal
   def unit_price
-    T.must(product).effective_price_for(T.must(cart).user)
+    item_product = product #: as !nil
+    item_cart = cart #: as !nil
+
+    item_product.effective_price_for(item_cart.user)
   end
 
   #: -> BigDecimal

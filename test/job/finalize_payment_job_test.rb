@@ -1,10 +1,11 @@
 # frozen_string_literal: true
+# typed: strict
 
 require 'test_helper'
 
 class FinalizePaymentJobTest < ActiveJob::TestCase
   test 'finalize payment which is executed and last updated more than 1 day ago' do
-    payment = FactoryBot.create(:payment, state: 'executed', updated_at: 10.days.ago)
+    payment = f.payment(:create, state: 'executed', updated_at: 10.days.ago)
     payable = payment.payable
 
     FinalizePaymentJob.perform_now
@@ -17,7 +18,7 @@ class FinalizePaymentJobTest < ActiveJob::TestCase
   end
 
   test 'does not finalize payment which was updated less than 1 day ago' do
-    payment = FactoryBot.create(:payment, state: 'executed', updated_at: Time.current)
+    payment = f.payment(:create, state: 'executed', updated_at: Time.current)
     payable = payment.payable
 
     FinalizePaymentJob.perform_now
