@@ -7,10 +7,6 @@ FactoryBot.define do
     password { 'example123' }
     password_confirmation { 'example123' }
     auto_renew { false }
-
-    after(:create) do |user|
-      create(:cart, user: user)
-    end
   end
 
   trait :with_auto_renew do

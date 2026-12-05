@@ -44,9 +44,8 @@ class Order < ApplicationRecord
       order_items.build(
         product:           cart_item.product,
         quantity:          cart_item.quantity,
-        price_at_purchase: cart_item.product&.price,
+        price_at_purchase: cart_item.unit_price,
       )
-      user&.cart_items&.destroy_all
     end
   end
 

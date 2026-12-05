@@ -14,13 +14,12 @@ Payment.destroy_all
 
 
 3.times do |i|
-  user = User.create!(
+  User.create!(
     email:                 "user#{i + 1}@example.com",
     password:              'password',
     password_confirmation: 'password',
     username:              "user#{i + 1}",
   )
-  user.create_cart!
 end
 
 Product.create!(

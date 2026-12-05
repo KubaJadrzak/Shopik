@@ -12,7 +12,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'CREATE should create order, delete cart_items and redirect_to new_payment_path' do
-    FactoryBot.create(:cart, :with_cart_item, user: @user)
+    FactoryBot.create(:cart_item, cart: @user.cart)
     post orders_path, params: {
       order: {
         email:            @user.email,
@@ -29,8 +29,48 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0.0, @user.cart.total_price
   end
 
+  test 'CREATE should charge membership price to user with active subscription' do
+    FactoryBot.create(:subscription, user: @user, state: 'Active')
+    socks = FactoryBot.create(:product, price: 11.99, membership_price: 9.59)
+    poster = FactoryBot.create(:product, price: 14.00, membership_price: nil)
+    FactoryBot.create(:cart_item, cart: @user.cart, product: socks, quantity: 3)
+    FactoryBot.create(:cart_item, cart: @user.cart, product: poster)
+    @user.reload
+
+    post orders_path, params: { order: { email: @user.email, shipping_address: 'Example Shipping Address' } }
+
+    order = ::Order.first
+    assert_equal BigDecimal('42.77'), order.total_price
+    assert_equal BigDecimal('9.59'), order.order_items.find_by(product: socks).price_at_purchase
+    assert_equal BigDecimal('14.00'), order.order_items.find_by(product: poster).price_at_purchase
+    assert_equal order.total_price, order.order_items.sum(BigDecimal(0), &:total_price)
+  end
+
+  test 'CREATE should charge regular price to user whose subscription is not active' do
+    FactoryBot.create(:subscription, user: @user, state: 'Expired')
+    socks = FactoryBot.create(:product, price: 11.99, membership_price: 9.59)
+    FactoryBot.create(:cart_item, cart: @user.cart, product: socks, quantity: 3)
+    @user.reload
+
+    post orders_path, params: { order: { email: @user.email, shipping_address: 'Example Shipping Address' } }
+
+    order = ::Order.first
+    assert_equal BigDecimal('35.97'), order.total_price
+    assert_equal BigDecimal('11.99'), order.order_items.first.price_at_purchase
+  end
+
+  test 'CREATE should keep cart_items if order cannot be saved' do
+    FactoryBot.create(:cart_item, cart: @user.cart, quantity: 2)
+    @user.reload
+
+    post orders_path, params: { order: { email: @user.email, shipping_address: '' } }
+
+    assert_redirected_to account_path
+    assert_equal 0, ::Order.count
+    assert_equal [2], @user.reload.cart_items.map(&:quantity)
+  end
+
   test 'CREATE should raise redirect_to account_path and show alert if cart is empty' do
-    FactoryBot.create(:cart, user: @user)
     post orders_path, params: {
       order: {
         email:            @user.email,

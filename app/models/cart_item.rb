@@ -7,10 +7,15 @@ class CartItem < ApplicationRecord
 
   validates :quantity, numericality: { only_integer: true, greater_than: 0 }
 
-  delegate :price, :title, to: :product
+  delegate :title, to: :product
+
+  #: -> BigDecimal
+  def unit_price
+    T.must(product).effective_price_for(T.must(cart).user)
+  end
 
   #: -> BigDecimal
   def total_price
-    T.must(product).price * quantity
+    unit_price * quantity
   end
 end

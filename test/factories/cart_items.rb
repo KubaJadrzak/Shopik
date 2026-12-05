@@ -2,7 +2,7 @@
 
 FactoryBot.define do
   factory :cart_item do
-    association :cart
+    cart { association(:user).cart }
     association :product
     quantity { 1 }
   end

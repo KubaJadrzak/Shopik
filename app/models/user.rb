@@ -15,6 +15,8 @@ class User < ApplicationRecord
   has_many :order_payments, through: :orders, source: :payments
   has_many :subscription_payments, through: :subscriptions, source: :payments
 
+  after_create :create_cart!
+
   delegate :cart_items, to: :cart
 
   broadcasts_refreshes
