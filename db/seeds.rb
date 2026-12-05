@@ -1,15 +1,7 @@
 # frozen_string_literal: true
 
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
-
+# Resets the application to a demo state: removes all existing records, then creates example users and products.
+# Load with bin/rails db:seed, or use bin/reset to rebuild the database from scratch first.
 
 User.destroy_all
 Product.destroy_all
@@ -21,85 +13,82 @@ Subscription.destroy_all
 Payment.destroy_all
 
 
-user = []
-
 3.times do |i|
-  new_user = User.create!(
+  user = User.create!(
     email:                 "user#{i + 1}@example.com",
     password:              'password',
     password_confirmation: 'password',
     username:              "user#{i + 1}",
   )
-  new_user.create_cart!
-  user << new_user
+  user.create_cart!
 end
 
 Product.create!(
-  title:            'Shopik T-shirt',
-  description:      'A comfy and stylish t-shirt featuring the iconic Shopik logo. Perfect for showing off your Shopik pride wherever you go.',
-  price:            29.99,
-  membership_price: 23.99,
-)
-
-Product.create!(
-  title:            'Shopik Mug',
-  description:      'Start your day right with a Shopik-themed mug. Ideal for sipping coffee or tea while coding.',
-  price:            12.50,
-  membership_price: 9.99,
-)
-
-Product.create!(
-  title:            'Shopik Hoodie',
-  description:      'Stay warm and cozy with the Shopik hoodie. A must-have for Shopik enthusiasts during those late-night coding sessions.',
-  price:            39.99,
-  membership_price: 31.99,
-)
-
-Product.create!(
-  title:            'Shopik Hat',
-  description:      'This stylish Shopik beanie will keep your head warm while showing your love for Shopik programming.',
-  price:            15.00,
-  membership_price: 11.99,
-)
-
-Product.create!(
-  title:            'Shopik Stickers',
-  description:      'Decorate your laptop, water bottle, or anywhere with these high-quality Shopik-themed stickers. Perfect for any Shopik fan.',
-  price:            3.99,
-  membership_price: 3.19,
-)
-
-Product.create!(
-  title:            'Shopik Keychain',
-  description:      'A durable Shopik-themed keychain that makes it easy to carry your love for Shopik everywhere you go.',
-  price:            7.49,
-  membership_price: 5.99,
-)
-
-Product.create!(
-  title:            'Shopik Socks',
-  description:      'Comfortable and warm Shopik socks to keep your feet cozy while you work on your next Shopik project.',
-  price:            9.99,
-  membership_price: 7.99,
-)
-
-Product.create!(
-  title:            'Shopik Poster',
-  description:      "Bring Shopik to your walls with this sleek, modern poster. Ideal for any Shopik developer's office or home.",
-  price:            14.00,
-  membership_price: 11.19,
-)
-
-Product.create!(
-  title:            'Shopik Tote Bag',
-  description:      'Show off your Shopik spirit with this eco-friendly, spacious tote bag. Perfect for carrying your laptop and other essentials.',
+  title:            'Classic Cotton T-Shirt',
+  description:      'A soft, midweight crew neck made from 100% organic cotton. Cut for a relaxed everyday fit.',
   price:            19.99,
   membership_price: 15.99,
 )
 
 Product.create!(
-  title:            'Shopik Phone Case',
-  description:      'Protect your phone with a Shopik-inspired case, designed to fit most modern smartphones while showing off your love for the language.',
-  price:            16.49,
-  membership_price: 13.19,
+  title:            'Pullover Hoodie',
+  description:      'A warm fleece-lined hoodie with a kangaroo pocket and an adjustable drawstring hood.',
+  price:            44.99,
+  membership_price: 35.99,
+)
+
+Product.create!(
+  title:            'Wool Beanie',
+  description:      'A ribbed knit beanie in a warm wool blend, with a fold-over cuff. One size fits most.',
+  price:            18.00,
+  membership_price: 14.40,
+)
+
+Product.create!(
+  title:            'Everyday Socks (3-Pack)',
+  description:      'Three pairs of breathable cotton-blend socks with cushioned soles and reinforced heels.',
+  price:            11.99,
+  membership_price: 9.59,
+)
+
+Product.create!(
+  title:            'Canvas Tote Bag',
+  description:      'A sturdy, roomy tote with reinforced handles and an inner pocket. Fits a laptop or a grocery run.',
+  price:            16.99,
+  membership_price: 13.59,
+)
+
+Product.create!(
+  title:            'Leather Keychain',
+  description:      'A full-grain leather loop with a solid metal ring that develops character with use.',
+  price:            9.99,
+  membership_price: 7.99,
+)
+
+Product.create!(
+  title:            'Ceramic Mug',
+  description:      'A 350 ml glazed stoneware mug with a comfortable handle. Dishwasher and microwave safe.',
+  price:            12.50,
+  membership_price: 9.99,
+)
+
+Product.create!(
+  title:            'Insulated Water Bottle',
+  description:      'A 750 ml double-walled stainless steel bottle that keeps drinks cold or hot for hours.',
+  price:            24.99,
+  membership_price: 19.99,
+)
+
+Product.create!(
+  title:            'Hardcover Notebook',
+  description:      'An A5 notebook with 192 dotted pages, a lay-flat binding, a ribbon marker and an elastic closure.',
+  price:            13.99,
+  membership_price: 11.19,
+)
+
+Product.create!(
+  title:            'Scented Soy Candle',
+  description:      'A hand-poured soy wax candle with notes of cedar and vanilla, in a reusable glass jar.',
+  price:            17.50,
+  membership_price: 14.00,
 )
