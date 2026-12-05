@@ -18,8 +18,9 @@ FileUtils.chdir APP_ROOT do
   # Install JavaScript dependencies
   system("yarn install --check-files")
 
-  puts "\n== Precompiling assets =="
-  system! "bin/rails assets:precompile"
+  puts "\n== Building assets =="
+  system! "yarn build"
+  system! "yarn build:css"
 
   # puts "\n== Copying sample files =="
   # unless File.exist?("config/database.yml")
