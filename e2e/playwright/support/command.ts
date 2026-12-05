@@ -81,7 +81,8 @@ export async function fillCardIframe(page: Page) {
 
 export async function withSavedPaymentMethod(page: Page) {
   await expect(page.getByText('Choose Payment Method')).toBeVisible()
-  await page.locator('#client').check();
+  await page.locator('#client').check()
+  // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(1000)
   await page.click('#pay_btn')
 
@@ -91,7 +92,7 @@ export async function createSavedPaymentMethod(page: Page) {
   await page.goto('/account')
   await page.getByRole('button', { name: 'Subscribe to Membership' }).click()
   await page.getByRole('button', { name: 'Go to Payment' }).click()
-  await page.getByRole('switch', { name: 'Save card information for future payments' }).check();
+  await page.getByRole('switch', { name: 'Save card information for future payments' }).check()
 
   await swpSuccess(page)
 
@@ -101,23 +102,23 @@ export async function createSavedPaymentMethod(page: Page) {
 }
 
 export async function iframe3Success(page: Page) {
-  await page.getByText('iFrame 3.0').click();
-  await page.getByText('Pay', { exact: true }).click();
-  await page.locator('#espagoFrame').contentFrame().locator('#test-cards-modal-btn').click();
-  await page.locator('#espagoFrame').contentFrame().getByText('0000 0002 000601/2029 CVV: 123').click();
+  await page.getByText('iFrame 3.0').click()
+  await page.getByText('Pay', { exact: true }).click()
+  await page.locator('#espagoFrame').contentFrame().locator('#test-cards-modal-btn').click()
+  await page.locator('#espagoFrame').contentFrame().getByText('0000 0002 000601/2029 CVV: 123').click()
   await page.locator('#espagoFrame').contentFrame().locator('#submit_payment').click()
-  await page.locator('#espagoFrame').contentFrame().locator('iframe[title="3D-Secure Authorization"]').contentFrame().getByText('Confirm', { exact: true }).click();
+  await page.locator('#espagoFrame').contentFrame().locator('iframe[title="3D-Secure Authorization"]').contentFrame().getByText('Confirm', { exact: true }).click()
   await expect(page.locator('#espagoFrame').contentFrame().getByText('Payment successful!')).toBeVisible({ timeout: 20_000 })
-  await page.locator('#espagoFrame').contentFrame().getByRole('button', { name: 'Back to shop' }).click();
+  await page.locator('#espagoFrame').contentFrame().getByRole('button', { name: 'Back to shop' }).click()
 }
 
 export async function iframe3Fail(page: Page) {
-  await page.getByText('iFrame 3.0').click();
-  await page.getByText('Pay', { exact: true }).click();
-  await page.locator('#espagoFrame').contentFrame().locator('#test-cards-modal-btn').click();
-  await page.locator('#espagoFrame').contentFrame().getByText('0000 0002 000612/2029 CVV: 683').click();
+  await page.getByText('iFrame 3.0').click()
+  await page.getByText('Pay', { exact: true }).click()
+  await page.locator('#espagoFrame').contentFrame().locator('#test-cards-modal-btn').click()
+  await page.locator('#espagoFrame').contentFrame().getByText('0000 0002 000612/2029 CVV: 683').click()
   await page.locator('#espagoFrame').contentFrame().locator('#submit_payment').click()
-  await page.locator('#espagoFrame').contentFrame().locator('iframe[title="3D-Secure Authorization"]').contentFrame().getByText('Confirm', { exact: true }).click();
+  await page.locator('#espagoFrame').contentFrame().locator('iframe[title="3D-Secure Authorization"]').contentFrame().getByText('Confirm', { exact: true }).click()
   await expect(page.locator('#espagoFrame').contentFrame().getByText('Payment declined!')).toBeVisible({ timeout: 20_000 })
-  await page.locator('#espagoFrame').contentFrame().getByRole('button', { name: 'Back to shop' }).click();
+  await page.locator('#espagoFrame').contentFrame().getByRole('button', { name: 'Back to shop' }).click()
 }

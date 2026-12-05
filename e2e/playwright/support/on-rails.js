@@ -17,12 +17,12 @@ const appScenario = (name, options = {}) => app(`scenarios/${  name}`, options)
 const appEval = (code) => app('eval', code)
 const appFactories = (options) => app('factory_bot', options)
 
-const appVcrInsertCassette = async (cassette_name, options) => {
+const appVcrInsertCassette = async (cassetteName, options) => {
   const context = await contextPromise
   if (!options) options = {}
 
   Object.keys(options).forEach(key => options[key] === undefined ? delete options[key] : {})
-  const response = await context.post('/__e2e__/vcr/insert', { data: [cassette_name,options] })
+  const response = await context.post('/__e2e__/vcr/insert', { data: [cassetteName,options] })
   expect(response.ok()).toBeTruthy()
   return response.body
 }

@@ -15,12 +15,12 @@ test.describe('Delete Saved Payment Method', () => {
 
     const espagoClientNumber = await appEval('SavedPaymentMethod.last.espago_client_id')
     await page.goto('/account')
-    await page.getByRole('link', { name: 'Saved Payment Methods' }).click();
-    await page.getByRole('link', { name: 'Saved Payment Method Details' }).click();
-    await expect(page.getByText(`Espago Client ID: ${espagoClientNumber}`)).toBeVisible();
+    await page.getByRole('link', { name: 'Saved Payment Methods' }).click()
+    await page.getByRole('link', { name: 'Saved Payment Method Details' }).click()
+    await expect(page.getByText(`Espago Client ID: ${espagoClientNumber}`)).toBeVisible()
 
     await page.getByText('Delete').click()
-    await expect(page.getByText('We have successfully deleted your Saved Payment Method!')).toBeVisible();
+    await expect(page.getByText('We have successfully deleted your Saved Payment Method!')).toBeVisible()
   })
 
 })

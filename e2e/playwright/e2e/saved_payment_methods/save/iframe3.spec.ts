@@ -13,7 +13,7 @@ test.describe('Saves Payment Method during iFrame 3.0 payment', () => {
     await page.goto('/account')
     await page.getByRole('button', { name: 'Subscribe to Membership' }).click()
     await page.getByRole('button', { name: 'Go to Payment' }).click()
-    await page.getByRole('switch', { name: 'Save card information for future payments' }).check();
+    await page.getByRole('switch', { name: 'Save card information for future payments' }).check()
 
     await iframe3Success(page)
 
@@ -23,8 +23,8 @@ test.describe('Saves Payment Method during iFrame 3.0 payment', () => {
 
     const espagoClientNumber = await appEval('SavedPaymentMethod.last.espago_client_id')
     await page.goto('/account')
-    await page.getByRole('link', { name: 'Saved Payment Methods' }).click();
-    await page.getByRole('link', { name: 'Saved Payment Method Details' }).click();
-    await expect(page.getByText(`Espago Client ID: ${espagoClientNumber}`)).toBeVisible();
+    await page.getByRole('link', { name: 'Saved Payment Methods' }).click()
+    await page.getByRole('link', { name: 'Saved Payment Method Details' }).click()
+    await expect(page.getByText(`Espago Client ID: ${espagoClientNumber}`)).toBeVisible()
   })
 })

@@ -1,8 +1,8 @@
-import { Controller } from "@hotwired/stimulus"
+import { Controller } from '@hotwired/stimulus'
 
 export default class extends Controller {
   static values = {
-    amount: String
+    amount: String,
   }
 
   connect() {
@@ -15,8 +15,8 @@ export default class extends Controller {
     if (window.google?.payments) return
 
     await new Promise((resolve, reject) => {
-      const script = document.createElement("script")
-      script.src = "https://pay.google.com/gp/p/js/pay.js"
+      const script = document.createElement('script')
+      script.src = 'https://pay.google.com/gp/p/js/pay.js'
       script.onload = resolve
       script.onerror = reject
       document.head.appendChild(script)
@@ -26,7 +26,7 @@ export default class extends Controller {
   get paymentsClient() {
     if (!this._paymentsClient) {
       this._paymentsClient = new google.payments.api.PaymentsClient({
-        environment: "TEST",
+        environment: 'TEST',
       })
     }
     return this._paymentsClient
@@ -45,7 +45,7 @@ export default class extends Controller {
   addGooglePayButton() {
     const button = this.paymentsClient.createButton({
       onClick: () => this.onGooglePayButtonClicked(),
-      buttonSizeMode: "fill",
+      buttonSizeMode: 'fill',
     })
 
     this.element.appendChild(button)
@@ -62,7 +62,7 @@ export default class extends Controller {
     const token =
       paymentData.paymentMethodData.tokenizationData.token
 
-    console.log("Google Pay token:", token)
+    console.log('Google Pay token:', token)
 
     document
       .querySelectorAll('input[name="payment_method"]')
@@ -92,17 +92,17 @@ export default class extends Controller {
       allowedPaymentMethods: [this.cardPaymentMethod()],
       transactionInfo: this.transactionInfo(),
       merchantInfo: {
-        merchantName: "Example Merchant",
+        merchantName: 'Example Merchant',
       },
     }
   }
 
   baseCardPaymentMethod() {
     return {
-      type: "CARD",
+      type: 'CARD',
       parameters: {
-        allowedAuthMethods: ["PAN_ONLY", "CRYPTOGRAM_3DS"],
-        allowedCardNetworks: ["VISA", "MASTERCARD"],
+        allowedAuthMethods: ['PAN_ONLY', 'CRYPTOGRAM_3DS'],
+        allowedCardNetworks: ['VISA', 'MASTERCARD'],
       },
     }
   }
@@ -111,10 +111,10 @@ export default class extends Controller {
     return {
       ...this.baseCardPaymentMethod(),
       tokenizationSpecification: {
-        type: "PAYMENT_GATEWAY",
+        type: 'PAYMENT_GATEWAY',
         parameters: {
-          gateway: "example",
-          gatewayMerchantId: "exampleGatewayMerchantId",
+          gateway: 'example',
+          gatewayMerchantId: 'exampleGatewayMerchantId',
         },
       },
     }
@@ -122,10 +122,10 @@ export default class extends Controller {
 
   transactionInfo() {
     return {
-      countryCode: "PL",
-      currencyCode: "PLN",
-      totalPriceStatus: "FINAL",
-      totalPrice: this.amountValue
+      countryCode: 'PL',
+      currencyCode: 'PLN',
+      totalPriceStatus: 'FINAL',
+      totalPrice: this.amountValue,
     }
   }
 }

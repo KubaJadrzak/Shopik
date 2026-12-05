@@ -13,9 +13,9 @@ test.describe('Subscription Retry with iFrame 3.0', () => {
 
   test('success', async ({ page }) => {
     await page.goto('/account')
-    await page.getByRole('link', { name: 'Subscriptions' }).click();
-    await page.getByRole('link', { name: 'Subscription Details' }).click();
-    await page.getByRole('button', { name: 'Retry Payment' }).click();
+    await page.getByRole('link', { name: 'Subscriptions' }).click()
+    await page.getByRole('link', { name: 'Subscription Details' }).click()
+    await page.getByRole('button', { name: 'Retry Payment' }).click()
 
     await iframe3Success(page)
 
@@ -26,9 +26,9 @@ test.describe('Subscription Retry with iFrame 3.0', () => {
 
   test('fail', async ({ page }) => {
     await page.goto('/account')
-    await page.getByRole('link', { name: 'Subscriptions' }).click();
-    await page.getByRole('link', { name: 'Subscription Details' }).click();
-    await page.getByRole('button', { name: 'Retry Payment' }).click();
+    await page.getByRole('link', { name: 'Subscriptions' }).click()
+    await page.getByRole('link', { name: 'Subscription Details' }).click()
+    await page.getByRole('button', { name: 'Retry Payment' }).click()
 
     await iframe3Fail(page)
 

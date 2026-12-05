@@ -13,9 +13,9 @@ test.describe('Subscription Retry with Secure Web Payment', () => {
 
   test('success', async ({ page }) => {
     await page.goto('/account')
-    await page.getByRole('link', { name: 'Subscriptions' }).click();
-    await page.getByRole('link', { name: 'Subscription Details' }).click();
-    await page.getByRole('button', { name: 'Retry Payment' }).click();
+    await page.getByRole('link', { name: 'Subscriptions' }).click()
+    await page.getByRole('link', { name: 'Subscription Details' }).click()
+    await page.getByRole('button', { name: 'Retry Payment' }).click()
 
     await swpSuccess(page)
 
@@ -26,9 +26,9 @@ test.describe('Subscription Retry with Secure Web Payment', () => {
 
   test('fail', async ({ page }) => {
     await page.goto('/account')
-    await page.getByRole('link', { name: 'Subscriptions' }).click();
-    await page.getByRole('link', { name: 'Subscription Details' }).click();
-    await page.getByRole('button', { name: 'Retry Payment' }).click();
+    await page.getByRole('link', { name: 'Subscriptions' }).click()
+    await page.getByRole('link', { name: 'Subscription Details' }).click()
+    await page.getByRole('button', { name: 'Retry Payment' }).click()
 
     await swpFail(page)
 

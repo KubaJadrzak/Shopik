@@ -1,30 +1,30 @@
-import { Controller } from "@hotwired/stimulus"
+import { Controller } from '@hotwired/stimulus'
 
 export default class extends Controller {
   static values = {
-    publicKey: String
+    publicKey: String,
   }
 
-  static targets = ["form", "formBtn", "paymentMethod", "saveCard"]
+  static targets = ['form', 'formBtn', 'paymentMethod', 'saveCard']
 
   connect() {
     this.loadEspagoMain()
       .then(() => this.loadIframe())
       .then(() => this.initializePayment())
-      .catch(error => console.error("Error:", error))
+      .catch(error => console.error('Error:', error))
   }
 
   loadEspagoMain() {
-    return this.loadScript("https://js.espago.com/espago-1.3.js")
+    return this.loadScript('https://js.espago.com/espago-1.3.js')
   }
 
   loadIframe() {
-    return this.loadScript("https://js.espago.com/iframe.js", {
+    return this.loadScript('https://js.espago.com/iframe.js', {
       async: true,
-      "data-id": "EspagoFrameScript",
-      "data-key": this.publicKeyValue,
-      "data-live": 'false',
-      "data-button": "Pay"
+      'data-id': 'EspagoFrameScript',
+      'data-key': this.publicKeyValue,
+      'data-live': 'false',
+      'data-button': 'Pay',
     })
   }
 
@@ -33,7 +33,7 @@ export default class extends Controller {
       const existing = document.querySelector(`script[src="${src}"]`)
       if (existing) return resolve()
 
-      const script = document.createElement("script")
+      const script = document.createElement('script')
       script.src = src
 
       Object.keys(attrs).forEach(key => {
@@ -55,7 +55,7 @@ export default class extends Controller {
   updatePaymentMethod() {
     const checked = this.paymentMethodTargets.find(r => r.checked)
     this.selectedPaymentMethod = checked ? checked.value : 'secure_web_page'
-    if (checked && checked.value.startsWith("cli")) {
+    if (checked && checked.value.startsWith('cli')) {
       this.saveCardTargets.forEach(c => {
         c.checked = false
         c.disabled = true
@@ -74,7 +74,7 @@ export default class extends Controller {
   processPayment() {
     this.updateForm()
     console.log(this.selectedPaymentMethod)
-    switch(this.selectedPaymentMethod) {
+    switch (this.selectedPaymentMethod) {
       case 'iframe':
         return showEspagoFrame()
       case 'iframe3':
@@ -85,11 +85,11 @@ export default class extends Controller {
   }
 
   updateForm() {
-    if (this.saveCard == true) {
-      const saveCardInput = document.createElement("input")
-      saveCardInput.type = "hidden"
-      saveCardInput.name = "cof"
-      saveCardInput.value = "storing"
+    if (this.saveCard === true) {
+      const saveCardInput = document.createElement('input')
+      saveCardInput.type = 'hidden'
+      saveCardInput.name = 'cof'
+      saveCardInput.value = 'storing'
       this.formTarget.appendChild(saveCardInput)
     }
   }
