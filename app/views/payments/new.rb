@@ -46,7 +46,7 @@ class Views::Payments::New < Views::Base
   #: -> void
   def payment_methods
     @saved_payment_methods.each do |saved_method|
-      payment_method_radio(id: 'client', value: saved_method.espago_client_id, label_for: 'iframe') do
+      payment_method_radio(id: saved_method.uuid, value: saved_method.espago_client_id) do
         "**** **** **** #{saved_method.last4} | #{saved_method.first_name} #{saved_method.last_name} | #{saved_method.company}"
       end
     end
@@ -64,10 +64,8 @@ class Views::Payments::New < Views::Base
     wallet_radio('apple_pay')
   end
 
-  # The saved payment method radios have always shared `id="client"` and pointed their labels at
-  # the iFrame radio; kept as is so the page behaves exactly as before.
-  #: (id: String, value: String, ?label_for: String, ?checked: bool) { -> String } -> void
-  def payment_method_radio(id:, value:, label_for: id, checked: false, &label_text)
+  #: (id: String, value: String, ?checked: bool) { -> String } -> void
+  def payment_method_radio(id:, value:, checked: false, &label_text)
     div(class: 'form-check') do
       input(
         class:   'form-check-input',
@@ -79,7 +77,7 @@ class Views::Payments::New < Views::Base
         data:    merge(PaymentController.payment_method_target_anchor, PaymentController.update_payment_method_on('change')),
       )
       whitespace
-      label(class: 'form-check-label', for: label_for, &label_text)
+      label(class: 'form-check-label', for: id, &label_text)
     end
   end
 

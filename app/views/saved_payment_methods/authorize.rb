@@ -32,7 +32,7 @@ class Views::SavedPaymentMethods::Authorize < Views::Base
       plain '.'
       br
       br
-      plain 'The transaction will be reversed immedietly afterwards and your funds returned to your bank account.'
+      plain 'The transaction will be reversed immediately afterwards and your funds returned to your bank account.'
       br
       br
       plain 'This is required in order to verify your card eligibility for Auto-Renew functionality.'

@@ -30,8 +30,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
         respond_with resource, location: after_inactive_sign_up_path_for(resource)
       end
     else
-      flash[:alert] = resource.errors.full_messages.join(', ')
-      redirect_to new_registration_path(resource_name)
+      render Views::Devise::Registrations::New.new(resource:), status: Devise.responder.error_status
     end
   end
 

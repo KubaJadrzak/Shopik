@@ -81,7 +81,7 @@ export async function fillCardIframe(page: Page) {
 
 export async function withSavedPaymentMethod(page: Page) {
   await expect(page.getByText('Choose Payment Method')).toBeVisible()
-  await page.locator('#client').check()
+  await page.getByRole('radio', { name: /^\*{4} \*{4} \*{4} \d{4}/ }).check()
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(1000)
   await page.click('#pay_btn')

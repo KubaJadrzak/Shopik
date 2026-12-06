@@ -11,6 +11,20 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     sign_in user
   end
 
+  test 'NEW should give every saved payment method radio its own id and label' do
+    f.saved_payment_method(:create, user: user)
+
+    get new_payment_path(payable_number: order.uuid)
+
+    assert_response :success
+    assert_equal 2, user.saved_payment_methods.count
+    user.saved_payment_methods.each do |saved_method|
+      assert_select 'input[type=radio][id=?][value=?]', saved_method.uuid, saved_method.espago_client_id, count: 1
+      assert_select 'label[for=?]', saved_method.uuid, count: 1
+    end
+    assert_select 'label[for=iframe]', text: 'iFrame', count: 1
+  end
+
   test 'CREATE should create  apple pay payment when apple pay payment method' do
     VCR.use_cassette('CREATE should create  apple pay payment when apple pay payment method') do
       post payments_path, params: {
