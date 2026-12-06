@@ -15,7 +15,7 @@ class Components::ProductCard < Components::Base
     div(class: 'col-lg-6 col-xl-4') do
       div(class: 'card mb-4', style: 'height: 360px') do
         img(
-          src:   image_url('default_product_image.svg'),
+          src:   image_url(image_source),
           alt:   @product.title,
           style: 'height: 160px; object-fit: contain;',
         )
@@ -29,6 +29,12 @@ class Components::ProductCard < Components::Base
   end
 
   private
+
+  #: -> String
+  def image_source
+    filename = @product.image_filename
+    filename.present? ? "products/#{filename}" : 'default_product_image.svg'
+  end
 
   #: -> void
   def card_footer

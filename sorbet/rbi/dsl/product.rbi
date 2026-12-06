@@ -684,6 +684,51 @@ class Product
     sig { void }
     def id_will_change!; end
 
+    sig { returns(T.nilable(::String)) }
+    def image_filename; end
+
+    sig { params(value: T.nilable(::String)).returns(T.nilable(::String)) }
+    def image_filename=(value); end
+
+    sig { returns(T::Boolean) }
+    def image_filename?; end
+
+    sig { returns(T.nilable(::String)) }
+    def image_filename_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def image_filename_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def image_filename_came_from_user?; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def image_filename_change; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def image_filename_change_to_be_saved; end
+
+    sig { params(from: T.nilable(::String), to: T.nilable(::String)).returns(T::Boolean) }
+    def image_filename_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def image_filename_in_database; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def image_filename_previous_change; end
+
+    sig { params(from: T.nilable(::String), to: T.nilable(::String)).returns(T::Boolean) }
+    def image_filename_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def image_filename_previously_was; end
+
+    sig { returns(T.nilable(::String)) }
+    def image_filename_was; end
+
+    sig { void }
+    def image_filename_will_change!; end
+
     sig { returns(T.nilable(::BigDecimal)) }
     def membership_price; end
 
@@ -787,6 +832,9 @@ class Product
     def restore_id_value!; end
 
     sig { void }
+    def restore_image_filename!; end
+
+    sig { void }
     def restore_membership_price!; end
 
     sig { void }
@@ -821,6 +869,12 @@ class Product
 
     sig { returns(T::Boolean) }
     def saved_change_to_id_value?; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def saved_change_to_image_filename; end
+
+    sig { returns(T::Boolean) }
+    def saved_change_to_image_filename?; end
 
     sig { returns(T.nilable([T.nilable(::BigDecimal), T.nilable(::BigDecimal)])) }
     def saved_change_to_membership_price; end
@@ -947,6 +1001,9 @@ class Product
 
     sig { returns(T::Boolean) }
     def will_save_change_to_id_value?; end
+
+    sig { returns(T::Boolean) }
+    def will_save_change_to_image_filename?; end
 
     sig { returns(T::Boolean) }
     def will_save_change_to_membership_price?; end

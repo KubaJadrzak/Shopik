@@ -26,6 +26,8 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'CREATE should create  apple pay payment when apple pay payment method' do
+    freeze_time
+
     VCR.use_cassette('CREATE should create  apple pay payment when apple pay payment method') do
       post payments_path, params: {
         payable_number: order.uuid,
@@ -67,6 +69,8 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'CREATE should create google pay payment when google pay payment method' do
+    freeze_time
+
     VCR.use_cassette('CREATE should create google pay payment when google pay payment method') do
       post payments_path, params: {
         payable_number: order.uuid,

@@ -27,6 +27,7 @@ Product.create!(
   description:      'A soft, midweight crew neck made from 100% organic cotton. Cut for a relaxed everyday fit.',
   price:            19.99,
   membership_price: 15.99,
+  image_filename:   'classic-cotton-t-shirt.jpg',
 )
 
 Product.create!(
@@ -34,6 +35,7 @@ Product.create!(
   description:      'A warm fleece-lined hoodie with a kangaroo pocket and an adjustable drawstring hood.',
   price:            44.99,
   membership_price: 35.99,
+  image_filename:   'pullover-hoodie.jpg',
 )
 
 Product.create!(
@@ -41,6 +43,7 @@ Product.create!(
   description:      'A ribbed knit beanie in a warm wool blend, with a fold-over cuff. One size fits most.',
   price:            18.00,
   membership_price: 14.40,
+  image_filename:   'wool-beanie.jpg',
 )
 
 Product.create!(
@@ -48,6 +51,7 @@ Product.create!(
   description:      'Three pairs of breathable cotton-blend socks with cushioned soles and reinforced heels.',
   price:            11.99,
   membership_price: 9.59,
+  image_filename:   'everyday-socks.jpg',
 )
 
 Product.create!(
@@ -55,6 +59,7 @@ Product.create!(
   description:      'A sturdy, roomy tote with reinforced handles and an inner pocket. Fits a laptop or a grocery run.',
   price:            16.99,
   membership_price: 13.59,
+  image_filename:   'canvas-tote-bag.jpg',
 )
 
 Product.create!(
@@ -62,6 +67,7 @@ Product.create!(
   description:      'A full-grain leather loop with a solid metal ring that develops character with use.',
   price:            9.99,
   membership_price: 7.99,
+  image_filename:   'leather-keychain.jpg',
 )
 
 Product.create!(
@@ -69,6 +75,7 @@ Product.create!(
   description:      'A 350 ml glazed stoneware mug with a comfortable handle. Dishwasher and microwave safe.',
   price:            12.50,
   membership_price: 9.99,
+  image_filename:   'ceramic-mug.jpg',
 )
 
 Product.create!(
@@ -76,6 +83,7 @@ Product.create!(
   description:      'A 750 ml double-walled stainless steel bottle that keeps drinks cold or hot for hours.',
   price:            24.99,
   membership_price: 19.99,
+  image_filename:   'insulated-water-bottle.jpg',
 )
 
 Product.create!(
@@ -83,6 +91,7 @@ Product.create!(
   description:      'An A5 notebook with 192 dotted pages, a lay-flat binding, a ribbon marker and an elastic closure.',
   price:            13.99,
   membership_price: 11.19,
+  image_filename:   'hardcover-notebook.jpg',
 )
 
 Product.create!(
@@ -90,4 +99,5 @@ Product.create!(
   description:      'A hand-poured soy wax candle with notes of cedar and vanilla, in a reusable glass jar.',
   price:            17.50,
   membership_price: 14.00,
+  image_filename:   'scented-soy-candle.jpg',
 )

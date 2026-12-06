@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_24_133252) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_002622) do
   create_table "cart_items", force: :cascade do |t|
     t.integer "cart_id", null: false
     t.integer "product_id", null: false
@@ -90,6 +90,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_24_133252) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.decimal "membership_price"
+    t.string "image_filename"
   end
 
   create_table "saved_payment_methods", force: :cascade do |t|
