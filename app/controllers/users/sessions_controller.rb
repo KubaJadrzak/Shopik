@@ -1,8 +1,14 @@
 # frozen_string_literal: true
 
 class Users::SessionsController < Devise::SessionsController
+  def new
+    super do |resource|
+      return render Views::Devise::Sessions::New.new(resource:)
+    end
+  end
+
   if Rails.env.test? || Rails.env.development?
-    skip_before_action :verify_authenticity_token
+    skip_before_action :verify_authenticity_token, only: :sign_in_before_test
 
     def sign_in_before_test
       user = User.first

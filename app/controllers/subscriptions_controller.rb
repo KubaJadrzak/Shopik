@@ -7,16 +7,18 @@ class SubscriptionsController < ApplicationController
 
   before_action :authenticate_user!
   before_action :set_subscription, only: %i[show retry_payment]
-  before_action :set_payments, only: [:show]
 
   #: -> void
   def new
-    @subscription = Subscription.new #: ::Subscription?
+    render Views::Subscriptions::New.new(subscription: Subscription.new, email: current_user.email)
   end
 
   #: -> void
   def show
-    @espago_public_key = ENV.fetch('ESPAGO_PUBLIC_KEY', nil) #: String?
+    subscription = @subscription
+    raise subscription_error! unless subscription
+
+    render Views::Subscriptions::Show.new(subscription:)
   end
 
   #: -> void
@@ -41,12 +43,7 @@ class SubscriptionsController < ApplicationController
 
   #: -> ::Subscription?
   def set_subscription
-    @subscription = Subscription.find_by(uuid: params[:uuid])
-  end
-
-  #: -> ActiveRecord::Relation?
-  def set_payments
-    @payments = @subscription&.payments #: ActiveRecord::Relation?
+    @subscription = Subscription.find_by(uuid: params[:uuid]) #: ::Subscription?
   end
 
 end

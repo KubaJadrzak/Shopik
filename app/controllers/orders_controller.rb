@@ -10,12 +10,15 @@ class OrdersController < ApplicationController
 
   #: -> void
   def new
-    @order = Order.new #: ::Order?
+    render Views::Orders::New.new(order: Order.new, email: current_user.email)
   end
 
   #: -> void
   def show
-    @payments = @order&.payments #: ActiveRecord::Relation?
+    order = @order
+    raise order_error! unless order
+
+    render Views::Orders::Show.new(order:)
   end
 
   #: -> void
@@ -44,19 +47,27 @@ class OrdersController < ApplicationController
 
   #: -> void
   def cancel
-    raise order_error! unless @order&.can_reverse_payment?
+    order = @order
+    payment = order&.last_payment
+    raise order_error! unless order && payment && order.can_reverse_payment?
+
+    render Views::Orders::Cancel.new(order:, payment:)
   end
 
   #: -> void
   def return
-    raise order_error! unless @order&.can_refund_payment?
+    order = @order
+    payment = order&.last_payment
+    raise order_error! unless order && payment && order.can_refund_payment?
+
+    render Views::Orders::Return.new(order:, payment:)
   end
 
   private
 
   #: -> void
   def set_order
-    @order = Order.includes(order_items: :product).find_by(uuid: params[:uuid])
+    @order = Order.includes(order_items: :product).find_by(uuid: params[:uuid]) #: ::Order?
   end
 
   #: -> Hash[Symbol, untyped]

@@ -4,6 +4,16 @@ class Users::RegistrationsController < Devise::RegistrationsController
   # Before Devise's default action runs, permit the username parameter
   before_action :configure_sign_up_params, only: [:create]
 
+  def new
+    super do |resource|
+      return render Views::Devise::Registrations::New.new(resource:)
+    end
+  end
+
+  def edit
+    render Views::Devise::Registrations::Edit.new(resource:, minimum_password_length: @minimum_password_length)
+  end
+
   def create
     build_resource(sign_up_params)
 

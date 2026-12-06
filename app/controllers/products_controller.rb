@@ -4,6 +4,9 @@
 class ProductsController < ApplicationController
 
   def index
-    @products = Product.all
+    render Views::Products::Index.new(
+      products:   Product.all,
+      membership: current_user&.active_subscription? || false,
+    )
   end
 end

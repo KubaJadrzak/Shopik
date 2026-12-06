@@ -8,27 +8,14 @@ class UsersController < ApplicationController
 
   #: -> void
   def account
-    @user = current_user #: ::User?
-    @section = params[:section] || 'orders' #: String?
-
-    case @section
-    when 'orders'
-      @orders = current_user.orders.includes(order_items: :product).order(created_at: :desc) #: ::ActiveRecord::Relation?
-    when 'subscriptions'
-      @subscriptions = current_user.subscriptions.order(created_at: :desc) #: ::ActiveRecord::Relation?
-    when 'saved_payment_methods'
-      @saved_payment_methods = current_user.saved_payment_methods.order(created_at: :desc) #: ::ActiveRecord::Relation?
-    else
-      @section = 'orders'
-      @orders = current_user.orders.includes(order_items: :product).order(created_at: :desc)
-    end
-
     UpdatePaymentStatusJob.perform_now
     FinalizePaymentJob.perform_now
     ResignPaymentJob.perform_now
     ResignOrderJob.perform_now
     ExpireSubscriptionJob.perform_now
     RenewSubscriptionJob.perform_now
+
+    render account_view(params[:section])
   end
 
   #: -> void
@@ -37,5 +24,20 @@ class UsersController < ApplicationController
 
     current_value = current_user.auto_renew
     current_user.update(auto_renew: !current_value)
+  end
+
+  private
+
+  #: (String?) -> Views::Users::Account
+  def account_view(section)
+    user = current_user
+    case section
+    when 'subscriptions'
+      Views::Users::Account.new(user:, section: 'subscriptions', subscriptions: user.subscriptions.order(created_at: :desc))
+    when 'saved_payment_methods'
+      Views::Users::Account.new(user:, section: 'saved_payment_methods', saved_payment_methods: user.saved_payment_methods.order(created_at: :desc))
+    else
+      Views::Users::Account.new(user:, section: 'orders', orders: user.orders.includes(order_items: :product).order(created_at: :desc))
+    end
   end
 end

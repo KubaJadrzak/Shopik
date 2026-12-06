@@ -12,19 +12,30 @@ class PaymentsController < ApplicationController
 
   #: -> void
   def new
-    raise payment_error! unless @payable
+    payable = @payable
+    raise payment_error! unless payable
 
-    espago_public_key
+    render Views::Payments::New.new(
+      payable:,
+      saved_payment_methods: @saved_payment_methods || [],
+      public_key:            espago_public_key,
+    )
   end
 
   #: -> void
-  def show; end
+  def show
+    payment = @payment
+    raise payment_error! unless payment
+
+    render Views::Payments::Show.new(payment:)
+  end
 
   #: -> void
   def iframe3
-    raise payment_error! unless @payment
+    payment = @payment
+    raise payment_error! unless payment
 
-    espago_public_key
+    render Views::Payments::Iframe3.new(payment:, public_key: espago_public_key)
   end
 
   #: -> void

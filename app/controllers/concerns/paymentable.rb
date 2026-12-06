@@ -157,9 +157,9 @@ module Paymentable
     PaymentProcessor::Check.new(@payment).process
   end
 
-  #: -> String?
+  #: -> String
   def espago_public_key
-    @espago_public_key = ENV.fetch('ESPAGO_PUBLIC_KEY') #: String?
+    ENV.fetch('ESPAGO_PUBLIC_KEY')
   end
 
   #: -> Hash[Symbol, String]

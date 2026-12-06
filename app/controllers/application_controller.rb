@@ -7,6 +7,8 @@ class ApplicationController < ActionController::Base
   include Pagy::Backend
 
   allow_browser versions: :modern
+  # Pages are Phlex views (app/views) that render Components::Layout themselves
+  layout false
   rescue_from PaymentError, with: :handle_payment_error
   rescue_from SavedPaymentMethodError, with: :handle_saved_payment_method_error
   rescue_from SubscriptionError, with: :handle_subscription_error

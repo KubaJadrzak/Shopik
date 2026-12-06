@@ -5,11 +5,15 @@ class SavedPaymentMethodsController < ApplicationController
   include Errors::SavedPaymentMethodErrors
 
   before_action :set_saved_payment_method, only: %i[show destroy authorize toggle_primary]
-  before_action :set_payments, only: %i[show]
   before_action :authenticate_user!
 
   #: -> void
-  def show; end
+  def show
+    saved_payment_method = @saved_payment_method
+    raise saved_payment_method_error! unless saved_payment_method
+
+    render Views::SavedPaymentMethods::Show.new(saved_payment_method:)
+  end
 
   #: -> void
   def destroy
@@ -29,9 +33,12 @@ class SavedPaymentMethodsController < ApplicationController
 
   #:-> void
   def authorize
-    return unless request.post?
+    saved_payment_method = @saved_payment_method
+    raise saved_payment_method_error! unless saved_payment_method
 
-    raise saved_payment_method_error! unless @saved_payment_method && !@saved_payment_method.mit?
+    return render Views::SavedPaymentMethods::Authorize.new(saved_payment_method:) unless request.post?
+
+    raise saved_payment_method_error! if saved_payment_method.mit?
 
     response = ::ClientProcessor::Authorize.new(@saved_payment_method).process
 
@@ -64,10 +71,5 @@ class SavedPaymentMethodsController < ApplicationController
   #: -> void
   def set_saved_payment_method
     @saved_payment_method = ::SavedPaymentMethod.includes(:payments).find_by(uuid: params[:uuid]) #: ::SavedPaymentMethod?
-  end
-
-  #: -> void
-  def set_payments
-    @payments = @saved_payment_method&.payments #: ActiveRecord::Relation?
   end
 end

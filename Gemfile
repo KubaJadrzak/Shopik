@@ -3,7 +3,7 @@
 source 'https://rubygems.org'
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem 'rails', '~> 8.0.2'
+gem 'rails', '~> 8.1.0'
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem 'propshaft'
 # Use sqlite3 as the database for Active Record
@@ -105,3 +105,8 @@ gem 'sorbet'
 gem 'tapioca'
 
 gem 'sofia'
+
+# Ruby views and components [https://www.phlex.fun]
+gem 'phlex-rails'
+# Typed Stimulus.js controllers paired with Phlex components [https://github.com/espago/phlex-stimulus]
+gem 'phlex-stimulus'
