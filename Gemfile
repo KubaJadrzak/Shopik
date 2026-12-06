@@ -82,7 +82,7 @@ group :test do
   gem 'database_cleaner-active_record'
 end
 
-gem 'devise'
+gem 'devise', '~> 5.0'
 
 gem 'pagy'
 

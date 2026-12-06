@@ -27,5 +27,8 @@ module Shopik
     # config.eager_load_paths << Rails.root.join("extras")
 
     config.active_job.queue_adapter = :sidekiq
+
+    # The app has no image attachments, so Active Storage needs no variant processor.
+    config.active_storage.variant_processor = :disabled
   end
 end
