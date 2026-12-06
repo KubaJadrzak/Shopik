@@ -239,6 +239,10 @@ a.text-reset:hover > .card {
   font-size: .8125rem;
 }
 
+.flash-message {
+  z-index: $zindex-toast;
+}
+
 pre {
   background-color: $zh-sand;
   padding: 1rem;
