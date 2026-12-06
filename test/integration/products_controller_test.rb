@@ -6,11 +6,11 @@ require 'test_helper'
 class ProductsControllerTest < ActionDispatch::IntegrationTest
 
   test 'INDEX should display the image of each product' do
-    f.product(:create, title: 'Ceramic Mug', image_filename: 'ceramic-mug.jpg')
+    f.product(:create, title: 'Ring Ceramic Vase', image_filename: 'ring-ceramic-vase.jpg')
 
     get products_path
 
-    assert_select 'img[alt="Ceramic Mug"][src*="products/ceramic-mug"]'
+    assert_select 'img[alt="Ring Ceramic Vase"][src*="products/ring-ceramic-vase"]'
   end
 
   test 'INDEX should display the placeholder image for product without image' do

@@ -81,7 +81,7 @@ class ApplePayController extends Controller<HTMLElement> {
     button.style.background = 'black'
     button.style.color = 'white'
     button.style.border = 'none'
-    button.style.borderRadius = '3px'
+    button.style.borderRadius = '0'
     button.style.fontSize = '16px'
     button.style.cursor = 'pointer'
 

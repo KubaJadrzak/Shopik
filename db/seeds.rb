@@ -23,81 +23,97 @@ Payment.destroy_all
 end
 
 Product.create!(
-  title:            'Classic Cotton T-Shirt',
-  description:      'A soft, midweight crew neck made from 100% organic cotton. Cut for a relaxed everyday fit.',
-  price:            19.99,
-  membership_price: 15.99,
-  image_filename:   'classic-cotton-t-shirt.jpg',
+  title:            'Washed Linen Duvet Cover',
+  description:      'A duvet cover in 100% washed linen with a soft, lived-in feel and a concealed button fastening. Double size.',
+  price:            89.99,
+  membership_price: 71.99,
+  image_filename:   'washed-linen-duvet-cover.jpg',
 )
 
 Product.create!(
-  title:            'Pullover Hoodie',
-  description:      'A warm fleece-lined hoodie with a kangaroo pocket and an adjustable drawstring hood.',
-  price:            44.99,
-  membership_price: 35.99,
-  image_filename:   'pullover-hoodie.jpg',
+  title:            'Ring Ceramic Vase',
+  description:      'A sculptural ring-shaped vase in matte, sand-coloured ceramic. Ideal for a single dried stem. Height 24 cm.',
+  price:            35.99,
+  membership_price: 28.79,
+  image_filename:   'ring-ceramic-vase.jpg',
 )
 
 Product.create!(
-  title:            'Wool Beanie',
-  description:      'A ribbed knit beanie in a warm wool blend, with a fold-over cuff. One size fits most.',
-  price:            18.00,
-  membership_price: 14.40,
-  image_filename:   'wool-beanie.jpg',
+  title:            'Cone Shade Table Lamp',
+  description:      'A table lamp with a cone-shaped cotton shade on a fluted black metal base. Height 40 cm.',
+  price:            69.99,
+  membership_price: 55.99,
+  image_filename:   'cone-shade-table-lamp.jpg',
 )
 
 Product.create!(
-  title:            'Everyday Socks (3-Pack)',
-  description:      'Three pairs of breathable cotton-blend socks with cushioned soles and reinforced heels.',
-  price:            11.99,
-  membership_price: 9.59,
-  image_filename:   'everyday-socks.jpg',
+  title:            'Washed Linen Cushion Cover',
+  description:      'A square cushion cover in washed linen with a hidden zip. 50 x 50 cm. Filling not included.',
+  price:            25.99,
+  membership_price: 20.79,
+  image_filename:   'washed-linen-cushion-cover.jpg',
 )
 
 Product.create!(
-  title:            'Canvas Tote Bag',
-  description:      'A sturdy, roomy tote with reinforced handles and an inner pocket. Fits a laptop or a grocery run.',
-  price:            16.99,
-  membership_price: 13.59,
-  image_filename:   'canvas-tote-bag.jpg',
+  title:            'Amber Wood Reed Diffuser',
+  description:      'A reed diffuser in tinted glass with a wooden collar and natural rattan reeds. Notes of amber and cedarwood. 200 ml.',
+  price:            29.99,
+  membership_price: 23.99,
+  image_filename:   'amber-wood-reed-diffuser.jpg',
 )
 
 Product.create!(
-  title:            'Leather Keychain',
-  description:      'A full-grain leather loop with a solid metal ring that develops character with use.',
+  title:            'Stoneware Dinner Plate',
+  description:      'A matte stoneware plate with a raised rim and a soft cream glaze. Ø 27 cm. Dishwasher safe.',
   price:            9.99,
   membership_price: 7.99,
-  image_filename:   'leather-keychain.jpg',
+  image_filename:   'stoneware-dinner-plate.jpg',
 )
 
 Product.create!(
-  title:            'Ceramic Mug',
-  description:      'A 350 ml glazed stoneware mug with a comfortable handle. Dishwasher and microwave safe.',
-  price:            12.50,
-  membership_price: 9.99,
-  image_filename:   'ceramic-mug.jpg',
+  title:            'Chunky Knit Throw',
+  description:      'A generous throw in a chunky ecru knit, made to drape over a chair or the end of the bed. 130 x 170 cm.',
+  price:            59.99,
+  membership_price: 47.99,
+  image_filename:   'chunky-knit-throw.jpg',
 )
 
 Product.create!(
-  title:            'Insulated Water Bottle',
-  description:      'A 750 ml double-walled stainless steel bottle that keeps drinks cold or hot for hours.',
-  price:            24.99,
-  membership_price: 19.99,
-  image_filename:   'insulated-water-bottle.jpg',
+  title:            'Stone-Effect Scented Candle',
+  description:      'A scented candle in a stone-effect ceramic holder, with notes of white flowers and cotton. 200 g.',
+  price:            22.99,
+  membership_price: 18.39,
+  image_filename:   'stone-effect-scented-candle.jpg',
 )
 
 Product.create!(
-  title:            'Hardcover Notebook',
-  description:      'An A5 notebook with 192 dotted pages, a lay-flat binding, a ribbon marker and an elastic closure.',
-  price:            13.99,
-  membership_price: 11.19,
-  image_filename:   'hardcover-notebook.jpg',
+  title:            'Textured Clay Vase',
+  description:      'A hand-shaped vase in raw-finish clay with an organic silhouette. Each piece is unique. Height 20 cm.',
+  price:            39.99,
+  membership_price: 31.99,
+  image_filename:   'textured-clay-vase.jpg',
 )
 
 Product.create!(
-  title:            'Scented Soy Candle',
-  description:      'A hand-poured soy wax candle with notes of cedar and vanilla, in a reusable glass jar.',
-  price:            17.50,
-  membership_price: 14.00,
-  image_filename:   'scented-soy-candle.jpg',
+  title:            'Ribbed Glass Tumbler',
+  description:      'A tumbler in clear glass with a fine ribbed pattern that catches the light. 300 ml.',
+  price:            6.99,
+  membership_price: 5.59,
+  image_filename:   'ribbed-glass-tumbler.jpg',
+)
+
+Product.create!(
+  title:            'Linen Napkins (Set of 4)',
+  description:      'Four washed linen napkins in soft, sun-faded tones, with a stitched hem. 45 x 45 cm each.',
+  price:            19.99,
+  membership_price: 15.99,
+  image_filename:   'linen-napkins.jpg',
+)
+
+Product.create!(
+  title:            'Cotton Terry Towel',
+  description:      'A soft, absorbent bath towel in 600 g/m² cotton terry, with a hanging loop. 70 x 140 cm.',
+  price:            19.99,
+  membership_price: 15.99,
+  image_filename:   'cotton-terry-towel.jpg',
 )

@@ -1,13 +1,246 @@
-$primary: #9B1111;
+$zh-ink: #1e1e1e;
+$zh-mute: #6f6a64;
+$zh-line: #e2dfda;
+$zh-sand: #f6f4f1;
+$zh-stone: #efece7;
+
+$primary: $zh-ink;
+$secondary: #7a736b;
+$success: #5a6b4e;
+$info: #5d6f78;
+$warning: #8c6a32;
+$danger: #9c4232;
+$light: $zh-sand;
+$dark: $zh-ink;
+
+$body-bg: #fff;
+$body-color: $zh-ink;
+$body-secondary-color: $zh-mute;
+$body-tertiary-bg: $zh-stone;
+$border-color: $zh-line;
+
+$font-family-sans-serif: "Helvetica Neue", Helvetica, Arial, sans-serif;
+$font-size-base: .875rem;
+$font-weight-bolder: 500;
+$headings-font-weight: 500;
+$h1-font-size: 1.75rem;
+$h2-font-size: 1.5rem;
+$h3-font-size: 1.25rem;
+$h4-font-size: 1rem;
+$h5-font-size: .9375rem;
+$h6-font-size: .875rem;
+
+$link-color: $zh-ink;
+$link-hover-color: $zh-mute;
+
+$border-radius: 0;
+$border-radius-sm: 0;
+$border-radius-lg: 0;
+$border-radius-xl: 0;
+$border-radius-xxl: 0;
+
+$box-shadow: none;
+$box-shadow-sm: none;
+$box-shadow-lg: none;
+$box-shadow-inset: none;
+
+$focus-ring-width: .125rem;
+$focus-ring-opacity: .2;
+$focus-ring-color: rgba($zh-ink, .2);
+
+$hr-color: $zh-line;
+$hr-opacity: 1;
+
+$btn-font-size: .75rem;
+$btn-font-size-sm: .6875rem;
+$btn-font-weight: 500;
+$btn-padding-y: .5625rem;
+$btn-padding-x: 1.5rem;
+$btn-padding-y-sm: .4375rem;
+$btn-padding-x-sm: 1rem;
+
+$input-bg: transparent;
+$input-border-color: #b5b0a9;
+$input-padding-x: 0;
+$input-focus-border-color: $zh-ink;
+$input-focus-box-shadow: none;
+$form-label-font-size: .75rem;
+$form-label-color: $zh-mute;
+$form-check-input-border: 1px solid #8a857f;
+$form-check-input-border-radius: 0;
+$form-check-input-focus-border: $zh-ink;
+
+$card-border-color: $zh-line;
+$card-cap-bg: transparent;
+
+$table-striped-bg: transparent;
+$table-border-color: $zh-line;
+$table-cell-padding-y: .75rem;
+
+$list-group-bg: transparent;
+$list-group-border-width: 0;
+$list-group-item-padding-x: 0;
+$list-group-item-padding-y: .625rem;
+$list-group-action-hover-bg: transparent;
+$list-group-action-active-bg: transparent;
+$list-group-action-color: $zh-ink;
+
+$badge-font-size: .625rem;
+$badge-font-weight: 500;
+$badge-padding-y: .5em;
+$badge-padding-x: .9em;
+
+$alert-border-width: 1px;
+
+$modal-content-border-color: $zh-line;
+$modal-backdrop-opacity: .3;
 
 @import 'bootstrap/scss/bootstrap';
 @import 'bootstrap-icons/font/bootstrap-icons';
 
 body {
-  background-color: #fdfdff !important;
+  letter-spacing: .01em;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+a {
+  text-underline-offset: .2em;
+  text-decoration-thickness: 1px;
 }
 
 .navbar-icon {
-  width: 50px;
-  height: 50px;
+  width: 30px;
+  height: 30px;
+}
+
+.navbar .badge {
+  font-size: .5625rem;
+  padding: .35em .6em;
+}
+
+.btn {
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.btn-success,
+.btn-secondary {
+  @include button-outline-variant($zh-ink);
+  --bs-btn-bg: #{$body-bg};
+}
+
+.form-control {
+  border-width: 0 0 1px;
+}
+
+.form-label {
+  margin-bottom: .25rem;
+}
+
+.card-header {
+  border-bottom-color: $zh-line;
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+
+  h1, h2, h3, h4, h5, h6 {
+    margin-bottom: 0;
+  }
+}
+
+.card-footer {
+  border-top-color: $zh-line;
+}
+
+.card-title {
+  font-size: .8125rem;
+  letter-spacing: .1em;
+}
+
+a.text-reset > .card {
+  transition: border-color .2s ease;
+}
+
+a.text-reset:hover > .card {
+  border-color: $zh-ink;
+}
+
+.product-card {
+  border: 0;
+
+  img {
+    transition: opacity .3s ease;
+  }
+
+  img:hover {
+    opacity: .92;
+  }
+
+  .card-title {
+    font-size: .8125rem;
+    font-weight: 400;
+    letter-spacing: .06em;
+    margin-bottom: .375rem;
+  }
+
+  .card-text {
+    color: $zh-mute;
+    font-size: .8125rem;
+  }
+
+  .card-body {
+    padding-bottom: .5rem;
+  }
+
+  .card-footer {
+    border-top: 0;
+    padding-top: 0;
+    padding-bottom: 1rem;
+  }
+}
+
+.table {
+  > thead th {
+    font-size: .6875rem;
+    font-weight: 400;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: $zh-mute;
+    border-bottom-color: $zh-ink;
+  }
+
+  > tbody > tr:last-child > * {
+    border-bottom-width: 0;
+  }
+}
+
+.list-group-item {
+  font-size: .75rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.list-group-item-action:hover,
+.list-group-item-action:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+
+.badge {
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.alert {
+  font-size: .8125rem;
+}
+
+pre {
+  background-color: $zh-sand;
+  padding: 1rem;
+  font-size: .75rem;
 }

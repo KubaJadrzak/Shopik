@@ -12,13 +12,16 @@ class Components::ProductCard < Components::Base
 
   #: -> void
   def view_template
-    div(class: 'col-lg-6 col-xl-4') do
-      div(class: 'card mb-4', style: 'height: 360px') do
-        img(
-          src:   image_url(image_source),
-          alt:   @product.title,
-          style: 'height: 160px; object-fit: contain;',
-        )
+    div(class: 'col-lg-6 col-xl-4 mb-4') do
+      div(class: 'card h-100 product-card') do
+        div(class: 'p-3 pb-0') do
+          img(
+            src:   image_url(image_source),
+            alt:   @product.title,
+            class: 'd-block w-100 rounded bg-body-tertiary',
+            style: 'aspect-ratio: 4 / 5; object-fit: cover;',
+          )
+        end
         div(class: 'card-body') do
           h6(class: 'card-title') { @product.title }
           p(class: 'card-text') { @product.description.truncate(120) }

@@ -57,7 +57,7 @@ class Views::Users::Account < Views::Base
   #: -> void
   def subscription_status
     div(class: 'mt-4 p-4 border rounded bg-light text-center') do
-      h5(class: 'mb-2', style: 'color: #9B111E;') { 'Membership' }
+      h5(class: 'mb-2') { 'Membership' }
       if @user.active_or_pending_subscription?
         p(class: 'mb-2 text-muted') { 'You have an active Membership subscription!' }
       else

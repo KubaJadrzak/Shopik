@@ -16,7 +16,7 @@ class Views::Subscriptions::New < Views::Base
         h5(class: 'mb-2 text-center') { 'Purchase Membership' }
         p(class: 'mb-4 text-center') { strong { 'Price: $4.99 / month ' } }
         p(class: 'mb-2') do
-          strong(style: 'color: #9B111E;') { 'Membership' }
+          strong { 'Membership' }
           plain ' grants you access to exclusive products as well as membership only discounts'
         end
         p(class: 'mb-4') do

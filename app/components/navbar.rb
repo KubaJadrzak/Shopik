@@ -39,7 +39,7 @@ class Components::Navbar < Components::Base
     count = @user.cart_quantity
     return if count <= 0
 
-    span(class: 'position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger') do
+    span(class: 'position-absolute top-0 start-100 translate-middle badge rounded-pill bg-dark') do
       count.to_s
     end
   end

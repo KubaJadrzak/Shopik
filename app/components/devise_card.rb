@@ -16,7 +16,7 @@ class Components::DeviseCard < Components::Base
       div(class: 'row justify-content-center') do
         div(class: @column) do
           div(class: 'card shadow-sm') do
-            div(class: 'card-header text-white text-center', style: 'background-color: #9B111E;') do
+            div(class: 'card-header text-center') do
               h3 { @title }
             end
             div(class: 'card-body', &)
