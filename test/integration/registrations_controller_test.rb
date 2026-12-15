@@ -4,7 +4,7 @@
 require 'test_helper'
 
 class RegistrationsControllerTest < ActionDispatch::IntegrationTest
-  test 'CREATE should give new user a cart they can add products to' do
+  test 'CREATE should let the new user add products to the cart' do
     product = f.product(:create)
 
     post user_registration_path, params: {
@@ -17,8 +17,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     }
     post add_to_cart_path(product), as: :turbo_stream
 
-    cart = User.find_by!(email: 'new.user@example.com').cart #: as !nil
-    assert_equal [product], cart.products
+    assert_equal [product], User.find_by!(email: 'new.user@example.com').cart_products
   end
 
   test 'CREATE should render the sign up form with the errors and entered values when sign up fails' do

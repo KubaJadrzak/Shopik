@@ -3,15 +3,20 @@
 
 class CartsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_cart, only: [:show]
 
   def show
-    render Views::Carts::Show.new(cart: @cart)
+    render Views::Carts::Show.new(user: current_user)
   end
 
-  private
+  def add_product
+    current_user.cart_products << Product.find(params[:product_id])
 
-  def set_cart
-    @cart = Cart.includes(cart_items: :product).find_by!(user_id: current_user.id)
+    redirect_to root_path, notice: 'Product added to cart!'
+  end
+
+  def remove_product
+    current_user.cart_products.delete(current_user.cart_products.find(params[:product_id]))
+
+    redirect_to cart_path, notice: 'Product removed from cart!'
   end
 end

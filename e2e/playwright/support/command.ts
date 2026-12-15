@@ -100,8 +100,6 @@ export async function placeOrder(page: Page) {
   await page.getByAltText('Cart').click()
   await expect(page.getByText('Your Cart')).toBeVisible()
   await page.getByText('Place Order').click()
-  await page.getByLabel('Shipping Address').fill('Shipping Address')
-  await page.getByRole('button', { name: 'Go to Payment' }).click()
 }
 
 export async function createSavedPaymentMethod(page: Page) {

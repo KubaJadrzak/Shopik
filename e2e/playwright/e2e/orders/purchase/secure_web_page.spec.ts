@@ -24,8 +24,6 @@ test.describe('Order Purchase with Secure Web Page', () => {
     await expect(page.getByText('Second Product')).toBeVisible()
 
     await page.getByText('Place Order').click()
-    await page.getByLabel('Shipping Address').fill('Shipping Address')
-    await page.getByRole('button', { name: 'Go to Payment' }).click()
 
     await swpSuccess(page)
 
@@ -44,8 +42,6 @@ test.describe('Order Purchase with Secure Web Page', () => {
     await expect(page.getByText('Second Product')).toBeVisible()
 
     await page.getByText('Place Order').click()
-    await page.getByLabel('Shipping Address').fill('Shipping Address')
-    await page.getByRole('button', { name: 'Go to Payment' }).click()
 
     await swpFail(page)
 

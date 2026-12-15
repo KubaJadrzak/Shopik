@@ -7,13 +7,13 @@ class OrderItem < ApplicationRecord
   belongs_to :product
 
   validates :quantity, presence: true
-  validates :price_at_purchase, presence: true
+  validates :price, presence: true
 
   delegate :title, to: :product
 
   sig { returns(BigDecimal) }
   def total_price
-    price_at_purchase * quantity
+    price * quantity
   end
 
 end

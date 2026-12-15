@@ -335,20 +335,19 @@ class User
   end
 
   module GeneratedAssociationMethods
-    sig { params(args: T.untyped, blk: T.untyped).returns(::Cart) }
-    def build_cart(*args, &blk); end
+    sig { returns(T::Array[T.untyped]) }
+    def cart_product_ids; end
 
-    sig { returns(T.nilable(::Cart)) }
-    def cart; end
+    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
+    def cart_product_ids=(ids); end
 
-    sig { params(value: T.nilable(::Cart)).void }
-    def cart=(value); end
+    # This method is created by ActiveRecord on the `User` class because it declared `has_and_belongs_to_many :cart_products`.
+    # 🔗 [Rails guide for `has_and_belongs_to_many` association](https://guides.rubyonrails.org/association_basics.html#the-has-and-belongs-to-many-association)
+    sig { returns(::Product::PrivateCollectionProxy) }
+    def cart_products; end
 
-    sig { params(args: T.untyped, blk: T.untyped).returns(::Cart) }
-    def create_cart(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(::Cart) }
-    def create_cart!(*args, &blk); end
+    sig { params(value: T::Enumerable[::Product]).void }
+    def cart_products=(value); end
 
     sig { returns(T::Array[T.untyped]) }
     def order_ids; end
@@ -377,12 +376,6 @@ class User
 
     sig { params(value: T::Enumerable[::Payment]).void }
     def payments=(value); end
-
-    sig { returns(T.nilable(::Cart)) }
-    def reload_cart; end
-
-    sig { void }
-    def reset_cart; end
 
     sig { returns(T::Array[T.untyped]) }
     def saved_payment_method_ids; end

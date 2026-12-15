@@ -5,13 +5,8 @@ class OrdersController < ApplicationController
   include Errors::OrderErrors
 
   before_action :authenticate_user!
-  before_action :ensure_cart_has_items, only: %i[new create]
+  before_action :ensure_cart_has_items, only: :create
   before_action :set_order, only: %i[show retry_payment cancel return]
-
-  #: -> void
-  def new
-    render Views::Orders::New.new(order: Order.new, email: current_user.email)
-  end
 
   #: -> void
   def show
@@ -24,17 +19,15 @@ class OrdersController < ApplicationController
   #: -> void
   def create
     @order = current_user.orders.new(
-      email:            order_params[:email],
-      shipping_address: order_params[:shipping_address],
-      total_price:      current_user.cart.total_price,
-      state:            'New',
-      ordered_at:       Time.current,
+      total_price: current_user.cart_total_price,
+      state:       'New',
+      ordered_at:  Time.current,
     )
-    @order.build_order_items_from_cart(current_user.cart)
+    @order.build_order_items(current_user.cart_quantities)
 
     raise order_error! unless @order.save
 
-    current_user.cart_items.destroy_all
+    current_user.cart_products.clear
     redirect_to new_payment_path(order_number: @order.uuid)
   end
 
@@ -70,13 +63,8 @@ class OrdersController < ApplicationController
     @order = Order.includes(order_items: :product).find_by(uuid: params[:uuid]) #: ::Order?
   end
 
-  #: -> Hash[Symbol, untyped]
-  def order_params
-    params.require(:order).permit(:email, :shipping_address)
-  end
-
   #: -> void
   def ensure_cart_has_items
-    raise order_error! if current_user.cart.empty?
+    raise order_error! if current_user.cart_products.empty?
   end
 end

@@ -11,14 +11,9 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     sign_in user
   end
 
-  test 'CREATE should create order, delete cart_items and redirect_to new_payment_path' do
-    f.cart_item(:create, cart: user.cart)
-    post orders_path, params: {
-      order: {
-        email:            user.email,
-        shipping_address: 'Example Shipping Address',
-      },
-    }
+  test 'CREATE should create order, clear the cart and redirect_to new_payment_path' do
+    user.cart_products << f.product(:create)
+    post orders_path
 
     order = ::Order.first #: as !nil
     assert_redirected_to new_payment_path(order_number: order.uuid)
@@ -26,42 +21,25 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_equal 10.00, order.total_price
     first_item = order.order_items.first #: as !nil
     assert first_item.title
-    assert_empty user.cart_items
-    cart = user.cart #: as !nil
-    assert_equal 0.0, cart.total_price
+    assert_empty user.reload.cart_products
+    assert_equal 0.0, user.cart_total_price
   end
 
   test 'CREATE should charge product price' do
     socks = f.product(:create, price: 11.99)
-    f.cart_item(:create, cart: user.cart, product: socks, quantity: 3)
-    user.reload
+    user.cart_products.push(socks, socks, socks)
 
-    post orders_path, params: { order: { email: user.email, shipping_address: 'Example Shipping Address' } }
+    post orders_path
 
     order = ::Order.first #: as !nil
     assert_equal BigDecimal('35.97'), order.total_price
     first_item = order.order_items.first #: as !nil
-    assert_equal BigDecimal('11.99'), first_item.price_at_purchase
-  end
-
-  test 'CREATE should keep cart_items if order cannot be saved' do
-    f.cart_item(:create, cart: user.cart, quantity: 2)
-    user.reload
-
-    post orders_path, params: { order: { email: user.email, shipping_address: '' } }
-
-    assert_redirected_to account_path
-    assert_equal 0, ::Order.count
-    assert_equal [2], user.reload.cart_items.map(&:quantity)
+    assert_equal BigDecimal('11.99'), first_item.price
+    assert_equal 3, first_item.quantity
   end
 
   test 'CREATE should raise redirect_to account_path and show alert if cart is empty' do
-    post orders_path, params: {
-      order: {
-        email:            user.email,
-        shipping_address: 'Example Shipping Address',
-      },
-    }
+    post orders_path
 
     assert_redirected_to account_path
     assert_equal 'We are experiencing an issue with your Order!', flash[:alert]
@@ -109,5 +87,4 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   def user
     @user ||= f.user(:create) #: User?
   end
-
 end

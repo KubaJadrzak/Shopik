@@ -34,9 +34,6 @@ module GeneratedPathHelpersModule
   def cancel_user_registration_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def cart_item_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def cart_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -53,9 +50,6 @@ module GeneratedPathHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def iframe3_payment_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def new_order_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def new_payment_path(*args); end
@@ -179,6 +173,9 @@ module GeneratedPathHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def rejected_payment_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def remove_from_cart_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def retry_payment_order_path(*args); end

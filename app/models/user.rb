@@ -7,20 +7,21 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
 
-  has_one :cart, dependent: :destroy
+  has_and_belongs_to_many :cart_products, class_name: 'Product', join_table: :cart_products
   has_many :orders, dependent: :destroy
   has_many :saved_payment_methods, dependent: :destroy
 
   has_many :payments, through: :orders
 
-  after_create :create_cart!
-
-  delegate :cart_items, to: :cart
-
   broadcasts_refreshes
 
+  #: -> Hash[Product, Integer]
+  def cart_quantities
+    cart_products.tally
+  end
+
   #: -> BigDecimal
-  def cart_quantity
-    cart_items.sum(:quantity)
+  def cart_total_price
+    cart_products.sum(BigDecimal(0), &:price)
   end
 end

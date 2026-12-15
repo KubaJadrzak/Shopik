@@ -4,6 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Shopik is a Rails 8.1 demo shop. Its real purpose is a complete integration with the Espago payment gateway: Secure Web Page, iFrame, iFrame 3.0, Google Pay, Apple Pay (simulated tokens), saved cards with CIT payments, refunds and reversals. Stack: Ruby 3.4.7, Node 24, SQLite, Redis (for Sidekiq), Hotwire, Phlex, Sorbet.
 
+This is a hobby project with no production data. Breaking and destructive changes are fine: schema changes that break existing records, dropped columns or tables, renamed states, and changed public IDs or routes. Don't add backwards-compatibility shims, data backfills or deprecation paths.
+
 ## Commands
 
 **Setup and running:**
@@ -26,7 +28,8 @@ Shopik is a Rails 8.1 demo shop. Its real purpose is a complete integration with
 ## Architecture
 
 ### Domain
-- `User` has one `Cart` (created in `after_create`) with `CartItem`s. Checkout turns the cart into an `Order` with `OrderItem`s.
+- There is no `Cart` model. The cart is `User has_and_belongs_to_many :cart_products` (class `Product`) through the `cart_products` join table, which has no model. Adding a product twice stores two rows: the quantity is the number of duplicate rows (`User#cart_quantities`). `CartsController`, `/cart` and `Views::Carts::Show` keep the cart name.
+- Clicking Place Order on the cart page (`OrdersController#create`) turns the cart into an `Order` with `OrderItem`s, whose `price` is frozen at that moment, and clears the cart. The payment page then shows these items. If the user abandons payment, the cart stays empty.
 - `User` has many `SavedPaymentMethod`s. These are Espago clients in state `CIT Verified`.
 - `Payment` belongs to an `Order` and optionally to a `SavedPaymentMethod`. The payment page is `/payments/new?order_number=ord_…`.
 - Public IDs are prefixed UUIDs (`ord_`, `pay_`, `sav_`) returned by `to_param` and used in routes (`param: :uuid`). Code dispatches on the prefix:

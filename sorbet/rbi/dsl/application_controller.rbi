@@ -27,7 +27,6 @@ class ApplicationController
     include ::Pagy::UrlHelpers
     include ::Pagy::Frontend
     include ::ApplicationHelper
-    include ::CartItemsHelper
     include ::CartsHelper
     include ::OrderItemsHelper
     include ::OrdersHelper

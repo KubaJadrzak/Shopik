@@ -25,8 +25,6 @@ test.describe('Order Purchase with Saved Payment Method', () => {
     await expect(page.getByText('Second Product')).toBeVisible()
 
     await page.getByText('Place Order').click()
-    await page.getByLabel('Shipping Address').fill('Shipping Address')
-    await page.getByRole('button', { name: 'Go to Payment' }).click()
 
     await withSavedPaymentMethod(page)
 
@@ -47,8 +45,6 @@ test.describe('Order Purchase with Saved Payment Method', () => {
     await expect(page.getByText('Second Product')).toBeVisible()
 
     await page.getByText('Place Order').click()
-    await page.getByLabel('Shipping Address').fill('Shipping Address')
-    await page.getByRole('button', { name: 'Go to Payment' }).click()
 
     await withSavedPaymentMethod(page)
 

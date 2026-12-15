@@ -579,51 +579,6 @@ class Order
     sig { void }
     def created_at_will_change!; end
 
-    sig { returns(::String) }
-    def email; end
-
-    sig { params(value: ::String).returns(::String) }
-    def email=(value); end
-
-    sig { returns(T::Boolean) }
-    def email?; end
-
-    sig { returns(T.nilable(::String)) }
-    def email_before_last_save; end
-
-    sig { returns(T.untyped) }
-    def email_before_type_cast; end
-
-    sig { returns(T::Boolean) }
-    def email_came_from_user?; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def email_change; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def email_change_to_be_saved; end
-
-    sig { params(from: ::String, to: ::String).returns(T::Boolean) }
-    def email_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def email_in_database; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def email_previous_change; end
-
-    sig { params(from: ::String, to: ::String).returns(T::Boolean) }
-    def email_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def email_previously_was; end
-
-    sig { returns(T.nilable(::String)) }
-    def email_was; end
-
-    sig { void }
-    def email_will_change!; end
-
     sig { returns(::Integer) }
     def id; end
 
@@ -763,9 +718,6 @@ class Order
     def restore_created_at!; end
 
     sig { void }
-    def restore_email!; end
-
-    sig { void }
     def restore_id!; end
 
     sig { void }
@@ -773,9 +725,6 @@ class Order
 
     sig { void }
     def restore_ordered_at!; end
-
-    sig { void }
-    def restore_shipping_address!; end
 
     sig { void }
     def restore_state!; end
@@ -798,12 +747,6 @@ class Order
     sig { returns(T::Boolean) }
     def saved_change_to_created_at?; end
 
-    sig { returns(T.nilable([::String, ::String])) }
-    def saved_change_to_email; end
-
-    sig { returns(T::Boolean) }
-    def saved_change_to_email?; end
-
     sig { returns(T.nilable([::Integer, ::Integer])) }
     def saved_change_to_id; end
 
@@ -821,12 +764,6 @@ class Order
 
     sig { returns(T::Boolean) }
     def saved_change_to_ordered_at?; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def saved_change_to_shipping_address; end
-
-    sig { returns(T::Boolean) }
-    def saved_change_to_shipping_address?; end
 
     sig { returns(T.nilable([::String, ::String])) }
     def saved_change_to_state; end
@@ -857,51 +794,6 @@ class Order
 
     sig { returns(T::Boolean) }
     def saved_change_to_uuid?; end
-
-    sig { returns(::String) }
-    def shipping_address; end
-
-    sig { params(value: ::String).returns(::String) }
-    def shipping_address=(value); end
-
-    sig { returns(T::Boolean) }
-    def shipping_address?; end
-
-    sig { returns(T.nilable(::String)) }
-    def shipping_address_before_last_save; end
-
-    sig { returns(T.untyped) }
-    def shipping_address_before_type_cast; end
-
-    sig { returns(T::Boolean) }
-    def shipping_address_came_from_user?; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def shipping_address_change; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def shipping_address_change_to_be_saved; end
-
-    sig { params(from: ::String, to: ::String).returns(T::Boolean) }
-    def shipping_address_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def shipping_address_in_database; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def shipping_address_previous_change; end
-
-    sig { params(from: ::String, to: ::String).returns(T::Boolean) }
-    def shipping_address_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def shipping_address_previously_was; end
-
-    sig { returns(T.nilable(::String)) }
-    def shipping_address_was; end
-
-    sig { void }
-    def shipping_address_will_change!; end
 
     sig { returns(::String) }
     def state; end
@@ -1132,9 +1024,6 @@ class Order
     def will_save_change_to_created_at?; end
 
     sig { returns(T::Boolean) }
-    def will_save_change_to_email?; end
-
-    sig { returns(T::Boolean) }
     def will_save_change_to_id?; end
 
     sig { returns(T::Boolean) }
@@ -1142,9 +1031,6 @@ class Order
 
     sig { returns(T::Boolean) }
     def will_save_change_to_ordered_at?; end
-
-    sig { returns(T::Boolean) }
-    def will_save_change_to_shipping_address?; end
 
     sig { returns(T::Boolean) }
     def will_save_change_to_state?; end

@@ -5,6 +5,6 @@ FactoryBot.define do
     association :order
     association :product
     quantity { 1 }
-    price_at_purchase { product.price }
+    price { product.price }
   end
 end

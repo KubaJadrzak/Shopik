@@ -34,9 +34,10 @@ class Components::Navbar < Components::Base
 
   #: -> void
   def cart_quantity
-    return unless @user&.cart
+    user = @user
+    return unless user
 
-    count = @user.cart_quantity
+    count = user.cart_products.size
     return if count <= 0
 
     span(class: 'position-absolute top-0 start-100 translate-middle badge rounded-pill bg-dark') do

@@ -3,24 +3,24 @@
 
 # The current user's cart.
 class Views::Carts::Show < Views::Base
-  #: (cart: ::Cart) -> void
-  def initialize(cart:)
-    @cart = cart
+  #: (user: ::User) -> void
+  def initialize(user:)
+    @user = user
   end
 
   #: -> void
   def view_template
     h5 { 'Your Cart' }
-    if @cart.cart_items.any?
+    if @user.cart_products.empty?
+      p { 'Your cart is empty.' }
+    else
       items
       div(class: 'd-flex justify-content-between align-items-center') do
         turbo_frame_tag 'cart_total_price' do
-          div { h5 { number_to_currency(@cart.total_price) } }
+          div { h5 { number_to_currency(@user.cart_total_price) } }
         end
-        a(class: 'btn btn-primary', href: new_order_path) { 'Place Order' }
+        button_to 'Place Order', orders_path, class: 'btn btn-primary'
       end
-    else
-      p { 'Your cart is empty.' }
     end
   end
 
@@ -37,18 +37,18 @@ class Views::Carts::Show < Views::Base
           th
         end
       end
-      tbody { @cart.cart_items.each { |cart_item| item_row(cart_item) } }
+      tbody { @user.cart_quantities.each { |product, quantity| item_row(product, quantity) } }
     end
   end
 
-  #: (::CartItem) -> void
-  def item_row(cart_item)
+  #: (::Product, Integer) -> void
+  def item_row(product, quantity)
     tr(class: 'align-middle') do
-      td { cart_item.title }
-      td { number_to_currency(cart_item.unit_price) }
-      td { cart_item.quantity.to_s }
+      td { product.title }
+      td { number_to_currency(product.price) }
+      td { quantity.to_s }
       td do
-        button_to cart_item_path(cart_item), method: :delete, class: 'btn' do
+        button_to remove_from_cart_path(product), method: :delete, class: 'btn' do
           i(class: 'bi bi-trash')
         end
       end

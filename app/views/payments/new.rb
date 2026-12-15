@@ -18,7 +18,9 @@ class Views::Payments::New < Views::Base
   def view_template
     render PaymentController.new(public_key: @public_key) do
       div(class: 'card p-4') do
-        h5(class: 'mb-4 text-center') { 'Choose Payment Method' }
+        h5(class: 'mb-4 text-center') { 'Order Summary' }
+        render Components::OrderItemsTable.new(order: @order)
+        h5(class: 'my-4 text-center') { 'Choose Payment Method' }
         span(class: 'mb-4 text-center') do
           plain 'You are about to pay '
           strong { number_to_currency(@order.total_price) }

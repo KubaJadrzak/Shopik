@@ -25,6 +25,18 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'label[for=iframe]', text: 'iFrame', count: 1
   end
 
+  test 'NEW should list the order items at the price they were ordered at' do
+    order_item = order.order_items.first #: as !nil
+    product = order_item.product #: as !nil
+    product.update!(price: 15.00)
+
+    get new_payment_path(order_number: order.uuid)
+
+    assert_response :success
+    rows = css_select('table tbody tr').map { |row| row.css('td').map(&:text) }
+    assert_equal [[product.title, '$10.00', '1', '$10.00'], ['Total', '', '', '$10.00']], rows
+  end
+
   test 'CREATE should create  apple pay payment when apple pay payment method' do
     freeze_time
 

@@ -34,9 +34,6 @@ module GeneratedUrlHelpersModule
   def cancel_user_registration_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def cart_item_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def cart_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -53,9 +50,6 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def iframe3_payment_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def new_order_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def new_payment_url(*args); end
@@ -179,6 +173,9 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def rejected_payment_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def remove_from_cart_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def retry_payment_order_url(*args); end

@@ -7,10 +7,8 @@ class Order < ApplicationRecord
   has_many :payments, -> { order(created_at: :desc) }, dependent: :destroy
 
 
-  validates :email, presence: true
   validates :total_price, presence: true
   validates :state, presence: true
-  validates :shipping_address, presence: true
   validates :ordered_at, presence: true
 
   before_create :generate_uuid
@@ -38,14 +36,10 @@ class Order < ApplicationRecord
     payments.first
   end
 
-  #: (Cart cart) -> void
-  def build_order_items_from_cart(cart)
-    cart.cart_items.each do |cart_item|
-      order_items.build(
-        product:           cart_item.product,
-        quantity:          cart_item.quantity,
-        price_at_purchase: cart_item.unit_price,
-      )
+  #: (Hash[Product, Integer] quantities) -> void
+  def build_order_items(quantities)
+    quantities.each do |product, quantity|
+      order_items.build(product:, quantity:, price: product.price)
     end
   end
 

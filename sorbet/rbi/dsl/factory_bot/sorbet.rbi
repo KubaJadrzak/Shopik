@@ -6,17 +6,6 @@
 
 
 module FactoryBot::Sorbet
-  sig { params(strategy: Symbol, args: T.anything, block: NilClass).returns(CartItem) }
-  sig do
-    type_parameters(:R)
-      .params(
-        strategy: Symbol,
-        args: T.anything,
-        block: T.proc.params(arg0: CartItem).returns(T.type_parameter(:R))
-      ).returns(T.type_parameter(:R))
-  end
-  def cart_item(strategy, *args, &block); end
-
   sig { params(strategy: Symbol, args: T.anything, block: NilClass).returns(Order) }
   sig do
     type_parameters(:R)

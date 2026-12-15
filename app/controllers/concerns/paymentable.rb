@@ -20,7 +20,7 @@ module Paymentable
     order_number = params[:order_number]
     raise payment_error! unless order_number.present?
 
-    @order = Order.find_by(uuid: order_number) #: ::Order?
+    @order = Order.includes(order_items: :product).find_by(uuid: order_number) #: ::Order?
   end
 
   #: -> void

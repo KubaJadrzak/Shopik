@@ -5,8 +5,6 @@
 
 User.destroy_all
 Product.destroy_all
-Cart.destroy_all
-CartItem.destroy_all
 Order.destroy_all
 OrderItem.destroy_all
 Payment.destroy_all

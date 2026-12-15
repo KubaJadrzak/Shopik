@@ -16,11 +16,10 @@ Rails.application.routes.draw do
   resources :products, only: [:index]
 
   resource :cart, only: [:show]
+  post   'cart/products/:product_id', to: 'carts#add_product',    as: :add_to_cart
+  delete 'cart/products/:product_id', to: 'carts#remove_product', as: :remove_from_cart
 
-  resources :cart_items, only: [:destroy]
-  post 'add_to_cart/:product_id', to: 'cart_items#create', as: 'add_to_cart'
-
-  resources :orders, param: :uuid, only: %i[new create show] do
+  resources :orders, param: :uuid, only: %i[create show] do
     member do
       post :retry_payment
       get  :cancel

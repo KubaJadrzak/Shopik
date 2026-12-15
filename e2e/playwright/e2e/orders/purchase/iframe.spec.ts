@@ -23,8 +23,10 @@ test.describe('Order Purchase with iFrame', () => {
     await expect(page.getByText('Second Product')).toBeVisible()
 
     await page.getByText('Place Order').click()
-    await page.getByLabel('Shipping Address').fill('Shipping Address')
-    await page.getByRole('button', { name: 'Go to Payment' }).click()
+
+    await expect(page.getByText('Order Summary')).toBeVisible()
+    await expect(page.getByRole('cell', { name: 'First Product' })).toBeVisible()
+    await expect(page.getByRole('cell', { name: 'Second Product' })).toBeVisible()
 
     await fillCardIframe(page)
 
@@ -45,8 +47,6 @@ test.describe('Order Purchase with iFrame', () => {
     await expect(page.getByText('Second Product')).toBeVisible()
 
     await page.getByText('Place Order').click()
-    await page.getByLabel('Shipping Address').fill('Shipping Address')
-    await page.getByRole('button', { name: 'Go to Payment' }).click()
 
     await fillCardIframe(page)
 
