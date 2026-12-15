@@ -113,6 +113,13 @@ a {
   text-decoration-thickness: 1px;
 }
 
+.wordmark {
+  font-size: 1.375rem;
+  font-weight: 300;
+  letter-spacing: .4em;
+  text-transform: uppercase;
+}
+
 .navbar-icon {
   width: 30px;
   height: 30px;
@@ -241,6 +248,216 @@ a.text-reset:hover > .card {
 
 .flash-message {
   z-index: $zindex-toast;
+}
+
+.simulated-google-pay {
+  width: 100%;
+  height: 40px;
+  padding: 12px 15% 10px;
+  border: 0;
+  border-radius: 4px;
+  background-color: #000;
+  box-shadow: inset 0 0 0 1px #757575;
+
+  &:hover {
+    background-color: #3c4043;
+  }
+
+  &:active {
+    background-color: #5f6368;
+  }
+
+  img {
+    display: block;
+    height: 100%;
+    margin: 0 auto;
+  }
+}
+
+.simulated-apple-pay {
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background-color: #000;
+  color: #fff;
+  font: 500 15.75px/40px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -.37px;
+
+  img {
+    height: 15px;
+    margin-left: 1px;
+    vertical-align: -3px;
+  }
+}
+
+.google-pay-sheet {
+  max-width: 400px;
+  font-family: "Google Sans", Roboto, Arial, sans-serif;
+  font-size: 14px;
+
+  .modal-content {
+    color: #202124;
+    border: 0;
+    border-radius: 8px;
+    box-shadow: 0 11px 15px -7px rgba(0, 0, 0, .2), 0 24px 38px 3px rgba(0, 0, 0, .14), 0 9px 46px 8px rgba(0, 0, 0, .12);
+  }
+}
+
+.google-pay-sheet-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid #dadce0;
+
+  img {
+    height: 22px;
+  }
+}
+
+.google-pay-sheet-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid #dadce0;
+
+  .bi {
+    width: 24px;
+    color: #5f6368;
+    font-size: 20px;
+    line-height: 1;
+    text-align: center;
+  }
+}
+
+.google-pay-sheet-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: #1a73e8;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.google-pay-sheet-muted {
+  color: #5f6368;
+  font-size: 12px;
+}
+
+.google-pay-sheet-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32px 24px 24px;
+}
+
+.google-pay-sheet-continue {
+  height: 36px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 4px;
+  background-color: #1a73e8;
+  color: #fff;
+  font-weight: 500;
+  letter-spacing: .25px;
+
+  &:hover {
+    background-color: #1b66c9;
+    box-shadow: 0 1px 2px rgba(60, 64, 67, .3), 0 1px 3px 1px rgba(60, 64, 67, .15);
+  }
+}
+
+.apple-pay-sheet {
+  max-width: 400px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  letter-spacing: normal;
+
+  .modal-content {
+    color: #000;
+    gap: 10px;
+    padding: 20px;
+    border: 0;
+    border-radius: 24px;
+    background-color: #fafafa;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+  }
+}
+
+.apple-pay-sheet-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+
+  img {
+    height: 20px;
+    filter: invert(1);
+  }
+}
+
+.apple-pay-sheet-cancel {
+  padding: 3px 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: #e3e3e3;
+  color: #000;
+  font-weight: 600;
+}
+
+.apple-pay-sheet-group {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 18px 17px;
+  border: 1px solid #e8e8e8;
+  border-radius: 11px;
+  background-color: #fff;
+}
+
+.apple-pay-sheet-card-art {
+  width: 37px;
+  height: 24px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #1a1f71, #3b5bdb);
+}
+
+.apple-pay-sheet-muted {
+  color: #8a8a8e;
+  font-size: 13px;
+}
+
+.apple-pay-sheet-total {
+  padding: 8px 12px 0;
+}
+
+.apple-pay-sheet-amount {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.apple-pay-sheet-pay {
+  height: 44px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 22px;
+  background-color: #000;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+
+  &:hover {
+    background-color: #333;
+  }
 }
 
 pre {

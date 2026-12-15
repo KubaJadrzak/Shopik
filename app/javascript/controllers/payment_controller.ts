@@ -1,3 +1,5 @@
+import type { ActionEvent } from '@hotwired/stimulus'
+import { must } from '../utils/misc'
 import { loadScript } from '../utils/requests'
 import { application } from './application'
 import { TypedController } from './typed_controller'
@@ -79,6 +81,11 @@ class PaymentController extends TypedController<
       default:
         this.formBtnTarget.click()
     }
+  }
+
+  payWithWallet({ params }: ActionEvent & { params: { wallet: string } }) {
+    must(this.paymentMethodTargets.find(r => r.value === params.wallet)).checked = true
+    this.formBtnTarget.click()
   }
 
   updateForm() {

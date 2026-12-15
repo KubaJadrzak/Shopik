@@ -29,8 +29,10 @@ class Views::Payments::New < Views::Base
         a(id: 'pay_btn', class: 'btn btn-primary w-100 mt-4', data: { action: PaymentController.process_payment_action }) { 'Pay' }
         p(class: 'text-center text-muted mb-0') { small { 'Payments provided by Espago' } }
       end
+      user = @order.user #: as !nil
+      render Components::GooglePayModal.new(amount: @order.total_price, email: user.email)
+      render Components::ApplePayModal.new(amount: @order.total_price)
     end
-    render Components::ApplePayModal.new(amount: @order.total_price)
   end
 
   private
@@ -56,9 +58,9 @@ class Views::Payments::New < Views::Base
     payment_method_radio(id: 'secure_web_page', value: 'secure_web_page', checked: true) { 'Secure Web Page' }
     payment_method_radio(id: 'iframe', value: 'iframe') { 'iFrame' }
     payment_method_radio(id: 'iframe3', value: 'iframe3') { 'iFrame 3.0' }
-    div(class: 'mt-4') do
-      render Components::GooglePayController.new(amount: @order.total_price.to_s)
-      render Components::ApplePayController.new
+    div(class: 'd-grid gap-2 mt-4') do
+      render Components::GooglePayButton.new
+      render Components::ApplePayButton.new
     end
     hr
     save_card_switch
@@ -98,11 +100,18 @@ class Views::Payments::New < Views::Base
     end
   end
 
-  # Hidden radios that the Google Pay and Apple Pay controllers check before submitting the form.
+  # Hidden radios that `PaymentController#payWithWallet` checks before submitting the form.
   #: (String) -> void
   def wallet_radio(id)
     div(class: 'form-check d-none') do
-      input(class: 'form-check-input', type: 'radio', name: 'payment_method', id:, value: id)
+      input(
+        class: 'form-check-input',
+        type:  'radio',
+        name:  'payment_method',
+        id:,
+        value: id,
+        data:  PaymentController.payment_method_target_anchor,
+      )
     end
   end
 end

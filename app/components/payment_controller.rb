@@ -8,6 +8,9 @@ module Components
     self.controller_name = 'payment'
 
     actions :updatePaymentMethod, :updateSaveCard, :processPayment
+    action :payWithWallet do
+      param :wallet
+    end
     targets :form, :formBtn, :paymentMethod, :saveCard
 
     #: (public_key: String) -> void

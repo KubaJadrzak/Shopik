@@ -42,6 +42,19 @@ class Components::PaymentController
     sig { returns(T::Hash[String, String]) }
     def form_target_anchor; end
 
+    # Returns the identifier of `payWithWallet`
+    # action on `"payment"` Stimulus controller
+    #
+    # Result: `"payment#payWithWallet"`
+    sig { returns(String) }
+    def pay_with_wallet_action; end
+
+    # Returns na anchor hash that can be used to attach `payWithWallet`
+    # action on `"payment"` Stimulus controller
+    # to a particular DOM event.
+    sig { params(event_name: String, wallet: String).returns(T::Hash[T.any(Symbol, String), String]) }
+    def pay_with_wallet_on(event_name, wallet:); end
+
     # Returns the identifier of `paymentMethod`
     # target on `"payment"` Stimulus controller
     #

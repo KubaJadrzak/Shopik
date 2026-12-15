@@ -12,9 +12,7 @@ class Components::Navbar < Components::Base
   def view_template
     nav(class: 'navbar') do
       div(class: 'container-fluid mt-2') do
-        a(href: '/', class: 'navbar-brand') do
-          image_tag 'home.svg', alt: 'Logo', class: 'navbar-icon'
-        end
+        a(href: '/', class: 'navbar-brand wordmark') { 'Shopik' }
         div do
           a(class: 'navbar-brand position-relative', href: cart_path) do
             image_tag 'shopping_cart.svg', alt: 'Cart', class: 'navbar-icon'
