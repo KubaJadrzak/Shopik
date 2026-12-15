@@ -4,7 +4,6 @@
 
 class ApplicationController < ActionController::Base
   extend T::Sig
-  include Pagy::Backend
 
   allow_browser versions: :modern
   # Pages are Phlex views (app/views) that render Components::Layout themselves

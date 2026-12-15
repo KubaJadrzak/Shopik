@@ -16,7 +16,7 @@ This is a hobby project with no production data. Breaking and destructive change
 **Tests:**
 - `bin/test`: full Minitest suite
 - `bin/rails test test/integration/orders_controller_test.rb:14`: one test, by line number
-- `bin/playwright`: prepares the test DB, boots a test-env server on port 3001 and runs Playwright. Arguments pass through: `bin/playwright --ui`, or `bin/playwright orders/purchase/iframe` to filter by path.
+- `bin/playwright`: runs Playwright, which boots one test-env server per worker (see Testing). Arguments pass through: `bin/playwright --ui`, or `bin/playwright orders/purchase/iframe` to filter by path. Set the worker count with `E2E_WORKERS=2 bin/playwright`, not `--workers`.
 
 **Code quality** (CI runs RuboCop, then Sorbet, then Minitest, then Playwright):
 - `bundle exec rubocop`
@@ -61,7 +61,7 @@ Espago webhooks arrive at `POST /back_request` and go through `BackRequestsContr
 
 ### Jobs
 Jobs run on Sidekiq through ActiveJob.
-- Only `FinalizePaymentJob` is scheduled (hourly cron, sidekiq-scheduler, [config/sidekiq.yml](config/sidekiq.yml)). `config/recurring.yml` and `config/queue.yml` are unused Solid Queue leftovers.
+- Only `FinalizePaymentJob` is scheduled (hourly cron, sidekiq-scheduler, [config/sidekiq.yml](config/sidekiq.yml)).
 - The status-sync jobs (`UpdatePaymentStatusJob`, `FinalizePaymentJob`, `ResignPaymentJob`, `ResignOrderJob`) also run inline with `perform_now`, in two places:
   - after sign-in (`ApplicationController#after_sign_in_path_for`)
   - on the account page (`UsersController#account`)
@@ -80,7 +80,6 @@ There are no ERB views apart from the Devise mailer templates. Controllers set `
   - A Ruby component in `app/components/foo_controller.rb`. It subclasses `Components::Controller` and declares `self.controller_name = 'foo'`, `actions :bar` and `targets :baz`.
 
   The Ruby side generates helpers that views use instead of raw `data-` strings: `FooController.bar_action`, `FooController.bar_on('change')`, `FooController.baz_target_anchor` and `FooController.value_key(:name)`. Keep action and target names in sync between the two files, then run `bin/types` so Sorbet knows the generated helpers.
-- **Ordered attachment:** `Components::ControllerChain` with `ChainController` attaches controllers one after another. Chainable TypeScript controllers extend `TypedChainableController` and put their setup in `init()` instead of `connect()`. This is used, for example, to load Espago scripts before anything uses them.
 - **Styling:** Bootstrap 5 through Sass in [app/assets/stylesheets/application.bootstrap.scss](app/assets/stylesheets/application.bootstrap.scss). `yarn build` and `yarn build:css` output to `app/assets/builds/`.
 
 ### Errors
@@ -102,13 +101,14 @@ Controllers raise domain errors through helpers from `app/controllers/concerns/e
 
 ## Testing
 
-- **Minitest only.** `test/integration/` holds controller tests and `test/job/` holds job tests. There are no system tests (`ApplicationSystemTestCase` exists but is unused). Phlex output is checked with `assert_select`.
+- **Minitest only.** `test/integration/` holds controller tests and `test/job/` holds job tests. There are no system tests. Phlex output is checked with `assert_select`.
 - **Factories:** FactoryBot through factory_bot-sorbet. Call `f.user(:create, email: 'a@example.com')` rather than `create(:user)`.
 - **Espago HTTP:** WebMock blocks real requests. Wrap calls in `VCR.use_cassette('<test name>')`; the cassette file in `test/cassettes/` is named after the test. Check outgoing request bodies with `assert_requested`. Recording a new cassette needs real Espago sandbox credentials.
 - **Playwright E2E** (`e2e/playwright/e2e/`):
   - Specs drive the app through the cypress-on-rails middleware at `/__e2e__/command`, for example `app('clean')`, `appFactories([['create', 'user']])` and `appEval('Order.last.uuid')`. The app commands live in `e2e/playwright/app_commands/`.
   - Specs call the real Espago sandbox (no VCR), so they need `.env.test` and valid credentials.
-  - They run serially (1 worker, 2 retries) in the test environment, but `bin/playwright` points them at their own database, `storage/e2e.sqlite3`, so they never leave rows in the Minitest database.
+  - They run in parallel: 4 workers by default (`E2E_WORKERS`), 2 retries, `fullyParallel`. Each worker has its own Rails server, started by `webServer` in `e2e/playwright.config.js`: worker N uses port `3001 + N`, the database `storage/e2e-N.sqlite3` and a matching `APP_HOST_URL`, so Espago redirects back to the right server. `app('clean')` and `User.first` therefore only touch that worker's data, and nothing reaches the Minitest database.
+  - Specs import `test` and `expect` from `e2e/playwright/support/test.ts`, not from `@playwright/test`: its fixture points `baseURL` at the worker's server. Port numbers live in `e2e/playwright/support/servers.ts`.
   - Shared steps (`login`, `fillCardIframe`, `iframeSuccess` and others) are in `e2e/playwright/support/command.ts`.
   - The directory `e2e/playwright/e2e/orders/retry /` has a trailing space in its name.
 

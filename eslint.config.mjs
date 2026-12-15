@@ -37,6 +37,7 @@ export default [
       'eqeqeq': ['warn', 'smart'],
       'no-constructor-return': ['error'],
       'no-empty': ['warn'],
+      'no-empty-pattern': ['error', { 'allowObjectPatternsAsParameters': true }],
       'no-unused-vars': ['warn', { 'args': 'none' }],
       'no-lonely-if': ['warn'],
       'no-nested-ternary': ['error'],

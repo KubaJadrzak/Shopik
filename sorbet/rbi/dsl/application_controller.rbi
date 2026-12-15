@@ -24,16 +24,6 @@ class ApplicationController
     include ::ActionText::ContentHelper
     include ::ActionText::TagHelper
     include ::ActionController::Base::HelperMethods
-    include ::Pagy::UrlHelpers
-    include ::Pagy::Frontend
-    include ::ApplicationHelper
-    include ::CartsHelper
-    include ::OrderItemsHelper
-    include ::OrdersHelper
-    include ::PaymentsHelper
-    include ::ProductsHelper
-    include ::SavedPaymentMethodsHelper
-    include ::UsersHelper
     include ::DeviseHelper
   end
 

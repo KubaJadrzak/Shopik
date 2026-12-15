@@ -1,9 +1,4 @@
 // import all your controllers here
-import './chain_controller'
-import './log_controller'
-import './sleep_controller'
-import './classlist_controller'
-
 import './apple_pay_controller'
 import './demo_login_controller'
 import './flash_controller'

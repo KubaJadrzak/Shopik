@@ -23,9 +23,9 @@ class Payment < ApplicationRecord
     awaiting.where('updated_at < ?', 1.hour.ago)
   }
 
-  enum :payment_method, %i[iframe secure_web_page iframe3 meest_paywall google_pay apple_pay cit]
-  enum :cof, { storing: 0, unscheduled: 2 }
-  enum :kind, %i[sale preauth]
+  enum :payment_method, %i[iframe secure_web_page iframe3 google_pay apple_pay cit]
+  enum :cof, %i[storing unscheduled]
+  enum :kind, %i[sale]
 
   scope :successful, -> { where(state: SUCCESS_STATUSES) }
   scope :failed, -> { where(state: REJECTED_STATUSES) }

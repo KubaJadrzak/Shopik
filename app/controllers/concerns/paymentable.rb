@@ -58,8 +58,6 @@ module Paymentable
       :secure_web_page
     when 'iframe3'
       :iframe3
-    when 'meest_paywall'
-      :meest_paywall
     when 'google_pay'
       :google_pay
     when 'apple_pay'

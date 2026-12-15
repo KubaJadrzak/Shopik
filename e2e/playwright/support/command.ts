@@ -7,9 +7,8 @@ async function openTestCards(scope: Page | FrameLocator) {
 }
 
 export async function login(page: Page) {
-  const baseURL = 'http://localhost:3001'
   try {
-    const response = await page.request.post(`${baseURL}/sign_in_before_test`)
+    const response = await page.request.post('/sign_in_before_test')
     if (!response.ok()) {
       throw new Error(`Login failed with status: ${response.status()}`)
     }

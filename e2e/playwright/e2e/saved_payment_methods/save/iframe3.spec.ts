@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from '../../../support/test'
 import { app, appFactories, appEval } from '../../../support/on-rails'
 import { login, placeOrder, iframe3Success } from '../../../support/command'
 
