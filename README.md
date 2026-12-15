@@ -1,119 +1,171 @@
-The primary purpose of this project is complete and secure integration with `Payment Service Provider - Espago`. Currently the project contains below functionality and is hosted [here](https://shopik.kubajadrzak.com/):
+# Shopik
 
-- Extensive integration with [Espago Payment Gateway](https://start.espago.com/pl/docs), including:
-    - Secure Web Page payments,
-    - payments via iFrame,
-    - payments via iFrame 3.0,
-    - payments via Google Pay,
-    - payments via Apple Pay (with simulated modal because Apple Pay requires you to sign a blood oath to use real modal even in sandbox),
-    - capability to save Payment Methods,
-    - CIT payments using saved Payment Methods,
-    - capability to delete saved Payment Methods,
-    - capability to refund and reverse payments,
-<img width="543" height="626" alt="Zrzut ekranu z 2026-02-23 20-23-02" src="https://github.com/user-attachments/assets/909def7f-88d6-4a38-b2d7-c83b9bcdae2f" />
-
-
-- App is using:
-    - [Sofia](https://github.com/KubaJadrzak/sofia) as HTTP client abstraction layer. This is very important because I am the author of Sofia :P
-    - [Soren](https://github.com/KubaJadrzak/soren) as HTTP client library. This is also very important because I am also the author of Soren :PP
-    - Ruby on Rails with newest Turbo 8 functionality (utilizing `broadcasts_refreshes`)
-    - Sorbet with Tapioca :D
-    - Stimulus controllers for JavaScript on the frontend
-    - jobs implemented via Sidekiq,
-    - unit and integration tests implemented via minitest,
-    - VCR cassettes for integration tests,
-    - End-to-End tests implemented via Playwright,
-    - Github Actions configured with Sorbet typecheck and tests,
-- App is deployed via:
-    - AWS Lightsail
-    - Nginx
-    - Docker.
+Shopik is a demo shop whose real purpose is a complete and secure integration with the [Espago](https://start.espago.com/pl/docs) payment gateway. You browse products, add them to a cart, place an order and pay for it through Espago's sandbox.
 
 The code in general is actually written quite nicely in my opinion :)
 
+<img width="456" alt="Payment page with the order summary, the payment method choice, Google Pay and Apple Pay buttons, and a switch to save the card" src="docs/payment-page.png" />
 
-### Prerequisites:
+## Features
 
-- This is an app created to integrate with Espago. You can use it only if you have access to Espago.
-- Ruby 3.4.3 or newer
-- Rails 8 or newer
-- Node.js version 24.x or newer
-- Yarn 1.22.x or newer
-- Redis server 6.x or newer
-- SQLite3
-- Bundler
-- Git
+- Payments through:
+  - Secure Web Page (Espago's hosted payment page),
+  - iFrame (Espago's card form embedded in the page),
+  - iFrame 3.0,
+  - Google Pay and Apple Pay, both simulated (see below).
+- Saving a card while paying, paying with it later (CIT payments), and deleting saved cards.
+- Cancelling an order (payment reversal) and returning it (refund).
+- Retrying a payment that was rejected or abandoned.
+- Payment status updates from Espago webhooks (back requests), with jobs that catch up when webhooks can't reach the app.
+- Live page updates through Turbo 8 `broadcasts_refreshes`.
 
-### Clone the application:
+### Google Pay and Apple Pay are simulated
 
-```
-git clone https://github.com/KubaJadrzak/shopik.git
-cd shopik
-```
-### Install Ruby gems and JavaScript packages and prepare the database:
-```
-bin/setup
-```
+Real Google Pay and Apple Pay need merchant registration, and Apple Pay also needs a verified domain (in other words, a blood oath), even in a sandbox. So the buttons and payment sheets on the payment page are look-alikes. When you confirm, the server sends Espago a fixed sandbox test card instead of a real wallet token.
 
-In order to ensure proper functionality, proceed with steps below.
+### Reversal, refund and settlement
 
-### Adding environmental variables and credentials:
+While a payment is `executed`, the order can be cancelled, which reverses the payment. Once the payment is `finalized`, the order can only be returned, which refunds it. Shopik simulates settlement: `FinalizePaymentJob` runs every hour and marks payments that have been `executed` for more than an hour as `finalized`.
 
-shopik is using the following environmental variables, stored inside `.env` and `.env.test` files (via gem `dotenv`), which have to be created in the root directory of the project:
+## Built with
 
-`.env`
-```
-APP_HOST_URL=your_host_url
-ESPAGO_BASE_URL=espago_base_url
-```
+- Ruby 3.4 and Rails 8.1, with SQLite
+- [Phlex](https://www.phlex.fun) views and components instead of ERB, with [phlex-stimulus](https://github.com/espago/phlex-stimulus) pairing each Stimulus controller with a typed Ruby component
+- Hotwire (Turbo 8 and Stimulus), with the Stimulus controllers written in TypeScript and bundled by esbuild
+- Bootstrap 5 through Sass
+- [Sofia](https://github.com/KubaJadrzak/sofia) as the HTTP client abstraction layer, with the [Soren](https://github.com/KubaJadrzak/soren) HTTP client underneath. I wrote both of them, which makes them very important :P
+- Devise for user accounts
+- Sidekiq and sidekiq-scheduler, on Redis
+- Sorbet with Tapioca, with signatures written as RBS comments
+- Minitest with VCR cassettes, and Playwright end-to-end tests against the real Espago sandbox
+- GitHub Actions running RuboCop, Sorbet, Minitest and Playwright
 
-`.env.test`
+## How a payment flows through the code
 
-```
-APP_HOST_URL=http://localhost:3001
-ESPAGO_BASE_URL=espago_base_url
-```
+1. `PaymentsController` creates a `Payment` and passes it to `PaymentProcessor::Charge`.
+2. `Charge` picks a request builder from `app/services/payment_processor/request/` for the chosen method (Secure Web Page, iFrame, iFrame 3.0, saved card, Google Pay or Apple Pay) and sends the request through `EspagoClient`. `EspagoClient` never raises: a timeout or connection error comes back as a response, and the payment ends up in an uncertain state such as `timeout`.
+3. `PaymentProcessor::Response` interprets Espago's reply. `PaymentProcessor::StateManager` then updates the payment and the order, and creates a saved payment method after a payment that stored the card.
+4. The controller redirects the browser to Espago, to the iFrame 3.0 page, or back to the order.
 
-shopik is using `Rails credentials`. Your credentials will have to include below information:
+Refunds, reversals, status checks and deleting saved cards follow the same pattern. Webhooks from Espago arrive at `POST /back_request` and end up in the same `StateManager`.
 
-```
-espago:
-    app_id: your_espago_app_id
-    password: your_espago_password
-    login_basic_auth: your_espago_login_basic_auth
-    password_basic_auth: your_espago_password_basic_auth
-    checksum_key: your_espago_checksum_key
-    public_key: your_espago_public_key
-```
-### Start application:
+## Requirements
 
-You can start the shopik application using the command:
+- Espago sandbox credentials: Shopik can't take payments without them.
+- Ruby 3.4.7 (see `.ruby-version`)
+- Node.js 24 (see `.node-version`) and Yarn 1.x
+- Redis
+- SQLite 3
+- [foreman](https://github.com/ddollar/foreman) (`gem install foreman`), which `bin/dev` uses
+
+## Setup
+
+1. Clone the repository:
+
+   ```
+   git clone https://github.com/KubaJadrzak/Shopik.git
+   cd Shopik
+   ```
+
+2. Create `.env` and `.env.test` in the project root. Rails won't boot without them.
+
+   `.env`:
+
+   ```
+   APP_HOST_URL=http://localhost:3000
+   ESPAGO_BASE_URL=https://sandbox.espago.com
+   ```
+
+   `.env.test`:
+
+   ```
+   APP_HOST_URL=http://localhost:3001
+   ESPAGO_BASE_URL=https://sandbox.espago.com
+   ```
+
+   `APP_HOST_URL` is where Espago sends the browser back after a payment. You can also set `REDIS_URL`, which defaults to `redis://localhost:6379/0`.
+
+3. Add your Espago credentials. The committed `config/credentials.yml.enc` is encrypted with my key, so delete it and create your own:
+
+   ```
+   rm config/credentials.yml.enc
+   bin/rails credentials:edit
+   ```
+
+   with these keys:
+
+   ```
+   espago:
+     app_id: your_espago_app_id
+     password: your_espago_api_password
+     login_basic_auth: your_back_request_login
+     password_basic_auth: your_back_request_password
+     checksum_key: your_espago_checksum_key
+     public_key: your_espago_public_key
+   ```
+
+   `app_id` and `password` authenticate API requests. `login_basic_auth` and `password_basic_auth` are the login and password Espago sends with webhooks. `checksum_key` signs Secure Web Page requests, and `public_key` loads Espago's card forms.
+
+4. Install gems and JavaScript packages, build the assets and create the database:
+
+   ```
+   bin/setup
+   ```
+
+   `bin/setup` calls `bin/reset`, which drops the development database and seeds it again. Run `bin/reset` on its own whenever you want the demo data back.
+
+## Running
+
 ```
 bin/dev
 ```
-This command will start all necessary services, including rails server and sidekiq background jobs
 
-### Google Pay and Apple Pay
+This starts Rails on http://localhost:3000, the esbuild and Sass watchers, and Sidekiq. Redis must already be running. To start everything except Rails, for example to run the server under a debugger, use `NO_RAILS=true bin/dev`.
 
-Shopik is displaying real `Google Pay` and `Apple Pay` buttons via their respective SDKs (although the token generation itself is simulated for obvious reasons). `Apple Pay` requires the website on which the button is displayed to be secure (`HTTPS`). Due to this fact, it is best to host the app on online services such as `ngrok` for proper functionality. In case the real SDK deems the current environment is not safe to display the buttons, a fake simulated buttons will be displayed, although they do not look as good as real ones :P.
+The seeds create 12 products and three users, `user1@example.com`, `user2@example.com` and `user3@example.com`, all with the password `password`. The **Sign in as Example User** button on the sign-in page signs you in as `user1@example.com`.
 
-### Asynchronous requests
+## Webhooks and a public URL
 
-Shopik is dependent on asynchronous requests received from Espago for updating the status of payments (although Shopik has jobs which will eventually synchronize status of payments even while running on localhost). Due to this fact, in order to function properly, the app has to be hosted online on services such as `ngrok`. 
+Espago reports payment status changes by sending back requests (webhooks) to `POST /back_request`, authenticated with `login_basic_auth` and `password_basic_auth`. Espago can only reach a public HTTPS address. To receive webhooks locally, expose the app through a tunnel such as ngrok, then:
 
-### Minitest: 
+- set the back request URL in the Espago panel to `https://<your-tunnel-host>/back_request`, with the same login and password as in your credentials,
+- set `APP_HOST_URL` in `.env` to the tunnel's URL,
+- add the tunnel's host to `config.hosts` in `config/environments/development.rb`.
 
-shopik is using `Minitest` tests. You can run test suite with: `bin/test`.
+You don't need a tunnel to try the app. Without webhooks, Shopik asks Espago for the state of unfinished payments each time you sign in and each time you open the account page.
 
-### Playwright: 
+## Tests
 
-shopik is using `Playwright` tests. You can run test suite with: `bin/playwright`. Make sure that `.env.test` and `Rails credentials` are configured properly, as some end-to-end tests make real requests to Espago and will otherwise fail. You can open UI version with command `bin/playwright --ui`
+### Minitest
 
-### Sorbet/Tapioca:
-
-shopik is using `Sorbet` with `Tapioca`. You can use the following command to generate rbi files for the project:
 ```
-bin/types
+bin/test
 ```
 
+Controller (integration) and job tests. Espago responses are replayed from VCR cassettes in `test/cassettes/`, and WebMock blocks any other HTTP request. Recording a new cassette needs real Espago sandbox credentials.
 
+### Playwright
+
+```
+npx playwright install chromium   # once, to download the browser
+bin/playwright
+```
+
+The end-to-end specs pay through the real Espago sandbox, so they need `.env.test` and valid credentials. They run on 4 parallel workers. Each worker starts its own test server, on ports 3001 to 3004, with its own SQLite database. Variants:
+
+- `bin/playwright --ui` opens Playwright's UI mode.
+- `bin/playwright orders/purchase/iframe` runs only the specs whose path matches.
+- `E2E_WORKERS=2 bin/playwright` changes the number of workers.
+
+### Linting and type checks
+
+| Command | What it does |
+| --- | --- |
+| `bundle exec rubocop` | Lints Ruby |
+| `bundle exec srb tc` | Type-checks Ruby with Sorbet |
+| `bin/types` | Regenerates RBI files with Tapioca, after you add gems or change models |
+| `npx tsc -p tsconfig.json` | Type-checks TypeScript |
+| `npx eslint .` | Lints TypeScript |
+| `bundle exec brakeman` | Scans for security issues |
+
+CI (GitHub Actions) runs RuboCop, Sorbet, Minitest and Playwright on every push and pull request. It needs a `RAILS_MASTER_KEY` secret to decrypt the credentials.
