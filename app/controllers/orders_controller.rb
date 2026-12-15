@@ -35,14 +35,14 @@ class OrdersController < ApplicationController
     raise order_error! unless @order.save
 
     current_user.cart_items.destroy_all
-    redirect_to new_payment_path(payable_number: @order.uuid)
+    redirect_to new_payment_path(order_number: @order.uuid)
   end
 
   #: -> void
   def retry_payment
     raise order_error! unless @order&.can_retry_payment?
 
-    redirect_to new_payment_path(payable_number: @order.uuid)
+    redirect_to new_payment_path(order_number: @order.uuid)
   end
 
   #: -> void

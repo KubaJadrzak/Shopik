@@ -2,14 +2,14 @@
 set -e
 
 PORT="${PORT:-3001}"
+export RAILS_ENV=test
+export DATABASE_URL=sqlite3:storage/e2e.sqlite3
 
-echo 'Preparing test database'
-RAILS_ENV=test bin/rails db:test:prepare
-RAILS_ENV=test bin/rails server -p $PORT &
+echo 'Preparing E2E database'
+bin/rails db:test:prepare
+bin/rails server -p "$PORT" -P tmp/pids/e2e.pid &
 RAILS_PID=$!
+trap 'kill "$RAILS_PID" 2>/dev/null; wait "$RAILS_PID" 2>/dev/null || true' EXIT
 
 echo 'Starting Playwright'
 npx playwright test --config=e2e/playwright.config.js "$@"
-
-kill "$RAILS_PID"
-wait "$RAILS_PID" 2>/dev/null || true

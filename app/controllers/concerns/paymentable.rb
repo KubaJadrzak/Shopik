@@ -16,17 +16,11 @@ module Paymentable
   end
 
   #: -> void
-  def set_payable
-    payable_number = params[:payable_number]
-    raise payment_error! unless payable_number.present?
+  def set_order
+    order_number = params[:order_number]
+    raise payment_error! unless order_number.present?
 
-    if payable_number.start_with?('ord')
-      @payable = Order.find_by(uuid: payable_number) #: ::Order? | ::Subscription?
-    elsif payable_number.start_with?('sub')
-      @payable = Subscription.find_by(uuid: payable_number)
-    else
-      raise payment_error!
-    end
+    @order = Order.find_by(uuid: order_number) #: ::Order?
   end
 
   #: -> void
@@ -36,20 +30,18 @@ module Paymentable
 
   #: -> void
   def set_payment_params
-    raise payment_error! unless @payable
+    raise payment_error! unless @order
 
-    @amount = @payable.amount #: BigDecimal?
+    @amount = @order.total_price #: BigDecimal?
     @cof = set_cof #: Symbol?
     @payment_method = set_payment_method #: Symbol | void
   end
 
   #: -> Symbol?
   def set_cof
-    case params[:cof] # rubocop:disable Style/HashLikeCase
+    case params[:cof]
     when 'storing'
       :storing
-    when 'recurring'
-      :recurring
     when 'unscheduled'
       :unscheduled
     end
@@ -81,9 +73,9 @@ module Paymentable
 
   #: -> bool
   def create_payment
-    raise payment_error! unless @payable
+    raise payment_error! unless @order
 
-    @payment = @payable.payments.create(
+    @payment = @order.payments.create(
       amount:         @amount,
       state:          'new',
       cof:            @cof,
@@ -147,7 +139,7 @@ module Paymentable
 
     flash_type = alert ? :alert : :notice
 
-    redirect_to polymorphic_path(@payment.payable), flash_type => message
+    redirect_to order_path(@payment.order), flash_type => message
   end
 
   #: -> PaymentProcessor::Response
@@ -159,7 +151,7 @@ module Paymentable
 
   #: -> String
   def espago_public_key
-    ENV.fetch('ESPAGO_PUBLIC_KEY')
+    Rails.application.credentials.dig(:espago, :public_key)
   end
 
   #: -> Hash[Symbol, String]

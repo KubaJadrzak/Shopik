@@ -7,16 +7,16 @@ class PaymentsController < ApplicationController
 
   before_action :authenticate_user!
   before_action :set_payment, only: %i[show reverse refund success rejected pending iframe3]
-  before_action :set_payable, only: %i[new create]
+  before_action :set_order, only: %i[new create]
   before_action :set_saved_payment_methods, only: %i[new]
 
   #: -> void
   def new
-    payable = @payable
-    raise payment_error! unless payable
+    order = @order
+    raise payment_error! unless order
 
     render Views::Payments::New.new(
-      payable:,
+      order:,
       saved_payment_methods: @saved_payment_methods || [],
       public_key:            espago_public_key,
     )
@@ -40,7 +40,7 @@ class PaymentsController < ApplicationController
 
   #: -> void
   def create
-    raise payment_error! unless @payable
+    raise payment_error! unless @order
 
     set_payment_params
 

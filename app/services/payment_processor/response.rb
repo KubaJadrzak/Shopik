@@ -173,10 +173,5 @@ module PaymentProcessor
     def saved_payment_method
       ::SavedPaymentMethod.find_by(espago_client_id: espago_client_id)
     end
-
-    #: -> (::Order | ::Subscription | ::SavedPaymentMethod)
-    def payable
-      payment&.payable
-    end
   end
 end

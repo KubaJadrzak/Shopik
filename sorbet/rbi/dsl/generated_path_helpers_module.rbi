@@ -19,16 +19,10 @@ module GeneratedPathHelpersModule
   def account_saved_payment_methods_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def account_subscriptions_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def add_to_cart_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def apple_pay_payment_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def authorize_saved_payment_method_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def back_request_path(*args); end
@@ -52,9 +46,6 @@ module GeneratedPathHelpersModule
   def edit_user_password_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def edit_user_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def edit_user_registration_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -76,13 +67,7 @@ module GeneratedPathHelpersModule
   def new_rails_conductor_inbound_email_source_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def new_subscription_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def new_user_password_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def new_user_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def new_user_registration_path(*args); end
@@ -199,9 +184,6 @@ module GeneratedPathHelpersModule
   def retry_payment_order_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def retry_payment_subscription_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def return_order_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -220,19 +202,7 @@ module GeneratedPathHelpersModule
   def sign_in_before_test_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def subscription_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def subscriptions_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def success_payment_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def toggle_auto_renew_user_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def toggle_primary_saved_payment_method_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def turbo_recede_historical_location_path(*args); end
@@ -250,14 +220,8 @@ module GeneratedPathHelpersModule
   def user_password_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def user_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def user_registration_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def user_session_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def users_path(*args); end
 end

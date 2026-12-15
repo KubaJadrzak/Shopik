@@ -6,11 +6,6 @@ FactoryBot.define do
     sequence(:username) { |n| "example#{n}" }
     password { 'example123' }
     password_confirmation { 'example123' }
-    auto_renew { false }
-  end
-
-  trait :with_auto_renew do
-    auto_renew { true }
   end
 
   trait :with_order do
@@ -22,12 +17,6 @@ FactoryBot.define do
   trait :with_saved_payment_method do
     after(:create) do |user|
       create(:saved_payment_method, user: user)
-    end
-  end
-
-  trait :with_subscription do
-    after(:create) do |user|
-      create(:subscription, user: user)
     end
   end
 end

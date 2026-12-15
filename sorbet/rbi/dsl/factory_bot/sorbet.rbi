@@ -72,17 +72,6 @@ module FactoryBot::Sorbet
   end
   def saved_payment_method(strategy, *args, &block); end
 
-  sig { params(strategy: Symbol, args: T.anything, block: NilClass).returns(Subscription) }
-  sig do
-    type_parameters(:R)
-      .params(
-        strategy: Symbol,
-        args: T.anything,
-        block: T.proc.params(arg0: Subscription).returns(T.type_parameter(:R))
-      ).returns(T.type_parameter(:R))
-  end
-  def subscription(strategy, *args, &block); end
-
   sig { params(strategy: Symbol, args: T.anything, block: NilClass).returns(User) }
   sig do
     type_parameters(:R)

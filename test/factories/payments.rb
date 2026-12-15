@@ -2,7 +2,7 @@
 
 FactoryBot.define do
   factory :payment do
-    association :payable, factory: :order
+    association :order
     amount { 10.00 }
     state { 'new' }
     payment_method { 'secure_web_page' }

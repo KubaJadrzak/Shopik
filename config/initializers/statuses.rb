@@ -27,23 +27,17 @@ STATUS_MAP = {
 ORDER_STATUS_MAP = STATUS_MAP.merge('executed'  => 'Preparing for Shipment',
                                     'finalized' => 'Delivered',) #: Hash[String, String]
 
-SUBSCRIPTION_STATUS_MAP = STATUS_MAP.merge('executed'  => 'Active',
-                                           'finalized' => 'Active',) #: Hash[String, String]
-
 SUCCESS_STATUSES = ['executed',
                     'finalized',
                     'refunded',
                     'reversed',
-                    'Active',
-                    'CIT Verified',
-                    'MIT Verified',].freeze #: Array[String]
+                    'CIT Verified',].freeze #: Array[String]
 
 REJECTED_STATUSES = %w[
   rejected
   failed
   resigned
   Unverified
-  Expired
 ].freeze #: Array[String]
 
 PENDING_STATUSES = %w[

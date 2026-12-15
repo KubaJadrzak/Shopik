@@ -3,11 +3,9 @@
 
 # A product tile with its price and an "Add to Cart" button.
 class Components::ProductCard < Components::Base
-  # @param membership whether to show the membership price, when the product has one
-  #: (product: ::Product, membership: bool) -> void
-  def initialize(product:, membership:)
+  #: (product: ::Product) -> void
+  def initialize(product:)
     @product = product
-    @membership = membership
   end
 
   #: -> void
@@ -42,12 +40,7 @@ class Components::ProductCard < Components::Base
   #: -> void
   def card_footer
     div(class: 'card-footer d-flex justify-content-between align-items-center') do
-      membership_price = @product.membership_price
-      if @membership && membership_price.present?
-        span { strong { "Membership price: #{number_to_currency(membership_price)}" } }
-      else
-        span { strong { "Price: #{number_to_currency(@product.price)}" } }
-      end
+      span { strong { "Price: #{number_to_currency(@product.price)}" } }
       button_to add_to_cart_path(@product), method: :post, class: 'btn btn-primary btn-sm' do
         i(class: 'bi bi-cart-plus')
         plain ' Add to Cart'

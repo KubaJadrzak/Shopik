@@ -4,7 +4,7 @@
 class Order < ApplicationRecord
   belongs_to :user, touch: true
   has_many :order_items, dependent: :destroy
-  has_many :payments, -> { order(created_at: :desc) }, as: :payable, dependent: :destroy
+  has_many :payments, -> { order(created_at: :desc) }, dependent: :destroy
 
 
   validates :email, presence: true
@@ -62,11 +62,6 @@ class Order < ApplicationRecord
   #: -> bool
   def can_refund_payment?
     payments.first&.refundable? || false
-  end
-
-  #: -> BigDecimal
-  def amount
-    total_price
   end
 
   private

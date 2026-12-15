@@ -34,7 +34,6 @@ class ApplicationController
     include ::PaymentsHelper
     include ::ProductsHelper
     include ::SavedPaymentMethodsHelper
-    include ::SubscriptionsHelper
     include ::UsersHelper
     include ::DeviseHelper
   end

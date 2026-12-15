@@ -16,9 +16,6 @@ module GeneratedUrlHelpersModule
   def account_saved_payment_methods_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def account_subscriptions_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def account_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -26,9 +23,6 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def apple_pay_payment_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def authorize_saved_payment_method_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def back_request_url(*args); end
@@ -55,9 +49,6 @@ module GeneratedUrlHelpersModule
   def edit_user_registration_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def edit_user_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def iframe3_callback_payments_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -76,9 +67,6 @@ module GeneratedUrlHelpersModule
   def new_rails_conductor_inbound_email_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def new_subscription_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def new_user_password_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -86,9 +74,6 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def new_user_session_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def new_user_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def order_url(*args); end
@@ -199,9 +184,6 @@ module GeneratedUrlHelpersModule
   def retry_payment_order_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def retry_payment_subscription_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def return_order_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -220,19 +202,7 @@ module GeneratedUrlHelpersModule
   def sign_in_before_test_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def subscription_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def subscriptions_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def success_payment_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def toggle_auto_renew_user_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def toggle_primary_saved_payment_method_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def turbo_recede_historical_location_url(*args); end
@@ -254,10 +224,4 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def user_session_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def user_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def users_url(*args); end
 end

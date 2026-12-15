@@ -11,7 +11,6 @@ class ApplicationController < ActionController::Base
   layout false
   rescue_from PaymentError, with: :handle_payment_error
   rescue_from SavedPaymentMethodError, with: :handle_saved_payment_method_error
-  rescue_from SubscriptionError, with: :handle_subscription_error
   rescue_from OrderError, with: :handle_order_error
   rescue_from GenericError, with: :handle_generic_error
 
@@ -20,7 +19,6 @@ class ApplicationController < ActionController::Base
     FinalizePaymentJob.perform_now
     ResignPaymentJob.perform_now
     ResignOrderJob.perform_now
-    ExpireSubscriptionJob.perform_now
     super
   end
 
@@ -40,10 +38,6 @@ class ApplicationController < ActionController::Base
   end
 
   def handle_saved_payment_method_error(error)
-    redirect_to account_path, alert: error.message
-  end
-
-  def handle_subscription_error(error)
     redirect_to account_path, alert: error.message
   end
 

@@ -19,7 +19,7 @@ class Components::OrderRefundForm < Components::Base
         div(class: 'text-center') do
           h5(class: 'mb-4') { @title }
           plain 'Your order amount was '
-          strong { number_to_currency(@order.amount) }
+          strong { number_to_currency(@order.total_price) }
           hr
           refund_form
         end

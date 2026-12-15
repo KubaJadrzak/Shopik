@@ -3,7 +3,7 @@
 FactoryBot.define do
   factory :saved_payment_method do
     association :user
-    state { 'MIT Verified' }
+    state { 'CIT Verified' }
     last4 { '0006' }
     first_name { 'John ' }
     last_name { 'Doe' }
@@ -11,7 +11,6 @@ FactoryBot.define do
     card_identifier { 'cid_9cfzW0qxuoyOOi5h' }
     year { 2028 }
     month { 1 }
-    primary { false }
     company { 'VI' }
   end
 end

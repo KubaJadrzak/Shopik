@@ -2,58 +2,120 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+Shopik is a Rails 8.1 demo shop. Its real purpose is a complete integration with the Espago payment gateway: Secure Web Page, iFrame, iFrame 3.0, Google Pay, Apple Pay (simulated tokens), saved cards with CIT payments, refunds and reversals. Stack: Ruby 3.4.7, Node 24, SQLite, Redis (for Sidekiq), Hotwire, Phlex, Sorbet.
+
 ## Commands
 
-**Development:**
-- `bin/setup` — install dependencies, compile assets, prepare database
-- `bin/dev` — start all services (Rails, Sidekiq, JS bundler, CSS watcher) via Foreman
+**Setup and running:**
+- `bin/setup`: installs gems and JS packages, builds assets, then calls `bin/reset`, which **drops and reseeds the dev database**
+- `bin/dev`: Foreman with Rails (port 3000), the esbuild watcher, the Sass watcher and Sidekiq. Redis must be running.
+- `bin/reset`: drops, recreates, migrates and seeds the database
 
-**Testing:**
-- `bin/test` — run Minitest suite
-- `bin/playwright` — run Playwright E2E tests (add `--ui` for interactive mode)
-- E2E tests run against a separate server on port 3001
+**Tests:**
+- `bin/test`: full Minitest suite
+- `bin/rails test test/integration/orders_controller_test.rb:14`: one test, by line number
+- `bin/playwright`: prepares the test DB, boots a test-env server on port 3001 and runs Playwright. Arguments pass through: `bin/playwright --ui`, or `bin/playwright orders/purchase/iframe` to filter by path.
 
-**Code quality:**
-- `bundle exec rubocop` — Ruby linting (Rails Omakase config)
-- `bundle exec srb tc` — Sorbet type checking
-- `bin/types` — regenerate Sorbet RBI files (run after adding gems or DSL changes)
-- `bundle exec brakeman` — security scanning
-
-**Database:**
-- `bin/reset` — drop, recreate, and seed database
+**Code quality** (CI runs RuboCop, then Sorbet, then Minitest, then Playwright):
+- `bundle exec rubocop`
+- `bundle exec srb tc`
+- `bin/types`: regenerates RBIs with Tapioca (annotations, gems, dsl). Run it after adding gems, changing models or associations, or changing a Phlex controller component's `actions`/`targets`/`controller_name`.
+- `npx tsc -p tsconfig.json` and `npx eslint .`: TypeScript typecheck and lint (not run in CI)
+- `bundle exec brakeman`
 
 ## Architecture
 
-Rails 8 e-commerce app showcasing Espago payment gateway integration. Uses Hotwire (Turbo + Stimulus) for real-time frontend updates without a JS framework.
+### Domain
+- `User` has one `Cart` (created in `after_create`) with `CartItem`s. Checkout turns the cart into an `Order` with `OrderItem`s.
+- `User` has many `SavedPaymentMethod`s. These are Espago clients in state `CIT Verified`.
+- `Payment` belongs to an `Order` and optionally to a `SavedPaymentMethod`. The payment page is `/payments/new?order_number=ord_…`.
+- Public IDs are prefixed UUIDs (`ord_`, `pay_`, `sav_`) returned by `to_param` and used in routes (`param: :uuid`). Code dispatches on the prefix:
+  - `BackRequestsProcessor#find_subject` checks `pay`/`sav` in the Espago `description` field.
+  - A `payment_method` param that starts with `cli` is an Espago client ID, which means a CIT payment.
 
-**Core domain:**
-- `User` → Cart → `Order` (with `OrderItem`s) → `Payment`
-- `User` → `Subscription` → `Payment`
-- `User` → `SavedPaymentMethod` (CIT/MIT stored authorizations)
-- Payments are polymorphic — they belong to either an Order or a Subscription
+### States
+States are plain strings, not enums. [config/initializers/statuses.rb](config/initializers/statuses.rb) defines global constants:
+- Espago payment states are lowercase (`executed`, `rejected`, `tds_redirected` and so on). They are grouped into `SUCCESS_STATUSES`, `REJECTED_STATUSES`, `PENDING_STATUSES`, `UNCERTAIN_STATUSES` (transport errors) and `AWAITING_STATUSES` (pending + uncertain).
+- `ORDER_STATUS_MAP` translates a payment state into the order's human-readable state (`'Preparing for Shipment'`, `'Delivered'`, `'Payment Rejected'` and so on).
 
-**Payment processing flow:**
-1. Controller creates a Payment record and enqueues a job
-2. `app/services/espago_client.rb` wraps the Espago HTTP API (uses the Sofia gem with a Soren HTTP adapter)
-3. `app/services/payment_processor/` contains modular classes: `Charge`, `Refund`, `Reverse`, `Check`, `StateManager`, and builders under `request/`
-4. `app/services/client_processor/` handles saving/deleting payment methods
-5. `BackRequestsProcessor` handles async Espago webhook callbacks
-6. Background jobs (`app/jobs/`) poll for status updates and handle subscription renewal/expiry via Sidekiq
+Use these constants rather than writing literal state lists. The uncertain state names (`timeout`, `connection_failed`, and so on) are produced by the rescues in `EspagoClient`.
 
-**Real-time updates:** Models call `broadcasts_refreshes` (turbo-rails), so UI updates automatically when payment state changes.
+### Payment flow (synchronous, inside the request)
+1. `PaymentsController` (using the `Paymentable` concern) creates a `Payment` in state `new` and calls `PaymentProcessor::Charge`.
+2. `Charge` picks a request builder from `app/services/payment_processor/request/` based on `payment_method`: `Iframe`, `Iframe3`, `SecureWebPage`, `Client` (for cit), `GooglePay` or `ApplePay`. Each subclass of `Request::Base` defines `url`, `method`, `type` and the request body.
+3. `Request::Base#process` sends the request through `EspagoClient`, which uses the Sofia gem with its Soren adapter and Basic Auth from credentials. `EspagoClient` never raises: a transport error becomes a `Response` with `connected: false` and a body such as `{ error: 'timeout' }`.
+4. `PaymentProcessor::Response` interprets the reply (`success?`, `pending?`, `rejected?`, `uncertain?`, `redirect?`, `iframe3?`). `PaymentProcessor::StateManager` then:
+   - writes the payment state and Espago fields,
+   - maps the order's state,
+   - creates a `SavedPaymentMethod` after a successful `cof: storing` payment.
+5. The controller redirects to Espago's redirect URL, to the iframe3 page, or to the order's page with a flash message.
 
-**Type safety:** Sorbet strict mode is enforced throughout. Every new class/method needs Sorbet signatures. Run `bin/types` after gem changes.
+Other operations use the same Service → Request → Response → StateManager pattern:
+- `Refund`, `Reverse` and `Check` in `app/services/payment_processor/`
+- `Delete` for saved payment methods in `app/services/client_processor/`
 
-**Testing patterns:**
-- Integration tests use VCR cassettes (`test/cassettes/`) to record/replay Espago HTTP interactions
-- Factories are in `test/factories/` (FactoryBot)
-- System tests use Cuprite (headless Chrome via Ferrum)
+Espago webhooks arrive at `POST /back_request` and go through `BackRequestsController` (HTTP Basic auth), `BackRequestsProcessor` and finally `PaymentProcessor::StateManager`.
 
-**Background jobs (Sidekiq):**
-- `UpdatePaymentStatusJob` — polls Espago for async payment results
-- `FinalizePaymentJob` — completes payment lifecycle
-- `RenewSubscriptionJob` / `ExpireSubscriptionJob` — scheduled via `config/recurring.yml`
+### Jobs
+Jobs run on Sidekiq through ActiveJob.
+- Only `FinalizePaymentJob` is scheduled (hourly cron, sidekiq-scheduler, [config/sidekiq.yml](config/sidekiq.yml)). `config/recurring.yml` and `config/queue.yml` are unused Solid Queue leftovers.
+- The status-sync jobs (`UpdatePaymentStatusJob`, `FinalizePaymentJob`, `ResignPaymentJob`, `ResignOrderJob`) also run inline with `perform_now`, in two places:
+  - after sign-in (`ApplicationController#after_sign_in_path_for`)
+  - on the account page (`UsersController#account`)
 
-**Credentials:** Espago API credentials (username/password for Basic Auth) live in `config/credentials.yml.enc`. Access with `bin/rails credentials:edit`.
+  This is how state stays correct locally, where Espago webhooks cannot reach the app.
 
-**CI:** GitHub Actions runs RuboCop → Sorbet → Minitest → Playwright on every push/PR. Requires `RAILS_MASTER_KEY` and `ESPAGO_PUBLIC_KEY` secrets.
+### Real-time updates
+Models call `broadcasts_refreshes`, and child records `touch` their parents so the parent's page refreshes too. [config/initializers/turbo_broadcasts.rb](config/initializers/turbo_broadcasts.rb) runs Turbo's broadcast job on the `:async` adapter because it did not work under Sidekiq.
+
+### Frontend: Phlex + phlex-stimulus
+There are no ERB views apart from the Devise mailer templates. Controllers set `layout false` and call `render Views::Orders::Show.new(order:)`.
+- **Views:** `app/views/**` is the `Views::` namespace. Every view subclasses `Views::Base`, which wraps the page in `Components::Layout`.
+- **Components:** `app/components/**` is the `Components::` namespace and subclasses `Components::Base`. Autoloading for both namespaces is set up in [config/initializers/phlex.rb](config/initializers/phlex.rb).
+- **Stimulus controllers come in pairs.** To add one called `foo`, you need both:
+  - A TypeScript controller in `app/javascript/controllers/foo_controller.ts`. It extends `TypedController<Element, { targets }>()`, calls `application.register('foo', ...)` itself, and must be imported in `app/javascript/controllers/index.ts`.
+  - A Ruby component in `app/components/foo_controller.rb`. It subclasses `Components::Controller` and declares `self.controller_name = 'foo'`, `actions :bar` and `targets :baz`.
+
+  The Ruby side generates helpers that views use instead of raw `data-` strings: `FooController.bar_action`, `FooController.bar_on('change')`, `FooController.baz_target_anchor` and `FooController.value_key(:name)`. Keep action and target names in sync between the two files, then run `bin/types` so Sorbet knows the generated helpers.
+- **Ordered attachment:** `Components::ControllerChain` with `ChainController` attaches controllers one after another. Chainable TypeScript controllers extend `TypedChainableController` and put their setup in `init()` instead of `connect()`. This is used, for example, to load Espago scripts before anything uses them.
+- **Styling:** Bootstrap 5 through Sass in [app/assets/stylesheets/application.bootstrap.scss](app/assets/stylesheets/application.bootstrap.scss). `yarn build` and `yarn build:css` output to `app/assets/builds/`.
+
+### Errors
+Controllers raise domain errors through helpers from `app/controllers/concerns/errors/`, such as `raise payment_error!` and `raise order_error!`. `ApplicationController` rescues `PaymentError`, `OrderError` and `SavedPaymentMethodError` and redirects to the account page with a flash alert. `GenericError` redirects to the root page instead.
+
+## Conventions
+
+- **Sorbet:** almost every file in `app/` is `# typed: strict`.
+  - Write signatures as RBS comments (`--enable-experimental-rbs-comments`): `#: (String) -> void` on the line above a method, and `#: Type` after an assignment to type an ivar. Use `sig {}` only for abstract methods.
+  - To narrow a nilable value, write `x = foo #: as !nil`, not `T.must`.
+  - RBIs Tapioca cannot generate are written by hand in `sorbet/rbi/model/`, `sorbet/rbi/controllers/` and `sorbet/rbi/shims/`.
+  - [sorbet/tapioca/compilers/phlex_controller.rb](sorbet/tapioca/compilers/phlex_controller.rb) patches the phlex-stimulus Tapioca compiler so it skips abstract components.
+- **RuboCop is not Rails Omakase.** [.rubocop.yml](.rubocop.yml) sets `EnabledByDefault: true` and then turns individual cops off. Style it enforces:
+  - single quotes
+  - trailing commas in multiline literals and arguments
+  - table-aligned hash values
+  - `-> {}` lambdas
+- **TypeScript:** strict mode. ESLint style: no semicolons, single quotes, 2-space indent, trailing commas.
+
+## Testing
+
+- **Minitest only.** `test/integration/` holds controller tests and `test/job/` holds job tests. There are no system tests (`ApplicationSystemTestCase` exists but is unused). Phlex output is checked with `assert_select`.
+- **Factories:** FactoryBot through factory_bot-sorbet. Call `f.user(:create, email: 'a@example.com')` rather than `create(:user)`.
+- **Espago HTTP:** WebMock blocks real requests. Wrap calls in `VCR.use_cassette('<test name>')`; the cassette file in `test/cassettes/` is named after the test. Check outgoing request bodies with `assert_requested`. Recording a new cassette needs real Espago sandbox credentials.
+- **Playwright E2E** (`e2e/playwright/e2e/`):
+  - Specs drive the app through the cypress-on-rails middleware at `/__e2e__/command`, for example `app('clean')`, `appFactories([['create', 'user']])` and `appEval('Order.last.uuid')`. The app commands live in `e2e/playwright/app_commands/`.
+  - Specs call the real Espago sandbox (no VCR), so they need `.env.test` and valid credentials.
+  - They run serially (1 worker, 2 retries) in the test environment, but `bin/playwright` points them at their own database, `storage/e2e.sqlite3`, so they never leave rows in the Minitest database.
+  - Shared steps (`login`, `fillCardIframe`, `iframeSuccess` and others) are in `e2e/playwright/support/command.ts`.
+  - The directory `e2e/playwright/e2e/orders/retry /` has a trailing space in its name.
+
+## Configuration
+
+- **Environment** (dotenv, in `.env` and `.env.test`): `APP_HOST_URL`, `ESPAGO_BASE_URL`, and optionally `REDIS_URL`.
+- **Rails credentials** (`bin/rails credentials:edit`), keys under `espago:`:
+  - `app_id` and `password`: API Basic Auth
+  - `login_basic_auth` and `password_basic_auth`: webhook auth
+  - `checksum_key`: Secure Web Page checksum
+  - `public_key`: Espago public key, rendered into the payment pages
+- **Public URL:** Espago webhooks and the real Apple Pay button need a public HTTPS address, for example through ngrok.
+- **CI:** needs the `RAILS_MASTER_KEY` secret.

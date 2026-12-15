@@ -6,7 +6,10 @@ import { login, createSavedPaymentMethod } from '../../support/command'
 test.describe('Delete Saved Payment Method', () => {
   test.beforeEach(async ({ page }) => {
     await app('clean')
-    await appFactories([['create', 'user']])
+    await appFactories([
+      ['create', 'user'],
+      ['create', 'product', { title: 'First Product' }],
+    ])
     await login(page)
   })
 

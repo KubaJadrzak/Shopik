@@ -7,7 +7,7 @@ The primary purpose of this project is complete and secure integration with `Pay
     - payments via Google Pay,
     - payments via Apple Pay (with simulated modal because Apple Pay requires you to sign a blood oath to use real modal even in sandbox),
     - capability to save Payment Methods,
-    - CIT and MIT payments using saved Payment Methods,
+    - CIT payments using saved Payment Methods,
     - capability to delete saved Payment Methods,
     - capability to refund and reverse payments,
 <img width="543" height="626" alt="Zrzut ekranu z 2026-02-23 20-23-02" src="https://github.com/user-attachments/assets/909def7f-88d6-4a38-b2d7-c83b9bcdae2f" />
@@ -65,7 +65,6 @@ shopik is using the following environmental variables, stored inside `.env` and 
 ```
 APP_HOST_URL=your_host_url
 ESPAGO_BASE_URL=espago_base_url
-ESPAGO_PUBLIC_KEY=your_espago_public_key
 ```
 
 `.env.test`
@@ -73,7 +72,6 @@ ESPAGO_PUBLIC_KEY=your_espago_public_key
 ```
 APP_HOST_URL=http://localhost:3001
 ESPAGO_BASE_URL=espago_base_url
-ESPAGO_PUBLIC_KEY=your_espago_public_key
 ```
 
 shopik is using `Rails credentials`. Your credentials will have to include below information:
@@ -85,6 +83,7 @@ espago:
     login_basic_auth: your_espago_login_basic_auth
     password_basic_auth: your_espago_password_basic_auth
     checksum_key: your_espago_checksum_key
+    public_key: your_espago_public_key
 ```
 ### Start application:
 

@@ -13,12 +13,6 @@ Rails.application.routes.draw do
 
   root to: 'products#index'
 
-  resources :users do
-    member do
-      patch :toggle_auto_renew
-    end
-  end
-
   resources :products, only: [:index]
 
   resource :cart, only: [:show]
@@ -34,23 +28,10 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :subscriptions, param: :uuid, only: %i[new create show] do
-    member do
-      post :retry_payment
-    end
-  end
-
-  resources :saved_payment_methods, param: :uuid, only: %i[show destroy] do
-    member do
-      get :authorize
-      post :authorize
-      patch :toggle_primary
-    end
-  end
+  resources :saved_payment_methods, param: :uuid, only: %i[show destroy]
 
 
   get 'account', to: 'users#account', as: 'account'
-  get '/account/subscriptions', to: 'users#account', defaults: { section: 'subscriptions' }, as: 'account_subscriptions'
   get '/account/orders', to: 'users#account', defaults: { section: 'orders' }, as: 'account_orders'
   get '/account/saved_payment_methods', to: 'users#account', defaults: { section: 'saved_payment_methods' }, as: 'account_saved_payment_methods'
 

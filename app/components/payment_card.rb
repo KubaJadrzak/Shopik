@@ -41,10 +41,9 @@ class Components::PaymentCard < Components::Base
       grid.item('Transaction ID') { payment.transaction_id }
       grid.item('Saved Payment Method') { saved_payment_method }
       grid.item('Created at') { payment.created_at.strftime('%b %e, %Y %l:%M %p') }
-      grid.item('Payable Type') { payment.payable_type&.humanize }
-      grid.item('Payable') do
-        payable = payment.payable
-        a(href: polymorphic_url(payable)) { payable.uuid }
+      grid.item('Order') do
+        order = payment.order #: as !nil
+        a(href: order_path(order)) { order.uuid }
       end
     end
   end

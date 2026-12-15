@@ -1,7 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-# Saved payment method details with a switch that makes it the primary one.
+# Saved payment method details.
 class Components::SavedPaymentMethodCard < Components::Base
   #: (saved_payment_method: ::SavedPaymentMethod) -> void
   def initialize(saved_payment_method:)
@@ -33,35 +33,7 @@ class Components::SavedPaymentMethodCard < Components::Base
       grid.item('Card Identifier') { saved_method.card_identifier }
       grid.item('Year') { saved_method.year.to_s }
       grid.item('Month') { saved_method.month.to_s }
-      grid.item('Primary') { primary_toggle }
       grid.item('Company') { saved_method.company }
-    end
-  end
-
-  #: -> void
-  def primary_toggle
-    controller = Components::PrimarySavedPaymentMethodToggleController
-    render controller.new(url: toggle_primary_saved_payment_method_path(@saved_payment_method)) do
-      div(class: 'form-check form-switch') do
-        input(
-          class:    'form-check-input',
-          type:     'checkbox',
-          role:     'switch',
-          id:       'primary-saved-payment-method-toggle',
-          checked:  @saved_payment_method.primary?,
-          disabled: !@saved_payment_method.mit?,
-          data:     controller.toggle_on('change'),
-        )
-        label(class: 'form-check-label', for: 'primary-saved-payment-method-toggle') do
-          unless @saved_payment_method.mit?
-            i(
-              class: 'bi bi-info-circle text-muted',
-              data:  { bs_toggle: 'tooltip', bs_placement: 'right' },
-              title: 'You need to Authorize your Saved Payment Method in order to make it Primary',
-            )
-          end
-        end
-      end
     end
   end
 end

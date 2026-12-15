@@ -16,7 +16,7 @@ class ResignOrderJobTest < ActiveJob::TestCase
 
   test 'does not resign order that has payment' do
     order = f.order(:create)
-    f.payment(:create, payable: order)
+    f.payment(:create, order:)
 
     ResignOrderJob.perform_now
 

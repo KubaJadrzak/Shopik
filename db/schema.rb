@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_002622) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_164255) do
   create_table "cart_items", force: :cascade do |t|
     t.integer "cart_id", null: false
     t.integer "product_id", null: false
@@ -63,8 +63,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_002622) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "uuid", null: false
-    t.string "payable_type"
-    t.integer "payable_id"
     t.integer "saved_payment_method_id"
     t.integer "payment_method", null: false
     t.integer "cof"
@@ -76,8 +74,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_002622) do
     t.string "card_identifier"
     t.string "transaction_id"
     t.string "espago_payment_token"
+    t.integer "order_id", null: false
     t.index ["card_identifier"], name: "index_payments_on_card_identifier"
-    t.index ["payable_type", "payable_id"], name: "index_payments_on_payable"
+    t.index ["order_id"], name: "index_payments_on_order_id"
     t.index ["saved_payment_method_id"], name: "index_payments_on_saved_payment_method_id"
     t.index ["state"], name: "index_payments_on_state"
     t.index ["uuid"], name: "index_payments_on_uuid", unique: true
@@ -89,7 +88,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_002622) do
     t.decimal "price", precision: 10, scale: 2, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.decimal "membership_price"
     t.string "image_filename"
   end
 
@@ -105,25 +103,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_002622) do
     t.string "state", default: "unverified", null: false
     t.integer "month", null: false
     t.integer "year", null: false
-    t.boolean "primary", default: false, null: false
     t.string "card_identifier"
     t.string "espago_client_id", null: false
     t.index ["card_identifier"], name: "index_saved_payment_methods_on_card_identifier"
     t.index ["user_id"], name: "index_saved_payment_methods_on_user_id"
     t.index ["uuid"], name: "index_saved_payment_methods_on_uuid", unique: true
-  end
-
-  create_table "subscriptions", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.date "start_date"
-    t.date "end_date"
-    t.string "state", default: "New", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.decimal "price", default: "4.99", null: false
-    t.string "uuid", null: false
-    t.index ["user_id"], name: "index_subscriptions_on_user_id"
-    t.index ["uuid"], name: "index_subscriptions_on_uuid", unique: true
   end
 
   create_table "users", force: :cascade do |t|
@@ -135,7 +119,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_002622) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "username", null: false
-    t.boolean "auto_renew", default: false, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
@@ -147,7 +130,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_002622) do
   add_foreign_key "order_items", "orders"
   add_foreign_key "order_items", "products"
   add_foreign_key "orders", "users"
+  add_foreign_key "payments", "orders"
   add_foreign_key "payments", "saved_payment_methods", on_delete: :nullify
   add_foreign_key "saved_payment_methods", "users"
-  add_foreign_key "subscriptions", "users"
 end

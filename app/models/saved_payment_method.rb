@@ -14,16 +14,6 @@ class SavedPaymentMethod < ApplicationRecord
     uuid
   end
 
-  #: -> bool
-  def cit?
-    state == 'CIT Verified'
-  end
-
-  #: -> bool
-  def mit?
-    state == 'MIT Verified'
-  end
-
   private
 
   #: -> void

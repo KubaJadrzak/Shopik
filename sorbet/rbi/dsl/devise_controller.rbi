@@ -31,7 +31,6 @@ class DeviseController
     include ::PaymentsHelper
     include ::ProductsHelper
     include ::SavedPaymentMethodsHelper
-    include ::SubscriptionsHelper
     include ::UsersHelper
     include ::DeviseHelper
     include ::ApplicationController::HelperMethods

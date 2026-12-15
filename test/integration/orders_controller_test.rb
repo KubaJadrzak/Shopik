@@ -21,9 +21,9 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     }
 
     order = ::Order.first #: as !nil
-    assert_redirected_to new_payment_path(payable_number: order.uuid)
+    assert_redirected_to new_payment_path(order_number: order.uuid)
 
-    assert_equal 10.00, order.amount
+    assert_equal 10.00, order.total_price
     first_item = order.order_items.first #: as !nil
     assert first_item.title
     assert_empty user.cart_items
@@ -31,28 +31,8 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0.0, cart.total_price
   end
 
-  test 'CREATE should charge membership price to user with active subscription' do
-    f.subscription(:create, user: user, state: 'Active')
-    socks = f.product(:create, price: 11.99, membership_price: 9.59)
-    poster = f.product(:create, price: 14.00, membership_price: nil)
-    f.cart_item(:create, cart: user.cart, product: socks, quantity: 3)
-    f.cart_item(:create, cart: user.cart, product: poster)
-    user.reload
-
-    post orders_path, params: { order: { email: user.email, shipping_address: 'Example Shipping Address' } }
-
-    order = ::Order.first #: as !nil
-    assert_equal BigDecimal('42.77'), order.total_price
-    socks_item = order.order_items.find_by(product: socks) #: as !nil
-    poster_item = order.order_items.find_by(product: poster) #: as !nil
-    assert_equal BigDecimal('9.59'), socks_item.price_at_purchase
-    assert_equal BigDecimal('14.00'), poster_item.price_at_purchase
-    assert_equal order.total_price, order.order_items.sum(BigDecimal(0), &:total_price)
-  end
-
-  test 'CREATE should charge regular price to user whose subscription is not active' do
-    f.subscription(:create, user: user, state: 'Expired')
-    socks = f.product(:create, price: 11.99, membership_price: 9.59)
+  test 'CREATE should charge product price' do
+    socks = f.product(:create, price: 11.99)
     f.cart_item(:create, cart: user.cart, product: socks, quantity: 3)
     user.reload
 
@@ -89,16 +69,16 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
 
   test 'RETRY_PAYMENT should redirect_to new_payment_path' do
     order = f.order(:create, user: user, state: 'Payment Resigned')
-    f.payment(:create, payable: order, state: 'resigned')
+    f.payment(:create, order:, state: 'resigned')
 
     post retry_payment_order_path(order)
 
-    assert_redirected_to new_payment_path(payable_number: order.uuid)
+    assert_redirected_to new_payment_path(order_number: order.uuid)
   end
 
   test 'RETRY_PAYMENT should raise redirect_to account_path and show alert if order cannot be retried' do
     order = f.order(:create, user: user)
-    f.payment(:create, payable: order)
+    f.payment(:create, order:)
     post retry_payment_order_path(order)
 
     assert_redirected_to account_path
@@ -107,7 +87,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
 
   test 'CANCEL should raise redirect_to account_path and show alert if order cannot be cancelled' do
     order = f.order(:create, user: user)
-    f.payment(:create, payable: order)
+    f.payment(:create, order:)
     get cancel_order_path(order)
 
     assert_redirected_to account_path
@@ -116,7 +96,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
 
   test 'RETURN should raise redirect_to account_path and show alert if order cannot be returned' do
     order = f.order(:create, user: user)
-    f.payment(:create, payable: order)
+    f.payment(:create, order:)
     get return_order_path(order)
 
     assert_redirected_to account_path

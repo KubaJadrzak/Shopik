@@ -1,15 +1,15 @@
 # typed: strict
 # frozen_string_literal: true
 
-# Lets the user pick a payment method and pay for an order or a subscription.
+# Lets the user pick a payment method and pay for an order.
 class Views::Payments::New < Views::Base
   include Phlex::Rails::Helpers::HiddenFieldTag
 
   PaymentController = Components::PaymentController
 
-  #: (payable: ::Order | ::Subscription, saved_payment_methods: Enumerable[::SavedPaymentMethod], public_key: String) -> void
-  def initialize(payable:, saved_payment_methods:, public_key:)
-    @payable = payable
+  #: (order: ::Order, saved_payment_methods: Enumerable[::SavedPaymentMethod], public_key: String) -> void
+  def initialize(order:, saved_payment_methods:, public_key:)
+    @order = order
     @saved_payment_methods = saved_payment_methods
     @public_key = public_key
   end
@@ -21,14 +21,14 @@ class Views::Payments::New < Views::Base
         h5(class: 'mb-4 text-center') { 'Choose Payment Method' }
         span(class: 'mb-4 text-center') do
           plain 'You are about to pay '
-          strong { number_to_currency(@payable.amount) }
+          strong { number_to_currency(@order.total_price) }
         end
         payment_form
         a(id: 'pay_btn', class: 'btn btn-primary w-100 mt-4', data: { action: PaymentController.process_payment_action }) { 'Pay' }
         p(class: 'text-center text-muted mb-0') { small { 'Payments provided by Espago' } }
       end
     end
-    render Components::ApplePayModal.new(amount: @payable.amount)
+    render Components::ApplePayModal.new(amount: @order.total_price)
   end
 
   private
@@ -37,7 +37,7 @@ class Views::Payments::New < Views::Base
   def payment_form
     form_with url: payments_path, method: :post,
               html: { id: 'espago_form', data: merge(PaymentController.form_target_anchor, turbo: false) } do |form|
-      hidden_field_tag :payable_number, @payable.uuid
+      hidden_field_tag :order_number, @order.uuid
       payment_methods
       form.submit 'Process Payment', class: 'd-none', data: PaymentController.form_btn_target_anchor
     end
@@ -55,7 +55,7 @@ class Views::Payments::New < Views::Base
     payment_method_radio(id: 'iframe', value: 'iframe') { 'iFrame' }
     payment_method_radio(id: 'iframe3', value: 'iframe3') { 'iFrame 3.0' }
     div(class: 'mt-4') do
-      render Components::GooglePayController.new(amount: @payable.amount.to_s)
+      render Components::GooglePayController.new(amount: @order.total_price.to_s)
       render Components::ApplePayController.new
     end
     hr

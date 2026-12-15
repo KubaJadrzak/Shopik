@@ -1,5 +1,10 @@
-import { Page, expect } from '@playwright/test'
+import { FrameLocator, Page, expect } from '@playwright/test'
 import { appEval } from '../support/on-rails'
+
+async function openTestCards(scope: Page | FrameLocator) {
+  await scope.getByRole('tab', { name: 'Card', exact: true }).click()
+  await scope.locator('#test-cards-modal-btn').click()
+}
 
 export async function login(page: Page) {
   const baseURL = 'http://localhost:3001'
@@ -23,7 +28,7 @@ export async function swpSuccess(page: Page) {
   await page.click('#pay_btn')
 
   await page.waitForURL(/secure_web_page/)
-  await page.locator('#test-cards-modal-btn').click()
+  await openTestCards(page)
   await page.getByText('0000 0002 0006').first().click()
   await page.click('#submit_payment')
   const secureFrame = page.frameLocator('iframe')
@@ -40,7 +45,7 @@ export async function swpFail(page: Page) {
   await page.click('#pay_btn')
 
   await page.waitForURL(/secure_web_page/)
-  await page.locator('#test-cards-modal-btn').click()
+  await openTestCards(page)
   await page.getByText('0000 0002 0006').first().click()
   await page.click('#submit_payment')
   const secureFrame = page.frameLocator('iframe')
@@ -88,23 +93,32 @@ export async function withSavedPaymentMethod(page: Page) {
 
 }
 
-export async function createSavedPaymentMethod(page: Page) {
-  await page.goto('/account')
-  await page.getByRole('button', { name: 'Subscribe to Membership' }).click()
+export async function placeOrder(page: Page) {
+  await page.goto('/')
+  await page.getByText('Add to Cart').first().click()
+  await expect(page.getByText('Product added to cart!')).toBeVisible()
+  await page.getByAltText('Cart').click()
+  await expect(page.getByText('Your Cart')).toBeVisible()
+  await page.getByText('Place Order').click()
+  await page.getByLabel('Shipping Address').fill('Shipping Address')
   await page.getByRole('button', { name: 'Go to Payment' }).click()
+}
+
+export async function createSavedPaymentMethod(page: Page) {
+  await placeOrder(page)
   await page.getByRole('switch', { name: 'Save card information for future payments' }).check()
 
   await swpSuccess(page)
 
-  const subscriptionNumber = await appEval('Subscription.last.uuid')
+  const orderNumber = await appEval('Order.last.uuid')
   await expect(page.getByText('Payment successful!')).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByText(subscriptionNumber)).toBeVisible()
+  await expect(page.getByText(orderNumber)).toBeVisible()
 }
 
 export async function iframe3Success(page: Page) {
   await page.getByText('iFrame 3.0').click()
   await page.getByText('Pay', { exact: true }).click()
-  await page.locator('#espagoFrame').contentFrame().locator('#test-cards-modal-btn').click()
+  await openTestCards(page.locator('#espagoFrame').contentFrame())
   await page.locator('#espagoFrame').contentFrame().getByText('0000 0002 000601/2029 CVV: 123').click()
   await page.locator('#espagoFrame').contentFrame().locator('#submit_payment').click()
   await page.locator('#espagoFrame').contentFrame().locator('iframe[title="3D-Secure Authorization"]').contentFrame().getByText('Confirm', { exact: true }).click()
@@ -115,7 +129,7 @@ export async function iframe3Success(page: Page) {
 export async function iframe3Fail(page: Page) {
   await page.getByText('iFrame 3.0').click()
   await page.getByText('Pay', { exact: true }).click()
-  await page.locator('#espagoFrame').contentFrame().locator('#test-cards-modal-btn').click()
+  await openTestCards(page.locator('#espagoFrame').contentFrame())
   await page.locator('#espagoFrame').contentFrame().getByText('0000 0002 000612/2029 CVV: 683').click()
   await page.locator('#espagoFrame').contentFrame().locator('#submit_payment').click()
   await page.locator('#espagoFrame').contentFrame().locator('iframe[title="3D-Secure Authorization"]').contentFrame().getByText('Confirm', { exact: true }).click()

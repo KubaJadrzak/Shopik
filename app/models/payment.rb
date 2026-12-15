@@ -2,15 +2,14 @@
 # frozen_string_literal: true
 
 class Payment < ApplicationRecord
-  belongs_to :payable, polymorphic: true
+  belongs_to :order
   belongs_to :saved_payment_method, optional: true, touch: true
 
-  validate :must_have_payable
   validate :prevent_duplicate_payment
 
   before_create :generate_uuid
 
-  delegate :user, to: :payable
+  delegate :user, to: :order
 
   scope :should_be_finalized, -> {
     where(state: 'executed').where('updated_at < ?', 1.hour.ago)
@@ -24,8 +23,8 @@ class Payment < ApplicationRecord
     awaiting.where('updated_at < ?', 1.hour.ago)
   }
 
-  enum :payment_method, %i[iframe secure_web_page iframe3 meest_paywall google_pay apple_pay cit mit]
-  enum :cof, %i[storing recurring unscheduled]
+  enum :payment_method, %i[iframe secure_web_page iframe3 meest_paywall google_pay apple_pay cit]
+  enum :cof, { storing: 0, unscheduled: 2 }
   enum :kind, %i[sale preauth]
 
   scope :successful, -> { where(state: SUCCESS_STATUSES) }
@@ -106,20 +105,13 @@ class Payment < ApplicationRecord
   private
 
   #: -> void
-  def must_have_payable
-    return if payable.present?
-
-    errors.add(:base, 'Payment must belong to a payable entity')
-  end
-
-  #: -> void
   def prevent_duplicate_payment
-    return unless payable_id?
+    return unless order_id?
 
-    return unless Payment.where(payable: payable).awaiting.exists? ||
-                  Payment.where(payable: payable).successful.exists?
+    return unless Payment.where(order:).awaiting.exists? ||
+                  Payment.where(order:).successful.exists?
 
-    errors.add(:base, 'Cannot create new payment: payable already has an awaiting or successful payment')
+    errors.add(:base, 'Cannot create new payment: order already has an awaiting or successful payment')
   end
 
   #: -> void

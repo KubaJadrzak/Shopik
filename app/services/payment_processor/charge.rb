@@ -28,7 +28,7 @@ module PaymentProcessor
       case @payment_method
       when 'iframe'
         Request::Iframe.new(payment: @payment, payment_means: @payment_means)
-      when 'cit', 'mit'
+      when 'cit'
         Request::Client.new(payment: @payment, payment_means: @payment_means)
       when 'iframe3'
         Request::Iframe3.new(payment: @payment)

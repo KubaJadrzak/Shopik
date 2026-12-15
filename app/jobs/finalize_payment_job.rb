@@ -21,15 +21,9 @@ class FinalizePaymentJob < ApplicationJob
   #: (::Payment) -> void
   def finalize_payment(payment)
     payment.state = 'finalized'
-    payable = payment.payable
+    order = payment.order #: as !nil
+    order.state = ORDER_STATUS_MAP['finalized'] || 'Payment Error'
 
-    case payable
-    when ::Order
-      payable.state = ORDER_STATUS_MAP['finalized'] || 'Payment Error'
-    when ::Subscription
-      payable.state = SUBSCRIPTION_STATUS_MAP['finalized'] || 'Payment Error'
-    end
-
-    payable.save(validate: false) && payment.save(validate: false)
+    order.save(validate: false) && payment.save(validate: false)
   end
 end

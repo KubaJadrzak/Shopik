@@ -356,20 +356,6 @@ class User
     sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
     def order_ids=(ids); end
 
-    sig { returns(T::Array[T.untyped]) }
-    def order_payment_ids; end
-
-    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
-    def order_payment_ids=(ids); end
-
-    # This method is created by ActiveRecord on the `User` class because it declared `has_many :order_payments, through: :orders`.
-    # 🔗 [Rails guide for `has_many_through` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-through-association)
-    sig { returns(::Payment::PrivateCollectionProxy) }
-    def order_payments; end
-
-    sig { params(value: T::Enumerable[::Payment]).void }
-    def order_payments=(value); end
-
     # This method is created by ActiveRecord on the `User` class because it declared `has_many :orders`.
     # 🔗 [Rails guide for `has_many` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-association)
     sig { returns(::Order::PrivateCollectionProxy) }
@@ -377,6 +363,20 @@ class User
 
     sig { params(value: T::Enumerable[::Order]).void }
     def orders=(value); end
+
+    sig { returns(T::Array[T.untyped]) }
+    def payment_ids; end
+
+    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
+    def payment_ids=(ids); end
+
+    # This method is created by ActiveRecord on the `User` class because it declared `has_many :payments, through: :orders`.
+    # 🔗 [Rails guide for `has_many_through` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-through-association)
+    sig { returns(::Payment::PrivateCollectionProxy) }
+    def payments; end
+
+    sig { params(value: T::Enumerable[::Payment]).void }
+    def payments=(value); end
 
     sig { returns(T.nilable(::Cart)) }
     def reload_cart; end
@@ -397,34 +397,6 @@ class User
 
     sig { params(value: T::Enumerable[::SavedPaymentMethod]).void }
     def saved_payment_methods=(value); end
-
-    sig { returns(T::Array[T.untyped]) }
-    def subscription_ids; end
-
-    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
-    def subscription_ids=(ids); end
-
-    sig { returns(T::Array[T.untyped]) }
-    def subscription_payment_ids; end
-
-    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
-    def subscription_payment_ids=(ids); end
-
-    # This method is created by ActiveRecord on the `User` class because it declared `has_many :subscription_payments, through: :subscriptions`.
-    # 🔗 [Rails guide for `has_many_through` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-through-association)
-    sig { returns(::Payment::PrivateCollectionProxy) }
-    def subscription_payments; end
-
-    sig { params(value: T::Enumerable[::Payment]).void }
-    def subscription_payments=(value); end
-
-    # This method is created by ActiveRecord on the `User` class because it declared `has_many :subscriptions`.
-    # 🔗 [Rails guide for `has_many` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-association)
-    sig { returns(::Subscription::PrivateCollectionProxy) }
-    def subscriptions; end
-
-    sig { params(value: T::Enumerable[::Subscription]).void }
-    def subscriptions=(value); end
   end
 
   module GeneratedAssociationRelationMethods
@@ -547,9 +519,6 @@ class User
     def select(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
-    def should_renew_subscription(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def strict_loading(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
@@ -576,51 +545,6 @@ class User
   end
 
   module GeneratedAttributeMethods
-    sig { returns(T::Boolean) }
-    def auto_renew; end
-
-    sig { params(value: T::Boolean).returns(T::Boolean) }
-    def auto_renew=(value); end
-
-    sig { returns(T::Boolean) }
-    def auto_renew?; end
-
-    sig { returns(T.nilable(T::Boolean)) }
-    def auto_renew_before_last_save; end
-
-    sig { returns(T.untyped) }
-    def auto_renew_before_type_cast; end
-
-    sig { returns(T::Boolean) }
-    def auto_renew_came_from_user?; end
-
-    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
-    def auto_renew_change; end
-
-    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
-    def auto_renew_change_to_be_saved; end
-
-    sig { params(from: T::Boolean, to: T::Boolean).returns(T::Boolean) }
-    def auto_renew_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(T::Boolean)) }
-    def auto_renew_in_database; end
-
-    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
-    def auto_renew_previous_change; end
-
-    sig { params(from: T::Boolean, to: T::Boolean).returns(T::Boolean) }
-    def auto_renew_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(T::Boolean)) }
-    def auto_renew_previously_was; end
-
-    sig { returns(T.nilable(T::Boolean)) }
-    def auto_renew_was; end
-
-    sig { void }
-    def auto_renew_will_change!; end
-
     sig { returns(::ActiveSupport::TimeWithZone) }
     def created_at; end
 
@@ -1002,9 +926,6 @@ class User
     def reset_password_token_will_change!; end
 
     sig { void }
-    def restore_auto_renew!; end
-
-    sig { void }
     def restore_created_at!; end
 
     sig { void }
@@ -1033,12 +954,6 @@ class User
 
     sig { void }
     def restore_username!; end
-
-    sig { returns(T.nilable([T::Boolean, T::Boolean])) }
-    def saved_change_to_auto_renew; end
-
-    sig { returns(T::Boolean) }
-    def saved_change_to_auto_renew?; end
 
     sig { returns(T.nilable([::ActiveSupport::TimeWithZone, ::ActiveSupport::TimeWithZone])) }
     def saved_change_to_created_at; end
@@ -1191,9 +1106,6 @@ class User
     def username_will_change!; end
 
     sig { returns(T::Boolean) }
-    def will_save_change_to_auto_renew?; end
-
-    sig { returns(T::Boolean) }
     def will_save_change_to_created_at?; end
 
     sig { returns(T::Boolean) }
@@ -1342,9 +1254,6 @@ class User
     sig { params(args: T.untyped).returns(PrivateRelation) }
     sig { params(blk: T.proc.params(record: ::User).returns(BasicObject)).returns(T::Array[::User]) }
     def select(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
-    def should_renew_subscription(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def strict_loading(*args, &blk); end

@@ -11,7 +11,7 @@ class Views::Payments::Show < Views::Base
   #: -> void
   def view_template
     div(class: 'd-flex flex justify-content-end mb-4') do
-      a(class: 'btn btn-primary me-2', href: polymorphic_url(@payment.payable)) { 'Back to Payable' }
+      a(class: 'btn btn-primary me-2', href: order_path(@payment.order)) { 'Back to Order' }
     end
     render Components::PaymentCard.new(payment: @payment)
     div(class: 'card shadow mt-4 mb-4') do

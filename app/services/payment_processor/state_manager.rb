@@ -9,15 +9,15 @@ module PaymentProcessor
       @response = response
       @type = response.type #: Symbol?
       @payment = response.payment #: ::Payment?
-      @payable = @payment&.payable #: ::Order? | ::Subscription? | ::SavedPaymentMethod?
+      @order = @payment&.order #: ::Order?
     end
 
     #: -> void
     def process
-      return unless @type && @payment && @payable
+      return unless @type && @payment && @order
 
       attach_client
-      update_payable
+      update_order
 
       state = @response.state
       json = @response.body.to_json
@@ -67,16 +67,11 @@ module PaymentProcessor
     end
 
     #: -> void
-    def update_payable
-      return unless @payable
+    def update_order
+      return unless @order
 
-      case @payable
-      when ::Order
-        @payable.state = ORDER_STATUS_MAP[@response.state] || 'Payment Error'
-      when ::Subscription
-        @payable.state = SUBSCRIPTION_STATUS_MAP[@response.state] || 'Payment Error'
-      end
-      @payable.save(validate: false)
+      @order.state = ORDER_STATUS_MAP[@response.state] || 'Payment Error'
+      @order.save(validate: false)
     end
 
     #: -> void
