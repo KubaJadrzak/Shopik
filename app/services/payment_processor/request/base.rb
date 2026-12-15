@@ -5,8 +5,6 @@ module PaymentProcessor
   module Request
     # @abstract
     class Base
-      extend T::Sig
-
       #: ::Payment
       attr_reader :payment
 
@@ -46,16 +44,20 @@ module PaymentProcessor
              .rejected_payment_url(uuid: @payment.uuid)
       end
 
-      sig { abstract.returns(String) }
+      # @abstract
+      #: -> String
       def url; end
 
-      sig { abstract.returns(Symbol) }
+      # @abstract
+      #: -> Symbol
       def method; end
 
-      sig { abstract.returns(Symbol) }
+      # @abstract
+      #: -> Symbol
       def type; end
 
-      sig { abstract.returns(T.nilable(T::Hash[Symbol, T.untyped])) }
+      # @abstract
+      #: -> Hash[Symbol, untyped]?
       def request; end
     end
   end

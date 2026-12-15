@@ -5,8 +5,6 @@ module ClientProcessor
   module Request
     # @abstract
     class Base
-      extend T::Sig
-
       #: ::SavedPaymentMethod?
       attr_reader :saved_payment_method
 
@@ -27,16 +25,20 @@ module ClientProcessor
         @response = response
       end
 
-      sig { abstract.returns(String) }
+      # @abstract
+      #: -> String
       def url; end
 
-      sig { abstract.returns(Symbol) }
+      # @abstract
+      #: -> Symbol
       def method; end
 
-      sig { abstract.returns(Symbol) }
+      # @abstract
+      #: -> Symbol
       def type; end
 
-      sig { abstract.returns(T.nilable(T::Hash[Symbol, T.untyped])) }
+      # @abstract
+      #: -> Hash[Symbol, untyped]?
       def request; end
     end
   end

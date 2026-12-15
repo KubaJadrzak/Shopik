@@ -2,7 +2,6 @@
 # typed: strict
 
 class OrderItem < ApplicationRecord
-  extend T::Sig
   belongs_to :order
   belongs_to :product
 
@@ -11,7 +10,7 @@ class OrderItem < ApplicationRecord
 
   delegate :title, to: :product
 
-  sig { returns(BigDecimal) }
+  #: -> BigDecimal
   def total_price
     price * quantity
   end
