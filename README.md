@@ -2,8 +2,6 @@
 
 Shopik is a demo shop whose real purpose is a complete and secure integration with the [Espago](https://start.espago.com/pl/docs) payment gateway. You browse products, add them to a cart, place an order and pay for it through Espago's sandbox.
 
-The code in general is actually written quite nicely in my opinion :)
-
 <img width="456" alt="Payment page with the order summary, the payment method choice, Google Pay and Apple Pay buttons, and a switch to save the card" src="docs/payment-page.png" />
 
 ## Features
@@ -39,15 +37,6 @@ While a payment is `executed`, the order can be cancelled, which reverses the pa
 - Sorbet with Tapioca, with signatures written as RBS comments
 - Minitest with VCR cassettes, and Playwright end-to-end tests against the real Espago sandbox
 - GitHub Actions running RuboCop, Sorbet, Minitest and Playwright
-
-## How a payment flows through the code
-
-1. `PaymentsController` creates a `Payment` and passes it to `PaymentProcessor::Charge`.
-2. `Charge` picks a request builder from `app/services/payment_processor/request/` for the chosen method (Secure Web Page, iFrame, iFrame 3.0, saved card, Google Pay or Apple Pay) and sends the request through `EspagoClient`. `EspagoClient` never raises: a timeout or connection error comes back as a response, and the payment ends up in an uncertain state such as `timeout`.
-3. `PaymentProcessor::Response` interprets Espago's reply. `PaymentProcessor::StateManager` then updates the payment and the order, and creates a saved payment method after a payment that stored the card.
-4. The controller redirects the browser to Espago, to the iFrame 3.0 page, or back to the order.
-
-Refunds, reversals, status checks and deleting saved cards follow the same pattern. Webhooks from Espago arrive at `POST /back_request` and end up in the same `StateManager`.
 
 ## Requirements
 
