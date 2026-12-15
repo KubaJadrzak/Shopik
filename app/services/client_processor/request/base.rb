@@ -27,19 +27,19 @@ module ClientProcessor
 
       # @abstract
       #: -> String
-      def url; end
+      def url = super
 
       # @abstract
       #: -> Symbol
-      def method; end
+      def method = super
 
       # @abstract
       #: -> Symbol
-      def type; end
+      def type = super
 
       # @abstract
       #: -> Hash[Symbol, untyped]?
-      def request; end
+      def request = super
     end
   end
 end

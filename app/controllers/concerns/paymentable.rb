@@ -34,7 +34,7 @@ module Paymentable
 
     @amount = @order.total_price #: BigDecimal?
     @cof = set_cof #: Symbol?
-    @payment_method = set_payment_method #: Symbol | void
+    @payment_method = set_payment_method #: Symbol?
   end
 
   #: -> Symbol?
@@ -47,7 +47,7 @@ module Paymentable
     end
   end
 
-  #: -> Symbol | void
+  #: -> Symbol
   def set_payment_method
     raise payment_error! unless params[:payment_method]
 
@@ -69,7 +69,7 @@ module Paymentable
     end
   end
 
-  #: -> bool
+  #: -> void
   def create_payment
     raise payment_error! unless @order
 
@@ -82,9 +82,7 @@ module Paymentable
       kind:           :sale,
     ) #: ::Payment?
 
-    raise payment_error! unless @payment
-
-    @payment.persisted?
+    raise payment_error! unless @payment&.persisted?
   end
 
   #: -> PaymentProcessor::Response?
@@ -173,5 +171,4 @@ module Paymentable
       eciIndicator:                    '05',
     }
   end
-
 end

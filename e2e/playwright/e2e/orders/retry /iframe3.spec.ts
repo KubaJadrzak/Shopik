@@ -35,5 +35,4 @@ test.describe('Order Retry with iFrame 3.0', () => {
     await expect(page.getByText('Payment rejected!')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText(orderNumber)).toBeVisible()
   })
-
 })

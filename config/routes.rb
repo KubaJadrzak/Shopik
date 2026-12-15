@@ -29,11 +29,9 @@ Rails.application.routes.draw do
 
   resources :saved_payment_methods, param: :uuid, only: %i[show destroy]
 
-
   get 'account', to: 'users#account', as: 'account'
   get '/account/orders', to: 'users#account', defaults: { section: 'orders' }, as: 'account_orders'
   get '/account/saved_payment_methods', to: 'users#account', defaults: { section: 'saved_payment_methods' }, as: 'account_saved_payment_methods'
-
 
   resources :payments, param: :uuid,  only: %i[new create show] do
     member do
@@ -61,8 +59,6 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
-
-
 
   if Rails.env.test? || Rails.env.development?
     devise_scope :user do

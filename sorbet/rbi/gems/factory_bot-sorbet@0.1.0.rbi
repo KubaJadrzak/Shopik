@@ -5,164 +5,31 @@
 # Please instead update this file by running `bin/tapioca gem factory_bot-sorbet`.
 
 
-# source://factory_bot-sorbet//lib/factory_bot/sorbet/version.rb#4
+# pkg:gem/factory_bot-sorbet#lib/factory_bot/sorbet/version.rb:4
 module FactoryBot
   extend ::FactoryBot::Syntax::Methods
-
-  class << self
-    # source://factory_bot/6.5.1/lib/factory_bot/aliases.rb#3
-    def aliases; end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/aliases.rb#3
-    def aliases=(_arg0); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/aliases.rb#11
-    def aliases_for(attribute); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot.rb#58
-    def automatically_define_enum_traits; end
-
-    # source://factory_bot/6.5.1/lib/factory_bot.rb#58
-    def automatically_define_enum_traits=(val); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot.rb#79
-    def build_stubbed_starting_id=(starting_id); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/find_definitions.rb#7
-    def definition_file_paths; end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/find_definitions.rb#7
-    def definition_file_paths=(_arg0); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot.rb#84
-    def factories(*_arg0, **_arg1, &_arg2); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/find_definitions.rb#12
-    def find_definitions; end
-
-    # source://factory_bot/6.5.1/lib/factory_bot.rb#68
-    def lint(*args); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot.rb#84
-    def register_strategy(strategy_name, strategy_class, &_arg2); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/reload.rb#2
-    def reload; end
-
-    # source://factory_bot/6.5.1/lib/factory_bot.rb#84
-    def rewind_sequences(&_arg0); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot.rb#84
-    def strategy_by_name(name, &_arg1); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot.rb#55
-    def use_parent_strategy; end
-
-    # source://factory_bot/6.5.1/lib/factory_bot.rb#55
-    def use_parent_strategy=(val); end
-  end
 end
 
 module FactoryBot::Internal
   extend ::FactoryBot::Sorbet::Internal
-
-  class << self
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#5
-    def after(*_arg0, **_arg1, &_arg2); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#5
-    def before(*_arg0, **_arg1, &_arg2); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#5
-    def callbacks(*_arg0, **_arg1, &_arg2); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#19
-    def configuration; end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#5
-    def constructor(*_arg0, **_arg1, &_arg2); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#5
-    def factories(*_arg0, **_arg1, &_arg2); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#69
-    def factory_by_name(name); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#5
-    def initialize_with(*_arg0, **_arg1, &_arg2); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#5
-    def inline_sequences(*_arg0, **_arg1, &_arg2); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#82
-    def register_default_strategies; end
-
-    # source://factory_bot-sorbet//lib/factory_bot/sorbet/override.rb#8
-    def register_factory(factory); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#27
-    def register_inline_sequence(sequence); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#46
-    def register_sequence(sequence); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#73
-    def register_strategy(strategy_name, strategy_class); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#35
-    def register_trait(trait); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#23
-    def reset_configuration; end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#31
-    def rewind_inline_sequences; end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#57
-    def rewind_sequences; end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#53
-    def sequence_by_name(name); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#5
-    def sequences(*_arg0, **_arg1, &_arg2); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#5
-    def skip_create(*_arg0, **_arg1, &_arg2); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#5
-    def strategies(*_arg0, **_arg1, &_arg2); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#78
-    def strategy_by_name(name); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#5
-    def to_create(*_arg0, **_arg1, &_arg2); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#42
-    def trait_by_name(name, klass); end
-
-    # source://factory_bot/6.5.1/lib/factory_bot/internal.rb#5
-    def traits(*_arg0, **_arg1, &_arg2); end
-  end
 end
 
 # Main namespace of the `factory_bot-sorbet` gem
 # that provides support for static typing with sorbet and tapioca to `factory_bot`.
 #
-# source://factory_bot-sorbet//lib/factory_bot/sorbet/version.rb#5
+# pkg:gem/factory_bot-sorbet#lib/factory_bot/sorbet/version.rb:5
 module FactoryBot::Sorbet
   extend ::FactoryBot::Sorbet
 end
 
-# source://factory_bot-sorbet//lib/factory_bot/sorbet.rb#30
+# pkg:gem/factory_bot-sorbet#lib/factory_bot/sorbet.rb:30
 class FactoryBot::Sorbet::Error < ::StandardError; end
 
-# @requires_ancestor: singleton(::FactoryBot::Internal)
-#
-# source://factory_bot-sorbet//lib/factory_bot/sorbet/override.rb#7
+# pkg:gem/factory_bot-sorbet#lib/factory_bot/sorbet/override.rb:6
 module FactoryBot::Sorbet::Internal
-  # source://factory_bot-sorbet//lib/factory_bot/sorbet/override.rb#8
+  requires_ancestor { T.class_of(FactoryBot::Internal) }
+
+  # pkg:gem/factory_bot-sorbet#lib/factory_bot/sorbet/override.rb:11
   def register_factory(factory); end
 end
 
@@ -175,13 +42,12 @@ end
 #
 #     FactoryBot::Sorbet.foo(:create)
 #
-# source://factory_bot-sorbet//lib/factory_bot/sorbet.rb#25
+# pkg:gem/factory_bot-sorbet#lib/factory_bot/sorbet.rb:25
 module FactoryBot::Sorbet::TestHelpers
-  # : -> singleton(Sorbet)
-  #
-  # source://factory_bot-sorbet//lib/factory_bot/sorbet.rb#27
+  # pkg:gem/factory_bot-sorbet#lib/factory_bot/sorbet.rb:27
+  sig { returns(T.class_of(FactoryBot::Sorbet)) }
   def f; end
 end
 
-# source://factory_bot-sorbet//lib/factory_bot/sorbet/version.rb#6
+# pkg:gem/factory_bot-sorbet#lib/factory_bot/sorbet/version.rb:6
 FactoryBot::Sorbet::VERSION = T.let(T.unsafe(nil), String)

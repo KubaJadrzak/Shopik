@@ -5,599 +5,497 @@
 # Please instead update this file by running `bin/tapioca gem sofia`.
 
 
-# source://sofia//lib/sofia/version.rb#3
+# pkg:gem/sofia#lib/sofia/version.rb:3
 module Sofia
   class << self
-    # : (base_url: untyped, ?adapter: untyped, ?options: untyped) -> Sofia::Client
-    #
-    # source://sofia//lib/sofia.rb#23
+    # pkg:gem/sofia#lib/sofia.rb:23
+    sig { params(base_url: T.untyped, adapter: T.untyped, options: T.untyped).returns(::Sofia::Client) }
     def new(base_url:, adapter: T.unsafe(nil), options: T.unsafe(nil)); end
   end
 end
 
-# source://sofia//lib/sofia/adapter.rb#5
+# pkg:gem/sofia#lib/sofia/adapter.rb:5
 module Sofia::Adapter; end
 
 # @abstract
 #
-# source://sofia//lib/sofia/adapter.rb#7
+# pkg:gem/sofia#lib/sofia/adapter.rb:6
 class Sofia::Adapter::Base
   abstract!
 
   class << self
-    # @abstract
-    #
-    # source://sofia//lib/sofia/adapter.rb#14
+    # pkg:gem/sofia#lib/sofia/adapter.rb:17
     sig { abstract.params(request: ::Sofia::Request).returns(::Sofia::Response) }
     def call(request); end
   end
 end
 
-# source://sofia//lib/sofia/adapter/net_http.rb#6
+# pkg:gem/sofia#lib/sofia/adapter/net_http.rb:6
 class Sofia::Adapter::NetHTTP < ::Sofia::Adapter::Base
   class << self
-    # : (Sofia::Request request) -> Sofia::Response
+    # @override
     #
-    # source://sofia//lib/sofia/adapter/net_http.rb#19
+    # pkg:gem/sofia#lib/sofia/adapter/net_http.rb:19
+    sig { override.params(request: ::Sofia::Request).returns(::Sofia::Response) }
     def call(request); end
 
     private
 
-    # : (Net::HTTPResponse response, Sofia::Request request) -> Sofia::Response
-    #
-    # source://sofia//lib/sofia/adapter/net_http.rb#58
+    # pkg:gem/sofia#lib/sofia/adapter/net_http.rb:58
+    sig { params(response: ::Net::HTTPResponse, request: ::Sofia::Request).returns(::Sofia::Response) }
     def adapt_response(response, request); end
 
-    # : (URI::HTTP uri, Sofia::Request request) -> Net::HTTPRequest
-    #
-    # source://sofia//lib/sofia/adapter/net_http.rb#48
+    # pkg:gem/sofia#lib/sofia/adapter/net_http.rb:48
+    sig { params(uri: ::URI::HTTP, request: ::Sofia::Request).returns(::Net::HTTPRequest) }
     def build_request(uri, request); end
 
-    # : (URI::HTTP uri, Sofia::Request request) -> Net::HTTP
-    #
-    # source://sofia//lib/sofia/adapter/net_http.rb#38
+    # pkg:gem/sofia#lib/sofia/adapter/net_http.rb:38
+    sig { params(uri: ::URI::HTTP, request: ::Sofia::Request).returns(::Net::HTTP) }
     def configure_http(uri, request); end
 
-    # : (String url) -> URI::HTTP
-    #
-    # @raise [Sofia::Error::ArgumentError]
-    #
-    # source://sofia//lib/sofia/adapter/net_http.rb#30
+    # pkg:gem/sofia#lib/sofia/adapter/net_http.rb:30
+    sig { params(url: ::String).returns(::URI::HTTP) }
     def parse_uri(url); end
 
-    # : (Net::HTTP http, Net::HTTPRequest net_req) -> Net::HTTPResponse
-    #
-    # source://sofia//lib/sofia/adapter/net_http.rb#68
+    # pkg:gem/sofia#lib/sofia/adapter/net_http.rb:68
+    sig { params(http: ::Net::HTTP, net_req: ::Net::HTTPRequest).returns(::Net::HTTPResponse) }
     def perform_request(http, net_req); end
   end
 end
 
-# source://sofia//lib/sofia/adapter/soren.rb#8
+# pkg:gem/sofia#lib/sofia/adapter/soren.rb:8
 class Sofia::Adapter::Soren < ::Sofia::Adapter::Base
   class << self
-    # : (Sofia::Request request) -> Sofia::Response
+    # @override
     #
-    # source://sofia//lib/sofia/adapter/soren.rb#30
+    # pkg:gem/sofia#lib/sofia/adapter/soren.rb:30
+    sig { override.params(request: ::Sofia::Request).returns(::Sofia::Response) }
     def call(request); end
 
     private
 
-    # : (::Soren::Response response, Sofia::Request request) -> Sofia::Response
-    #
-    # source://sofia//lib/sofia/adapter/soren.rb#89
+    # pkg:gem/sofia#lib/sofia/adapter/soren.rb:89
+    sig { params(response: ::Soren::Response, request: ::Sofia::Request).returns(::Sofia::Response) }
     def adapt_response(response, request); end
 
-    # : (URI::HTTP uri, Sofia::Request request) -> ::Soren::Connection
-    #
-    # source://sofia//lib/sofia/adapter/soren.rb#49
+    # pkg:gem/sofia#lib/sofia/adapter/soren.rb:49
+    sig { params(uri: ::URI::HTTP, request: ::Sofia::Request).returns(::Soren::Connection) }
     def build_connection(uri, request); end
 
-    # : (URI::HTTP uri, Sofia::Request request) -> ::Soren::Request
-    #
-    # source://sofia//lib/sofia/adapter/soren.rb#63
+    # pkg:gem/sofia#lib/sofia/adapter/soren.rb:63
+    sig { params(uri: ::URI::HTTP, request: ::Sofia::Request).returns(::Soren::Request) }
     def build_request(uri, request); end
 
-    # : (String url) -> URI::HTTP
-    #
-    # @raise [Sofia::Error::ArgumentError]
-    #
-    # source://sofia//lib/sofia/adapter/soren.rb#41
+    # pkg:gem/sofia#lib/sofia/adapter/soren.rb:41
+    sig { params(url: ::String).returns(::URI::HTTP) }
     def parse_uri(url); end
 
-    # : (::Soren::Connection connection, ::Soren::Request soren_req) -> ::Soren::Response
-    #
-    # source://sofia//lib/sofia/adapter/soren.rb#76
+    # pkg:gem/sofia#lib/sofia/adapter/soren.rb:76
+    sig { params(connection: ::Soren::Connection, soren_req: ::Soren::Request).returns(::Soren::Response) }
     def perform_request(connection, soren_req); end
   end
 end
 
-# source://sofia//lib/sofia/client.rb#5
+# pkg:gem/sofia#lib/sofia/client.rb:5
 class Sofia::Client
-  # : (base_url: untyped, adapter: untyped, ?options: untyped) -> void
-  #
-  # @return [Client] a new instance of Client
-  #
-  # source://sofia//lib/sofia/client.rb#9
+  # pkg:gem/sofia#lib/sofia/client.rb:9
+  sig { params(base_url: T.untyped, adapter: T.untyped, options: T.untyped).void }
   def initialize(base_url:, adapter:, options: T.unsafe(nil)); end
 
-  # : -> Symbol
-  #
-  # source://sofia//lib/sofia/client.rb#21
+  # pkg:gem/sofia#lib/sofia/client.rb:21
+  sig { returns(::Symbol) }
   def adapter; end
 
-  # : -> String
-  #
-  # source://sofia//lib/sofia/client.rb#16
+  # pkg:gem/sofia#lib/sofia/client.rb:16
+  sig { returns(::String) }
   def base_url; end
 
-  # : ?{ (Request req) -> untyped } -> Response
-  #
-  # source://sofia//lib/sofia/client.rb#41
-  def delete(&_arg0); end
+  # pkg:gem/sofia#lib/sofia/client.rb:41
+  sig { params("&": T.nilable(T.proc.params(req: ::Sofia::Request).returns(T.untyped))).returns(::Sofia::Response) }
+  def delete(&); end
 
-  # : ?{ (Request req) -> untyped } -> Response
-  #
-  # source://sofia//lib/sofia/client.rb#29
-  def get(&_arg0); end
+  # pkg:gem/sofia#lib/sofia/client.rb:29
+  sig { params("&": T.nilable(T.proc.params(req: ::Sofia::Request).returns(T.untyped))).returns(::Sofia::Response) }
+  def get(&); end
 
-  # : Sofia::Options
-  #
-  # source://sofia//lib/sofia/client.rb#26
+  # pkg:gem/sofia#lib/sofia/client.rb:26
+  sig { returns(::Sofia::Options) }
   def options; end
 
-  # : ?{ (Request req) -> untyped } -> Response
-  #
-  # source://sofia//lib/sofia/client.rb#38
-  def patch(&_arg0); end
+  # pkg:gem/sofia#lib/sofia/client.rb:38
+  sig { params("&": T.nilable(T.proc.params(req: ::Sofia::Request).returns(T.untyped))).returns(::Sofia::Response) }
+  def patch(&); end
 
-  # : ?{ (Request req) -> untyped } -> Response
-  #
-  # source://sofia//lib/sofia/client.rb#32
-  def post(&_arg0); end
+  # pkg:gem/sofia#lib/sofia/client.rb:32
+  sig { params("&": T.nilable(T.proc.params(req: ::Sofia::Request).returns(T.untyped))).returns(::Sofia::Response) }
+  def post(&); end
 
-  # : ?{ (Request req) -> untyped } -> Response
-  #
-  # source://sofia//lib/sofia/client.rb#35
-  def put(&_arg0); end
+  # pkg:gem/sofia#lib/sofia/client.rb:35
+  sig { params("&": T.nilable(T.proc.params(req: ::Sofia::Request).returns(T.untyped))).returns(::Sofia::Response) }
+  def put(&); end
 
   private
 
-  # : (Symbol http_method) ?{ ( Request req ) -> untyped } -> Response
-  #
-  # @raise [Sofia::Error::ArgumentError]
-  #
-  # source://sofia//lib/sofia/client.rb#46
+  # pkg:gem/sofia#lib/sofia/client.rb:46
+  sig do
+    params(
+      http_method: ::Symbol,
+      block: T.nilable(T.proc.params(req: ::Sofia::Request).returns(T.untyped))
+    ).returns(::Sofia::Response)
+  end
   def request(http_method, &block); end
 end
 
-# source://sofia//lib/sofia/client.rb#6
+# pkg:gem/sofia#lib/sofia/client.rb:6
 Sofia::Client::HTTP_METHODS = T.let(T.unsafe(nil), Array)
 
-# source://sofia//lib/sofia/defaults.rb#5
+# pkg:gem/sofia#lib/sofia/defaults.rb:5
 module Sofia::Defaults; end
 
-# source://sofia//lib/sofia/defaults/timeouts.rb#6
+# pkg:gem/sofia#lib/sofia/defaults/timeouts.rb:6
 module Sofia::Defaults::Timeouts; end
 
-# source://sofia//lib/sofia/defaults/timeouts.rb#9
+# pkg:gem/sofia#lib/sofia/defaults/timeouts.rb:9
 Sofia::Defaults::Timeouts::CONNECTION_TIMEOUT = T.let(T.unsafe(nil), Integer)
 
-# source://sofia//lib/sofia/defaults/timeouts.rb#7
+# pkg:gem/sofia#lib/sofia/defaults/timeouts.rb:7
 Sofia::Defaults::Timeouts::READ_TIMEOUT = T.let(T.unsafe(nil), Integer)
 
-# source://sofia//lib/sofia/defaults/timeouts.rb#8
+# pkg:gem/sofia#lib/sofia/defaults/timeouts.rb:8
 Sofia::Defaults::Timeouts::WRITE_TIMEOUT = T.let(T.unsafe(nil), Integer)
 
-# source://sofia//lib/sofia/error.rb#5
+# pkg:gem/sofia#lib/sofia/error.rb:5
 module Sofia::Error; end
 
-# source://sofia//lib/sofia/error/argument_error.rb#6
+# pkg:gem/sofia#lib/sofia/error/argument_error.rb:6
 class Sofia::Error::ArgumentError < ::Sofia::Error::Base; end
 
-# source://sofia//lib/sofia/error.rb#6
+# pkg:gem/sofia#lib/sofia/error.rb:6
 class Sofia::Error::Base < ::StandardError; end
 
-# source://sofia//lib/sofia/error/connection_failed.rb#6
+# pkg:gem/sofia#lib/sofia/error/connection_failed.rb:6
 class Sofia::Error::ConnectionFailed < ::Sofia::Error::Base; end
 
-# source://sofia//lib/sofia/error/parser_error.rb#6
+# pkg:gem/sofia#lib/sofia/error/parser_error.rb:6
 class Sofia::Error::ParserError < ::Sofia::Error::Base; end
 
-# source://sofia//lib/sofia/error/ssl_error.rb#6
+# pkg:gem/sofia#lib/sofia/error/ssl_error.rb:6
 class Sofia::Error::SSLError < ::Sofia::Error::Base; end
 
-# source://sofia//lib/sofia/error/timeout_error.rb#6
+# pkg:gem/sofia#lib/sofia/error/timeout_error.rb:6
 class Sofia::Error::TimeoutError < ::Sofia::Error::Base; end
 
-# source://sofia//lib/sofia/options.rb#5
+# pkg:gem/sofia#lib/sofia/options.rb:5
 class Sofia::Options
-  # : (?read_timeout: untyped, ?write_timeout: untyped, ?connection_timeout: untyped) -> void
-  #
-  # @return [Options] a new instance of Options
-  #
-  # source://sofia//lib/sofia/options.rb#17
+  # pkg:gem/sofia#lib/sofia/options.rb:17
+  sig { params(read_timeout: T.untyped, write_timeout: T.untyped, connection_timeout: T.untyped).void }
   def initialize(read_timeout: T.unsafe(nil), write_timeout: T.unsafe(nil), connection_timeout: T.unsafe(nil)); end
 
-  # : Sofia::Types::Options::Timeout::Connection
-  #
-  # source://sofia//lib/sofia/options.rb#14
+  # pkg:gem/sofia#lib/sofia/options.rb:14
+  sig { returns(::Sofia::Types::Options::Timeout::Connection) }
   def connection_timeout; end
 
-  # : Sofia::Types::Options::Timeout::Read
-  #
-  # source://sofia//lib/sofia/options.rb#8
+  # pkg:gem/sofia#lib/sofia/options.rb:8
+  sig { returns(::Sofia::Types::Options::Timeout::Read) }
   def read_timeout; end
 
-  # : Sofia::Types::Options::Timeout::Write
-  #
-  # source://sofia//lib/sofia/options.rb#11
+  # pkg:gem/sofia#lib/sofia/options.rb:11
+  sig { returns(::Sofia::Types::Options::Timeout::Write) }
   def write_timeout; end
 end
 
-# source://sofia//lib/sofia/request.rb#5
+# pkg:gem/sofia#lib/sofia/request.rb:5
 class Sofia::Request
-  # : (http_method: Symbol, base_url: Sofia::Types::Client::BaseUrl, ?options: Sofia::Options) -> void
-  #
-  # @return [Request] a new instance of Request
-  #
-  # source://sofia//lib/sofia/request.rb#23
+  # pkg:gem/sofia#lib/sofia/request.rb:23
+  sig { params(http_method: ::Symbol, base_url: ::Sofia::Types::Client::BaseUrl, options: ::Sofia::Options).void }
   def initialize(http_method:, base_url:, options: T.unsafe(nil)); end
 
-  # : Sofia::Types::Client::Body
-  #
-  # source://sofia//lib/sofia/request.rb#17
+  # pkg:gem/sofia#lib/sofia/request.rb:17
+  sig { returns(::Sofia::Types::Client::Body) }
   def body; end
 
-  # : (untyped? body) -> void
-  #
-  # source://sofia//lib/sofia/request.rb#49
+  # pkg:gem/sofia#lib/sofia/request.rb:49
+  sig { params(body: T.untyped).void }
   def body=(body); end
 
-  # : Sofia::Types::Client::Headers
-  #
-  # source://sofia//lib/sofia/request.rb#11
+  # pkg:gem/sofia#lib/sofia/request.rb:11
+  sig { returns(::Sofia::Types::Client::Headers) }
   def headers; end
 
-  # : (untyped headers) -> void
-  #
-  # source://sofia//lib/sofia/request.rb#44
+  # pkg:gem/sofia#lib/sofia/request.rb:44
+  sig { params(headers: T.untyped).void }
   def headers=(headers); end
 
-  # : Symbol
-  #
-  # source://sofia//lib/sofia/request.rb#8
+  # pkg:gem/sofia#lib/sofia/request.rb:8
+  sig { returns(::Symbol) }
   def http_method; end
 
-  # : Sofia::Options
-  #
-  # source://sofia//lib/sofia/request.rb#20
+  # pkg:gem/sofia#lib/sofia/request.rb:20
+  sig { returns(::Sofia::Options) }
   def options; end
 
-  # : Sofia::Types::Client::Params
-  #
-  # source://sofia//lib/sofia/request.rb#14
+  # pkg:gem/sofia#lib/sofia/request.rb:14
+  sig { returns(::Sofia::Types::Client::Params) }
   def params; end
 
-  # : (untyped params) -> void
-  #
-  # source://sofia//lib/sofia/request.rb#39
+  # pkg:gem/sofia#lib/sofia/request.rb:39
+  sig { params(params: T.untyped).void }
   def params=(params); end
 
-  # : (untyped path) -> void
-  #
-  # source://sofia//lib/sofia/request.rb#34
+  # pkg:gem/sofia#lib/sofia/request.rb:34
+  sig { params(path: T.untyped).void }
   def path=(path); end
 
-  # : -> String
-  #
-  # source://sofia//lib/sofia/request.rb#54
+  # pkg:gem/sofia#lib/sofia/request.rb:54
+  sig { returns(::String) }
   def url; end
 end
 
-# source://sofia//lib/sofia/response.rb#5
+# pkg:gem/sofia#lib/sofia/response.rb:5
 class Sofia::Response
-  # : (status: Integer, headers: Hash[String, Array[String]], raw_body: String?, request: Sofia::Request) -> void
-  #
-  # @return [Response] a new instance of Response
-  #
-  # source://sofia//lib/sofia/response.rb#20
+  # pkg:gem/sofia#lib/sofia/response.rb:20
+  sig do
+    params(
+      status: ::Integer,
+      headers: T::Hash[::String, T::Array[::String]],
+      raw_body: T.nilable(::String),
+      request: ::Sofia::Request
+    ).void
+  end
   def initialize(status:, headers:, raw_body:, request:); end
 
-  # : -> JSONValue?
-  #
-  # source://sofia//lib/sofia/response.rb#38
-  def body; end
+  # pkg:gem/sofia#lib/sofia/response.rb:38
+  def body(*args, **, &blk); end
 
-  # : -> bool
-  #
-  # @return [Boolean]
-  #
-  # source://sofia//lib/sofia/response.rb#48
+  # pkg:gem/sofia#lib/sofia/response.rb:48
+  sig { returns(T::Boolean) }
   def client_error?; end
 
-  # : -> bool
-  #
-  # @return [Boolean]
-  #
-  # source://sofia//lib/sofia/response.rb#33
+  # pkg:gem/sofia#lib/sofia/response.rb:33
+  sig { returns(T::Boolean) }
   def failure?; end
 
-  # : Hash[String, Array[String]]
-  #
-  # source://sofia//lib/sofia/response.rb#11
+  # pkg:gem/sofia#lib/sofia/response.rb:11
+  sig { returns(T::Hash[::String, T::Array[::String]]) }
   def headers; end
 
-  # : String?
-  #
-  # source://sofia//lib/sofia/response.rb#14
+  # pkg:gem/sofia#lib/sofia/response.rb:14
+  sig { returns(T.nilable(::String)) }
   def raw_body; end
 
-  # : Sofia::Request
-  #
-  # source://sofia//lib/sofia/response.rb#17
+  # pkg:gem/sofia#lib/sofia/response.rb:17
+  sig { returns(::Sofia::Request) }
   def request; end
 
-  # : -> bool
-  #
-  # @return [Boolean]
-  #
-  # source://sofia//lib/sofia/response.rb#53
+  # pkg:gem/sofia#lib/sofia/response.rb:53
+  sig { returns(T::Boolean) }
   def server_error?; end
 
-  # : Integer
-  #
-  # source://sofia//lib/sofia/response.rb#8
+  # pkg:gem/sofia#lib/sofia/response.rb:8
+  sig { returns(::Integer) }
   def status; end
 
-  # : -> bool
-  #
-  # @return [Boolean]
-  #
-  # source://sofia//lib/sofia/response.rb#28
+  # pkg:gem/sofia#lib/sofia/response.rb:28
+  sig { returns(T::Boolean) }
   def success?; end
 end
 
-# source://sofia//lib/sofia/types.rb#5
+# pkg:gem/sofia#lib/sofia/types.rb:5
 module Sofia::Types; end
 
-# source://sofia//lib/sofia/types/client.rb#6
+# pkg:gem/sofia#lib/sofia/types/client.rb:6
 module Sofia::Types::Client; end
 
-# source://sofia//lib/sofia/types/client/adapter.rb#7
+# pkg:gem/sofia#lib/sofia/types/client/adapter.rb:7
 class Sofia::Types::Client::Adapter
-  # : (?untyped adapter) -> void
-  #
-  # @return [Adapter] a new instance of Adapter
-  #
-  # source://sofia//lib/sofia/types/client/adapter.rb#13
+  # pkg:gem/sofia#lib/sofia/types/client/adapter.rb:13
+  sig { params(adapter: T.untyped).void }
   def initialize(adapter = T.unsafe(nil)); end
 
-  # : singleton(Sofia::Adapter::Base)
-  #
-  # source://sofia//lib/sofia/types/client/adapter.rb#10
+  # pkg:gem/sofia#lib/sofia/types/client/adapter.rb:10
+  sig { returns(T.class_of(Sofia::Adapter::Base)) }
   def klass; end
 
-  # : -> Symbol
-  #
-  # source://sofia//lib/sofia/types/client/adapter.rb#20
+  # pkg:gem/sofia#lib/sofia/types/client/adapter.rb:20
+  sig { returns(::Symbol) }
   def to_sym; end
 
   private
 
-  # : (untyped) -> [Symbol, singleton(Sofia::Adapter::Base)]
-  #
-  # source://sofia//lib/sofia/types/client/adapter.rb#27
+  # pkg:gem/sofia#lib/sofia/types/client/adapter.rb:27
+  sig { params(adapter: T.untyped).returns([::Symbol, T.class_of(Sofia::Adapter::Base)]) }
   def validate_and_set(adapter); end
 end
 
-# source://sofia//lib/sofia/types/client/base_url.rb#7
+# pkg:gem/sofia#lib/sofia/types/client/base_url.rb:7
 class Sofia::Types::Client::BaseUrl
-  # : (untyped base_url) -> void
-  #
-  # @return [BaseUrl] a new instance of BaseUrl
-  #
-  # source://sofia//lib/sofia/types/client/base_url.rb#10
+  # pkg:gem/sofia#lib/sofia/types/client/base_url.rb:10
+  sig { params(base_url: T.untyped).void }
   def initialize(base_url); end
 
-  # : -> String
-  #
-  # source://sofia//lib/sofia/types/client/base_url.rb#15
+  # pkg:gem/sofia#lib/sofia/types/client/base_url.rb:15
+  sig { returns(::String) }
   def to_s; end
 
   private
 
-  # : (untyped) -> String
-  #
-  # source://sofia//lib/sofia/types/client/base_url.rb#22
+  # pkg:gem/sofia#lib/sofia/types/client/base_url.rb:22
+  sig { params(base_url: T.untyped).returns(::String) }
   def validate_and_normalize(base_url); end
 end
 
-# source://sofia//lib/sofia/types/client/body.rb#7
+# pkg:gem/sofia#lib/sofia/types/client/body.rb:7
 class Sofia::Types::Client::Body
-  # : (?untyped? body) -> void
-  #
-  # @return [Body] a new instance of Body
-  #
-  # source://sofia//lib/sofia/types/client/body.rb#13
+  # pkg:gem/sofia#lib/sofia/types/client/body.rb:13
+  sig { params(body: T.untyped).void }
   def initialize(body = T.unsafe(nil)); end
 
-  # :  Hash[String, untyped]
-  #
-  # source://sofia//lib/sofia/types/client/body.rb#10
+  # pkg:gem/sofia#lib/sofia/types/client/body.rb:10
+  sig { returns(T::Hash[::String, T.untyped]) }
   def body; end
 
-  # : -> Hash[String, untyped]
-  #
-  # source://sofia//lib/sofia/types/client/body.rb#18
+  # pkg:gem/sofia#lib/sofia/types/client/body.rb:18
+  sig { returns(T::Hash[::String, T.untyped]) }
   def to_h; end
 
   private
 
-  # : (untyped? body) -> Hash[String, untyped]
-  #
-  # source://sofia//lib/sofia/types/client/body.rb#25
+  # pkg:gem/sofia#lib/sofia/types/client/body.rb:25
+  sig { params(body: T.untyped).returns(T::Hash[::String, T.untyped]) }
   def validate_and_normalize(body); end
 
-  # : (Array[untyped]) -> Array[untyped]
-  #
-  # source://sofia//lib/sofia/types/client/body.rb#45
+  # pkg:gem/sofia#lib/sofia/types/client/body.rb:45
+  sig { params(array: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
   def validate_and_normalize_array(array); end
 end
 
-# source://sofia//lib/sofia/types/client/headers.rb#7
+# pkg:gem/sofia#lib/sofia/types/client/headers.rb:7
 class Sofia::Types::Client::Headers
-  # : (?untyped headers) -> void
-  #
-  # @return [Headers] a new instance of Headers
-  #
-  # source://sofia//lib/sofia/types/client/headers.rb#10
+  # pkg:gem/sofia#lib/sofia/types/client/headers.rb:10
+  sig { params(headers: T.untyped).void }
   def initialize(headers = T.unsafe(nil)); end
 
-  # : (untyped key) -> void
-  #
-  # source://sofia//lib/sofia/types/client/headers.rb#17
+  # pkg:gem/sofia#lib/sofia/types/client/headers.rb:17
+  sig { params(key: T.untyped).void }
   def [](key); end
 
-  # : (untyped key, untyped value) -> void
-  #
-  # source://sofia//lib/sofia/types/client/headers.rb#22
+  # pkg:gem/sofia#lib/sofia/types/client/headers.rb:22
+  sig { params(key: T.untyped, value: T.untyped).void }
   def []=(key, value); end
 
-  # : () { ([String, String]) -> untyped } -> Hash[String, String]
-  #
-  # source://sofia//lib/sofia/types/client/headers.rb#32
+  # pkg:gem/sofia#lib/sofia/types/client/headers.rb:32
+  sig do
+    params(
+      block: T.proc.params(arg0: [::String, ::String]).returns(T.untyped)
+    ).returns(T::Hash[::String, ::String])
+  end
   def each(&block); end
 
-  # : -> Hash[String, String]
-  #
-  # source://sofia//lib/sofia/types/client/headers.rb#27
+  # pkg:gem/sofia#lib/sofia/types/client/headers.rb:27
+  sig { returns(T::Hash[::String, ::String]) }
   def to_h; end
 
   private
 
-  # : (untyped) -> Hash[String, String]
-  #
-  # source://sofia//lib/sofia/types/client/headers.rb#39
+  # pkg:gem/sofia#lib/sofia/types/client/headers.rb:39
+  sig { params(headers: T.untyped).returns(T::Hash[::String, ::String]) }
   def validate_and_normalize(headers); end
 end
 
-# source://sofia//lib/sofia/types/client/options.rb#7
+# pkg:gem/sofia#lib/sofia/types/client/options.rb:7
 class Sofia::Types::Client::Options
-  # : (?untyped options) -> void
-  #
-  # @return [Options] a new instance of Options
-  #
-  # source://sofia//lib/sofia/types/client/options.rb#13
+  # pkg:gem/sofia#lib/sofia/types/client/options.rb:13
+  sig { params(options: T.untyped).void }
   def initialize(options = T.unsafe(nil)); end
 
-  # : Sofia::Options
-  #
-  # source://sofia//lib/sofia/types/client/options.rb#10
+  # pkg:gem/sofia#lib/sofia/types/client/options.rb:10
+  sig { returns(::Sofia::Options) }
   def value; end
 
   private
 
-  # : (untyped) -> Sofia::Options
-  #
-  # source://sofia//lib/sofia/types/client/options.rb#20
+  # pkg:gem/sofia#lib/sofia/types/client/options.rb:20
+  sig { params(options: T.untyped).returns(::Sofia::Options) }
   def build(options); end
 end
 
-# source://sofia//lib/sofia/types/client/params.rb#7
+# pkg:gem/sofia#lib/sofia/types/client/params.rb:7
 class Sofia::Types::Client::Params
-  # : (?untyped params) -> void
-  #
-  # @return [Params] a new instance of Params
-  #
-  # source://sofia//lib/sofia/types/client/params.rb#11
+  # pkg:gem/sofia#lib/sofia/types/client/params.rb:11
+  sig { params(params: T.untyped).void }
   def initialize(params = T.unsafe(nil)); end
 
-  # : (untyped key) -> void
-  #
-  # source://sofia//lib/sofia/types/client/params.rb#16
+  # pkg:gem/sofia#lib/sofia/types/client/params.rb:16
+  sig { params(key: T.untyped).void }
   def [](key); end
 
-  # : (untyped key, untyped value) -> void
-  #
-  # source://sofia//lib/sofia/types/client/params.rb#21
+  # pkg:gem/sofia#lib/sofia/types/client/params.rb:21
+  sig { params(key: T.untyped, value: T.untyped).void }
   def []=(key, value); end
 
-  # : -> Hash[String, String]
-  #
-  # source://sofia//lib/sofia/types/client/params.rb#26
+  # pkg:gem/sofia#lib/sofia/types/client/params.rb:26
+  sig { returns(T::Hash[::String, ::String]) }
   def to_h; end
 
-  # : -> String
-  #
-  # source://sofia//lib/sofia/types/client/params.rb#31
+  # pkg:gem/sofia#lib/sofia/types/client/params.rb:31
+  sig { returns(::String) }
   def to_s; end
 
   private
 
-  # : (untyped) -> Hash[String, String]
-  #
-  # source://sofia//lib/sofia/types/client/params.rb#38
+  # pkg:gem/sofia#lib/sofia/types/client/params.rb:38
+  sig { params(headers: T.untyped).returns(T::Hash[::String, ::String]) }
   def validate_and_normalize(headers); end
 end
 
-# source://sofia//lib/sofia/types/client/path.rb#7
+# pkg:gem/sofia#lib/sofia/types/client/path.rb:7
 class Sofia::Types::Client::Path
-  # : (?untyped path) -> void
-  #
-  # @return [Path] a new instance of Path
-  #
-  # source://sofia//lib/sofia/types/client/path.rb#10
+  # pkg:gem/sofia#lib/sofia/types/client/path.rb:10
+  sig { params(path: T.untyped).void }
   def initialize(path = T.unsafe(nil)); end
 
-  # : -> String
-  #
-  # source://sofia//lib/sofia/types/client/path.rb#15
+  # pkg:gem/sofia#lib/sofia/types/client/path.rb:15
+  sig { returns(::String) }
   def to_s; end
 
   private
 
-  # : (untyped) -> String
-  #
-  # source://sofia//lib/sofia/types/client/path.rb#22
+  # pkg:gem/sofia#lib/sofia/types/client/path.rb:22
+  sig { params(path: T.untyped).returns(::String) }
   def validate_and_normalize(path); end
 end
 
-# source://sofia//lib/sofia/types/options.rb#6
+# pkg:gem/sofia#lib/sofia/types/options.rb:6
 module Sofia::Types::Options; end
 
-# source://sofia//lib/sofia/types/options/timeout.rb#7
+# pkg:gem/sofia#lib/sofia/types/options/timeout.rb:7
 module Sofia::Types::Options::Timeout; end
 
-# source://sofia//lib/sofia/types/options/timeout/base.rb#8
+# pkg:gem/sofia#lib/sofia/types/options/timeout/base.rb:8
 class Sofia::Types::Options::Timeout::Base
-  # : (untyped value) -> void
-  #
-  # @return [Base] a new instance of Base
-  #
-  # source://sofia//lib/sofia/types/options/timeout/base.rb#11
+  # pkg:gem/sofia#lib/sofia/types/options/timeout/base.rb:11
+  sig { params(value: T.untyped).void }
   def initialize(value); end
 
-  # : -> Float
-  #
-  # source://sofia//lib/sofia/types/options/timeout/base.rb#16
+  # pkg:gem/sofia#lib/sofia/types/options/timeout/base.rb:16
+  sig { returns(::Float) }
   def to_f; end
 
   private
 
-  # : (untyped) -> Float
-  #
-  # source://sofia//lib/sofia/types/options/timeout/base.rb#23
+  # pkg:gem/sofia#lib/sofia/types/options/timeout/base.rb:23
+  sig { params(value: T.untyped).returns(::Float) }
   def validate_and_normalize(value); end
 end
 
-# source://sofia//lib/sofia/types/options/timeout/connection.rb#8
+# pkg:gem/sofia#lib/sofia/types/options/timeout/connection.rb:8
 class Sofia::Types::Options::Timeout::Connection < ::Sofia::Types::Options::Timeout::Base; end
 
-# source://sofia//lib/sofia/types/options/timeout/read.rb#8
+# pkg:gem/sofia#lib/sofia/types/options/timeout/read.rb:8
 class Sofia::Types::Options::Timeout::Read < ::Sofia::Types::Options::Timeout::Base; end
 
-# source://sofia//lib/sofia/types/options/timeout/write.rb#8
+# pkg:gem/sofia#lib/sofia/types/options/timeout/write.rb:8
 class Sofia::Types::Options::Timeout::Write < ::Sofia::Types::Options::Timeout::Base; end
 
-# source://sofia//lib/sofia/version.rb#4
+# pkg:gem/sofia#lib/sofia/version.rb:4
 Sofia::VERSION = T.let(T.unsafe(nil), String)

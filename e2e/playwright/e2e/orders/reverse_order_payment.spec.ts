@@ -36,5 +36,4 @@ test.describe('Reverse Order Payment', () => {
     await page.getByRole('button', { name: 'Cancel Order' }).click()
     await expect(page.getByText('Cancellation successful!', { exact: true })).toBeVisible()
   })
-
 })

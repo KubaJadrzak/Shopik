@@ -9,7 +9,6 @@ Order.destroy_all
 OrderItem.destroy_all
 Payment.destroy_all
 
-
 3.times do |i|
   User.create!(
     email:                 "user#{i + 1}@example.com",

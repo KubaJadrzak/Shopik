@@ -3,7 +3,6 @@
 
 module ClientProcessor
   class Response < ::Response
-
     class << self
       #: (::Response) -> ::ClientProcessor::Response
       def build(base)

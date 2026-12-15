@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 # typed: true
 
-
 class ApplicationController < ActionController::Base
   extend T::Sig
 
@@ -22,7 +21,6 @@ class ApplicationController < ActionController::Base
   end
 
   private
-
 
   def handle_payment_error(error)
     redirect_url = account_path
@@ -47,5 +45,4 @@ class ApplicationController < ActionController::Base
   def handle_generic_error(error)
     redirect_to root_path, alert: error.message
   end
-
 end

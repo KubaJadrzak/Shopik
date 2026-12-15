@@ -5,6 +5,9 @@ gem:
   # - gem_name
   # doc: true
   # workers: 5
+  typed_overrides:
+    activesupport: 'false'
+    globalid: 'false'
 dsl:
   # Add your `dsl` command parameters here:
   #

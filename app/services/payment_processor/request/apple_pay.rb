@@ -4,7 +4,6 @@
 module PaymentProcessor
   module Request
     class ApplePay < Base
-
       # @override
       #: -> Symbol
       def method
@@ -36,7 +35,6 @@ module PaymentProcessor
           apple_pay:    @payment_means,
         }.compact
       end
-
     end
   end
 end

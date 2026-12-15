@@ -3,7 +3,6 @@
 
 module PaymentProcessor
   class StateManager
-
     #: (::PaymentProcessor::Response) -> void
     def initialize(response)
       @response = response

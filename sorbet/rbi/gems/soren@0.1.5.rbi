@@ -5,969 +5,775 @@
 # Please instead update this file by running `bin/tapioca gem soren`.
 
 
-# source://soren//lib/soren/core_ext/blank.rb#11
+# pkg:gem/soren#lib/soren/core_ext/blank.rb:11
 class NilClass
-  # : -> bool
-  #
-  # @return [Boolean]
-  #
-  # source://soren//lib/soren/core_ext/blank.rb#13
+  # pkg:gem/soren#lib/soren/core_ext/blank.rb:13
+  sig { returns(T::Boolean) }
   def blank?; end
 end
 
-# source://soren//lib/soren/core_ext/blank.rb#4
+# pkg:gem/soren#lib/soren/core_ext/blank.rb:4
 class Object < ::BasicObject
   include ::Booleans::KernelExtension
   include ::Kernel
   include ::PP::ObjectMixin
 
-  # : -> bool
-  #
-  # @return [Boolean]
-  #
-  # source://soren//lib/soren/core_ext/blank.rb#6
+  # pkg:gem/soren#lib/soren/core_ext/blank.rb:6
+  sig { returns(T::Boolean) }
   def blank?; end
 end
 
-# source://soren//lib/soren/version.rb#3
+# pkg:gem/soren#lib/soren/version.rb:3
 module Soren; end
 
-# source://soren//lib/soren/connection.rb#19
+# pkg:gem/soren#lib/soren/connection.rb:19
 class Soren::Connection
-  # : (?host: untyped, ?port: untyped, ?scheme: untyped, ?uri: untyped, ?options: untyped) -> void
-  #
-  # @return [Connection] a new instance of Connection
-  #
-  # source://soren//lib/soren/connection.rb#23
+  # pkg:gem/soren#lib/soren/connection.rb:23
+  sig { params(host: T.untyped, port: T.untyped, scheme: T.untyped, uri: T.untyped, options: T.untyped).void }
   def initialize(host: T.unsafe(nil), port: T.unsafe(nil), scheme: T.unsafe(nil), uri: T.unsafe(nil), options: T.unsafe(nil)); end
 
-  # : -> (TCPSocket | OpenSSL::SSL::SSLSocket)
-  #
-  # source://soren//lib/soren/connection.rb#33
+  # pkg:gem/soren#lib/soren/connection.rb:33
+  sig { returns(T.any(::OpenSSL::SSL::SSLSocket, ::TCPSocket)) }
   def open_socket; end
 
-  # : Soren::Options?
-  #
-  # source://soren//lib/soren/connection.rb#20
+  # pkg:gem/soren#lib/soren/connection.rb:20
   def options; end
 
-  # : (Soren::Request) -> Soren::Response
-  #
-  # source://soren//lib/soren/connection.rb#65
+  # pkg:gem/soren#lib/soren/connection.rb:65
+  sig { params(request: ::Soren::Request).returns(::Soren::Response) }
   def send(request); end
 
   private
 
-  # : (Float?) -> TCPSocket
-  #
-  # source://soren//lib/soren/connection.rb#82
+  # pkg:gem/soren#lib/soren/connection.rb:82
+  sig { params(timeout: T.nilable(::Float)).returns(::TCPSocket) }
   def open_tcp_socket(timeout); end
 
-  # : (host: untyped, port: untyped, scheme: untyped, uri: untyped) -> [untyped, untyped, untyped]
-  #
-  # source://soren//lib/soren/connection.rb#105
+  # pkg:gem/soren#lib/soren/connection.rb:105
+  sig do
+    params(
+      host: T.untyped,
+      port: T.untyped,
+      scheme: T.untyped,
+      uri: T.untyped
+    ).returns([T.untyped, T.untyped, T.untyped])
+  end
   def resolve_connection_parts(host:, port:, scheme:, uri:); end
 
-  # : (OpenSSL::SSL::SSLSocket, Soren::Deadline?) -> void
-  #
-  # source://soren//lib/soren/connection.rb#87
+  # pkg:gem/soren#lib/soren/connection.rb:87
+  sig { params(ssl: ::OpenSSL::SSL::SSLSocket, deadline: T.nilable(::Soren::Deadline)).void }
   def ssl_connect_with_timeout(ssl, deadline); end
 end
 
-# source://soren//lib/soren/deadline.rb#5
+# pkg:gem/soren#lib/soren/deadline.rb:5
 class Soren::Deadline
-  # : (Float) -> void
-  #
-  # @return [Deadline] a new instance of Deadline
-  #
-  # source://soren//lib/soren/deadline.rb#16
+  # pkg:gem/soren#lib/soren/deadline.rb:16
+  sig { params(deadline_at: ::Float).void }
   def initialize(deadline_at); end
 
-  # : -> bool
-  #
-  # @return [Boolean]
-  #
-  # source://soren//lib/soren/deadline.rb#27
+  # pkg:gem/soren#lib/soren/deadline.rb:27
+  sig { returns(T::Boolean) }
   def expired?; end
 
-  # : -> Float
-  #
-  # source://soren//lib/soren/deadline.rb#21
+  # pkg:gem/soren#lib/soren/deadline.rb:21
+  sig { returns(::Float) }
   def remaining; end
 
   class << self
-    # : (Float?) -> Soren::Deadline?
-    #
-    # source://soren//lib/soren/deadline.rb#8
+    # pkg:gem/soren#lib/soren/deadline.rb:8
+    sig { params(timeout: T.nilable(::Float)).returns(T.nilable(::Soren::Deadline)) }
     def start(timeout); end
   end
 end
 
-# source://soren//lib/soren/decoders/gzip.rb#8
+# pkg:gem/soren#lib/soren/decoders/gzip.rb:8
 module Soren::Decoders; end
 
-# source://soren//lib/soren/decoders/deflate.rb#8
+# pkg:gem/soren#lib/soren/decoders/deflate.rb:8
 class Soren::Decoders::Deflate
-  # : (String) -> void
-  #
-  # @return [Deflate] a new instance of Deflate
-  #
-  # source://soren//lib/soren/decoders/deflate.rb#10
+  # pkg:gem/soren#lib/soren/decoders/deflate.rb:10
+  sig { params(body: ::String).void }
   def initialize(body); end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/decoders/deflate.rb#15
+  # pkg:gem/soren#lib/soren/decoders/deflate.rb:15
+  sig { returns(::String) }
   def decode; end
 
   private
 
-  # : -> String
-  #
-  # source://soren//lib/soren/decoders/deflate.rb#24
+  # pkg:gem/soren#lib/soren/decoders/deflate.rb:24
+  sig { returns(::String) }
   def decode_raw_deflate; end
 end
 
-# source://soren//lib/soren/decoders/gzip.rb#9
+# pkg:gem/soren#lib/soren/decoders/gzip.rb:9
 class Soren::Decoders::Gzip
-  # : (String) -> void
-  #
-  # @return [Gzip] a new instance of Gzip
-  #
-  # source://soren//lib/soren/decoders/gzip.rb#11
+  # pkg:gem/soren#lib/soren/decoders/gzip.rb:11
+  sig { params(body: ::String).void }
   def initialize(body); end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/decoders/gzip.rb#16
+  # pkg:gem/soren#lib/soren/decoders/gzip.rb:16
+  sig { returns(::String) }
   def decode; end
 end
 
-# source://soren//lib/soren/defaults/options.rb#5
+# pkg:gem/soren#lib/soren/defaults/options.rb:5
 module Soren::Defaults; end
 
-# source://soren//lib/soren/defaults/options.rb#6
+# pkg:gem/soren#lib/soren/defaults/options.rb:6
 module Soren::Defaults::Options; end
 
-# source://soren//lib/soren/defaults/options.rb#8
+# pkg:gem/soren#lib/soren/defaults/options.rb:8
 Soren::Defaults::Options::CONNECT_TIMEOUT = T.let(T.unsafe(nil), Float)
 
-# source://soren//lib/soren/defaults/options.rb#7
+# pkg:gem/soren#lib/soren/defaults/options.rb:7
 Soren::Defaults::Options::READ_TIMEOUT = T.let(T.unsafe(nil), Float)
 
-# source://soren//lib/soren/defaults/options.rb#9
+# pkg:gem/soren#lib/soren/defaults/options.rb:9
 Soren::Defaults::Options::WRITE_TIMEOUT = T.let(T.unsafe(nil), Float)
 
-# source://soren//lib/soren/error.rb#5
+# pkg:gem/soren#lib/soren/error.rb:5
 module Soren::Error; end
 
-# source://soren//lib/soren/error/argument_error.rb#6
+# pkg:gem/soren#lib/soren/error/argument_error.rb:6
 class Soren::Error::ArgumentError < ::Soren::Error::Base; end
 
-# source://soren//lib/soren/error.rb#6
+# pkg:gem/soren#lib/soren/error.rb:6
 class Soren::Error::Base < ::StandardError; end
 
-# source://soren//lib/soren/error/connection_error.rb#6
+# pkg:gem/soren#lib/soren/error/connection_error.rb:6
 class Soren::Error::ConnectionError < ::Soren::Error::Base; end
 
-# source://soren//lib/soren/error/connection_refused.rb#6
+# pkg:gem/soren#lib/soren/error/connection_refused.rb:6
 class Soren::Error::ConnectionRefused < ::Soren::Error::ConnectionError; end
 
-# source://soren//lib/soren/error/dns_failure.rb#6
+# pkg:gem/soren#lib/soren/error/dns_failure.rb:6
 class Soren::Error::DNSFailure < ::Soren::Error::ConnectionError; end
 
-# source://soren//lib/soren/error/parse_error.rb#6
+# pkg:gem/soren#lib/soren/error/parse_error.rb:6
 class Soren::Error::ParseError < ::Soren::Error::Base; end
 
-# source://soren//lib/soren/error/protocol_error.rb#6
+# pkg:gem/soren#lib/soren/error/protocol_error.rb:6
 class Soren::Error::ProtocolError < ::Soren::Error::Base; end
 
-# source://soren//lib/soren/error/read_error.rb#6
+# pkg:gem/soren#lib/soren/error/read_error.rb:6
 class Soren::Error::ReadError < ::Soren::Error::Base; end
 
-# source://soren//lib/soren/error/read_timeout.rb#6
+# pkg:gem/soren#lib/soren/error/read_timeout.rb:6
 class Soren::Error::ReadTimeout < ::Soren::Error::TimeoutError; end
 
-# source://soren//lib/soren/error/ssl_error.rb#6
+# pkg:gem/soren#lib/soren/error/ssl_error.rb:6
 class Soren::Error::SSLError < ::Soren::Error::Base; end
 
-# source://soren//lib/soren/error/timeout_error.rb#6
+# pkg:gem/soren#lib/soren/error/timeout_error.rb:6
 class Soren::Error::TimeoutError < ::Soren::Error::ConnectionError; end
 
-# source://soren//lib/soren/error/write_timeout.rb#6
+# pkg:gem/soren#lib/soren/error/write_timeout.rb:6
 class Soren::Error::WriteTimeout < ::Soren::Error::TimeoutError; end
 
-# source://soren//lib/soren/options.rb#8
+# pkg:gem/soren#lib/soren/options.rb:8
 class Soren::Options
-  # : (?untyped) -> void
-  #
-  # @return [Options] a new instance of Options
-  #
-  # source://soren//lib/soren/options.rb#13
+  # pkg:gem/soren#lib/soren/options.rb:13
+  sig { params(options: T.untyped).void }
   def initialize(options = T.unsafe(nil)); end
 
-  # : -> Float
-  #
-  # source://soren//lib/soren/options.rb#28
+  # pkg:gem/soren#lib/soren/options.rb:28
+  sig { returns(::Float) }
   def connect_timeout; end
 
-  # : -> Float
-  #
-  # source://soren//lib/soren/options.rb#23
+  # pkg:gem/soren#lib/soren/options.rb:23
+  sig { returns(::Float) }
   def read_timeout; end
 
-  # : -> Float
-  #
-  # source://soren//lib/soren/options.rb#33
+  # pkg:gem/soren#lib/soren/options.rb:33
+  sig { returns(::Float) }
   def write_timeout; end
 
   private
 
-  # : (Symbol | String) -> Symbol
-  #
-  # @raise [Soren::Error::ArgumentError]
-  #
-  # source://soren//lib/soren/options.rb#61
+  # pkg:gem/soren#lib/soren/options.rb:61
+  sig { params(key: T.any(::String, ::Symbol)).returns(::Symbol) }
   def normalize_key(key); end
 
-  # : (untyped) -> Hash[Symbol, untyped]
-  #
-  # source://soren//lib/soren/options.rb#40
+  # pkg:gem/soren#lib/soren/options.rb:40
+  sig { params(options: T.untyped).returns(T::Hash[::Symbol, T.untyped]) }
   def normalize_options(options); end
 end
 
-# source://soren//lib/soren/options.rb#9
+# pkg:gem/soren#lib/soren/options.rb:9
 Soren::Options::AVAILABLE_OPTIONS = T.let(T.unsafe(nil), Array)
 
-# source://soren//lib/soren/parsers/response/status_line.rb#5
+# pkg:gem/soren#lib/soren/parsers/response/status_line.rb:5
 module Soren::Parsers; end
 
-# source://soren//lib/soren/parsers/response/status_line.rb#6
+# pkg:gem/soren#lib/soren/parsers/response/status_line.rb:6
 class Soren::Parsers::Response
-  # : (untyped, ?deadline: Deadline?) -> void
-  #
-  # @return [Response] a new instance of Response
-  #
-  # source://soren//lib/soren/parsers/response.rb#21
+  # pkg:gem/soren#lib/soren/parsers/response.rb:21
+  sig { params(source: T.untyped, deadline: T.nilable(::Soren::Deadline)).void }
   def initialize(source, deadline: T.unsafe(nil)); end
 
-  # : -> Hash[Symbol, untyped]
-  #
-  # source://soren//lib/soren/parsers/response.rb#27
+  # pkg:gem/soren#lib/soren/parsers/response.rb:27
+  sig { returns(T::Hash[::Symbol, T.untyped]) }
   def parse; end
 
   private
 
-  # : (Soren::Socket::Reader) -> Array[String]
-  #
-  # source://soren//lib/soren/parsers/response.rb#70
+  # pkg:gem/soren#lib/soren/parsers/response.rb:70
+  sig { params(reader: ::Soren::Socket::Reader).returns(T::Array[::String]) }
   def read_header_lines(reader); end
 end
 
-# source://soren//lib/soren/parsers/response/body.rb#12
+# pkg:gem/soren#lib/soren/parsers/response/body.rb:12
 class Soren::Parsers::Response::Body
-  # : (reader: Soren::Socket::Reader, headers: Soren::Types::Response::Headers, code: Soren::Types::Response::Code) -> void
-  #
-  # @return [Body] a new instance of Body
-  #
-  # source://soren//lib/soren/parsers/response/body.rb#14
+  # pkg:gem/soren#lib/soren/parsers/response/body.rb:14
+  sig do
+    params(
+      reader: ::Soren::Socket::Reader,
+      headers: ::Soren::Types::Response::Headers,
+      code: ::Soren::Types::Response::Code
+    ).void
+  end
   def initialize(reader:, headers:, code:); end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/parsers/response/body.rb#21
+  # pkg:gem/soren#lib/soren/parsers/response/body.rb:21
+  sig { returns(::String) }
   def parse; end
 
   private
 
-  # : -> void
-  #
-  # source://soren//lib/soren/parsers/response/body.rb#89
+  # pkg:gem/soren#lib/soren/parsers/response/body.rb:89
+  sig { void }
   def consume_chunked_trailers; end
 
-  # : (String) -> String
-  #
-  # source://soren//lib/soren/parsers/response/body.rb#48
+  # pkg:gem/soren#lib/soren/parsers/response/body.rb:48
+  sig { params(body: ::String).returns(::String) }
   def decode_content_encodings(body); end
 
-  # : -> bool
-  #
-  # @return [Boolean]
-  #
-  # source://soren//lib/soren/parsers/response/body.rb#43
+  # pkg:gem/soren#lib/soren/parsers/response/body.rb:43
+  sig { returns(T::Boolean) }
   def no_body?; end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/parsers/response/body.rb#66
+  # pkg:gem/soren#lib/soren/parsers/response/body.rb:66
+  sig { returns(::String) }
   def parse_chunked_body; end
 end
 
-# source://soren//lib/soren/parsers/response/headers.rb#7
+# pkg:gem/soren#lib/soren/parsers/response/headers.rb:7
 class Soren::Parsers::Response::Headers
-  # : (untyped) -> void
-  #
-  # @return [Headers] a new instance of Headers
-  #
-  # source://soren//lib/soren/parsers/response/headers.rb#9
+  # pkg:gem/soren#lib/soren/parsers/response/headers.rb:9
+  sig { params(header_lines: T.untyped).void }
   def initialize(header_lines); end
 
-  # : -> Hash[String, Array[String]]
-  #
-  # source://soren//lib/soren/parsers/response/headers.rb#14
+  # pkg:gem/soren#lib/soren/parsers/response/headers.rb:14
+  sig { returns(T::Hash[::String, T::Array[::String]]) }
   def parse; end
 end
 
-# source://soren//lib/soren/parsers/response/status_line.rb#7
+# pkg:gem/soren#lib/soren/parsers/response/status_line.rb:7
 class Soren::Parsers::Response::StatusLine
-  # : (untyped) -> void
-  #
-  # @return [StatusLine] a new instance of StatusLine
-  #
-  # source://soren//lib/soren/parsers/response/status_line.rb#9
+  # pkg:gem/soren#lib/soren/parsers/response/status_line.rb:9
+  sig { params(status_line: T.untyped).void }
   def initialize(status_line); end
 
-  # : -> Hash[Symbol, untyped]
-  #
-  # source://soren//lib/soren/parsers/response/status_line.rb#14
+  # pkg:gem/soren#lib/soren/parsers/response/status_line.rb:14
+  sig { returns(T::Hash[::Symbol, T.untyped]) }
   def parse; end
 end
 
-# source://soren//lib/soren/request.rb#10
+# pkg:gem/soren#lib/soren/request.rb:10
 class Soren::Request
-  # : (method: untyped, target: untyped, ?headers: untyped, ?body: untyped) -> void
-  #
-  # @return [Request] a new instance of Request
-  #
-  # source://soren//lib/soren/request.rb#18
+  # pkg:gem/soren#lib/soren/request.rb:18
+  sig { params(method: T.untyped, target: T.untyped, headers: T.untyped, body: T.untyped).void }
   def initialize(method:, target:, headers: T.unsafe(nil), body: T.unsafe(nil)); end
 
-  # : Soren::Types::Request::Body?
-  #
-  # source://soren//lib/soren/request.rb#15
+  # pkg:gem/soren#lib/soren/request.rb:15
   def body; end
 
-  # : Soren::Types::Request::Headers?
-  #
-  # source://soren//lib/soren/request.rb#14
+  # pkg:gem/soren#lib/soren/request.rb:14
   def headers; end
 
-  # : Soren::Types::Request::Method?
-  #
-  # source://soren//lib/soren/request.rb#12
+  # pkg:gem/soren#lib/soren/request.rb:12
   def method; end
 
-  # : Soren::Types::Request::Target?
-  #
-  # source://soren//lib/soren/request.rb#13
+  # pkg:gem/soren#lib/soren/request.rb:13
   def target; end
 
-  # : (host: String) -> String
-  #
-  # source://soren//lib/soren/request.rb#26
+  # pkg:gem/soren#lib/soren/request.rb:26
+  sig { params(host: ::String).returns(::String) }
   def to_http(host:); end
 end
 
-# source://soren//lib/soren/response.rb#11
+# pkg:gem/soren#lib/soren/response.rb:11
 class Soren::Response
-  # : (Hash[Symbol, untyped]) -> void
-  #
-  # @return [Response] a new instance of Response
-  #
-  # source://soren//lib/soren/response.rb#14
+  # pkg:gem/soren#lib/soren/response.rb:14
+  sig { params(parsed_response: T::Hash[::Symbol, T.untyped]).void }
   def initialize(parsed_response); end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/response.rb#45
+  # pkg:gem/soren#lib/soren/response.rb:45
+  sig { returns(::String) }
   def body; end
 
-  # : -> Integer
-  #
-  # source://soren//lib/soren/response.rb#25
+  # pkg:gem/soren#lib/soren/response.rb:25
+  sig { returns(::Integer) }
   def code; end
 
-  # : -> Hash[String, Array[String]]
-  #
-  # source://soren//lib/soren/response.rb#40
+  # pkg:gem/soren#lib/soren/response.rb:40
+  sig { returns(T::Hash[::String, T::Array[::String]]) }
   def headers; end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/response.rb#30
+  # pkg:gem/soren#lib/soren/response.rb:30
+  sig { returns(::String) }
   def message; end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/response.rb#35
+  # pkg:gem/soren#lib/soren/response.rb:35
+  sig { returns(::String) }
   def version; end
 
   class << self
-    # : (code: Integer, message: String, version: String, headers: Hash[String, Array[String]], body: String) -> Soren::Response
-    #
-    # source://soren//lib/soren/response.rb#51
+    # pkg:gem/soren#lib/soren/response.rb:51
+    sig do
+      params(
+        code: ::Integer,
+        message: ::String,
+        version: ::String,
+        headers: T::Hash[::String, T::Array[::String]],
+        body: ::String
+      ).returns(::Soren::Response)
+    end
     def from_parts(code:, message:, version:, headers:, body:); end
   end
 end
 
-# source://soren//lib/soren/socket/reader.rb#9
+# pkg:gem/soren#lib/soren/socket/reader.rb:9
 module Soren::Socket; end
 
-# source://soren//lib/soren/socket/io.rb#11
+# pkg:gem/soren#lib/soren/socket/io.rb:11
 class Soren::Socket::IO
-  # : ((TCPSocket | OpenSSL::SSL::SSLSocket), Soren::Request, Soren::Options, host: Soren::Types::Connection::Host) -> void
-  #
-  # @return [IO] a new instance of IO
-  #
-  # source://soren//lib/soren/socket/io.rb#13
+  # pkg:gem/soren#lib/soren/socket/io.rb:13
+  sig do
+    params(
+      socket: T.any(::OpenSSL::SSL::SSLSocket, ::TCPSocket),
+      request: ::Soren::Request,
+      options: ::Soren::Options,
+      host: ::Soren::Types::Connection::Host
+    ).void
+  end
   def initialize(socket, request, options, host:); end
 
-  # : -> Hash[Symbol, untyped]
-  #
-  # source://soren//lib/soren/socket/io.rb#42
+  # pkg:gem/soren#lib/soren/socket/io.rb:42
+  sig { returns(T::Hash[::Symbol, T.untyped]) }
   def read_response; end
 
-  # : -> Integer
-  #
-  # source://soren//lib/soren/socket/io.rb#21
+  # pkg:gem/soren#lib/soren/socket/io.rb:21
+  sig { returns(::Integer) }
   def write_request; end
 
   private
 
-  # : (StandardError, Deadline?) -> void
-  #
-  # @raise [Soren::Error::WriteTimeout]
-  #
-  # source://soren//lib/soren/socket/io.rb#50
+  # pkg:gem/soren#lib/soren/socket/io.rb:50
+  sig { params(error: ::StandardError, deadline: T.nilable(::Soren::Deadline)).void }
   def handle_write_error(error, deadline); end
 
-  # : (Float?) -> bool
-  #
-  # source://soren//lib/soren/socket/io.rb#58
+  # pkg:gem/soren#lib/soren/socket/io.rb:58
+  sig { params(timeout: T.nilable(::Float)).returns(T::Boolean) }
   def wait_writable(timeout); end
 end
 
-# source://soren//lib/soren/socket/reader.rb#10
+# pkg:gem/soren#lib/soren/socket/reader.rb:10
 class Soren::Socket::Reader
-  # : (untyped, ?deadline: Deadline?) -> void
-  #
-  # @return [Reader] a new instance of Reader
-  #
-  # source://soren//lib/soren/socket/reader.rb#12
+  # pkg:gem/soren#lib/soren/socket/reader.rb:12
+  sig { params(source: T.untyped, deadline: T.nilable(::Soren::Deadline)).void }
   def initialize(source, deadline: T.unsafe(nil)); end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/socket/reader.rb#47
+  # pkg:gem/soren#lib/soren/socket/reader.rb:47
+  sig { returns(::String) }
   def read_all; end
 
-  # : (Integer) -> String
-  #
-  # source://soren//lib/soren/socket/reader.rb#30
+  # pkg:gem/soren#lib/soren/socket/reader.rb:30
+  sig { params(length: ::Integer).returns(::String) }
   def read_exactly(length); end
 
-  # : -> String?
-  #
-  # source://soren//lib/soren/socket/reader.rb#18
+  # pkg:gem/soren#lib/soren/socket/reader.rb:18
+  sig { returns(T.nilable(::String)) }
   def read_line; end
 
-  # : (String) -> String?
-  #
-  # source://soren//lib/soren/socket/reader.rb#24
+  # pkg:gem/soren#lib/soren/socket/reader.rb:24
+  sig { params(terminator: ::String).returns(T.nilable(::String)) }
   def read_line_with_terminator(terminator); end
 
   private
 
-  # : -> void
-  #
-  # @raise [Soren::Error::ReadTimeout]
-  #
-  # source://soren//lib/soren/socket/reader.rb#55
+  # pkg:gem/soren#lib/soren/socket/reader.rb:55
+  sig { void }
   def check_deadline_expired; end
 
-  # : (untyped) -> untyped
-  #
-  # @raise [Soren::Error::ParseError]
-  #
-  # source://soren//lib/soren/socket/reader.rb#62
+  # pkg:gem/soren#lib/soren/socket/reader.rb:62
+  sig { params(source: T.untyped).returns(T.untyped) }
   def to_io(source); end
 end
 
-# source://soren//lib/soren/types/options/timeout/base.rb#5
+# pkg:gem/soren#lib/soren/types/options/timeout/base.rb:5
 module Soren::Types; end
 
-# source://soren//lib/soren/types/connection/host.rb#6
+# pkg:gem/soren#lib/soren/types/connection/host.rb:6
 module Soren::Types::Connection; end
 
-# source://soren//lib/soren/types/connection/host.rb#7
+# pkg:gem/soren#lib/soren/types/connection/host.rb:7
 class Soren::Types::Connection::Host
-  # : (untyped) -> void
-  #
-  # @return [Host] a new instance of Host
-  #
-  # source://soren//lib/soren/types/connection/host.rb#9
+  # pkg:gem/soren#lib/soren/types/connection/host.rb:9
+  sig { params(host: T.untyped).void }
   def initialize(host); end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/types/connection/host.rb#14
+  # pkg:gem/soren#lib/soren/types/connection/host.rb:14
+  sig { returns(::String) }
   def to_s; end
 
   private
 
-  # : (String) -> bool
-  #
-  # @return [Boolean]
-  #
-  # source://soren//lib/soren/types/connection/host.rb#37
+  # pkg:gem/soren#lib/soren/types/connection/host.rb:37
+  sig { params(host: ::String).returns(T::Boolean) }
   def resolvable?(host); end
 
-  # : (untyped) -> String
-  #
-  # @raise [Soren::Error::ArgumentError]
-  #
-  # source://soren//lib/soren/types/connection/host.rb#21
+  # pkg:gem/soren#lib/soren/types/connection/host.rb:21
+  sig { params(host: T.untyped).returns(::String) }
   def validate(host); end
 end
 
-# source://soren//lib/soren/types/connection/port.rb#7
+# pkg:gem/soren#lib/soren/types/connection/port.rb:7
 class Soren::Types::Connection::Port
-  # : (untyped) -> void
-  #
-  # @return [Port] a new instance of Port
-  #
-  # source://soren//lib/soren/types/connection/port.rb#9
+  # pkg:gem/soren#lib/soren/types/connection/port.rb:9
+  sig { params(port: T.untyped).void }
   def initialize(port); end
 
-  # : -> Integer
-  #
-  # source://soren//lib/soren/types/connection/port.rb#19
+  # pkg:gem/soren#lib/soren/types/connection/port.rb:19
+  sig { returns(::Integer) }
   def to_i; end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/types/connection/port.rb#14
+  # pkg:gem/soren#lib/soren/types/connection/port.rb:14
+  sig { returns(::String) }
   def to_s; end
 
   private
 
-  # : (untyped) -> Integer
-  #
-  # source://soren//lib/soren/types/connection/port.rb#26
+  # pkg:gem/soren#lib/soren/types/connection/port.rb:26
+  sig { params(port: T.untyped).returns(::Integer) }
   def validate(port); end
 end
 
-# source://soren//lib/soren/types/connection/scheme.rb#7
+# pkg:gem/soren#lib/soren/types/connection/scheme.rb:7
 class Soren::Types::Connection::Scheme
-  # : (untyped) -> void
-  #
-  # @return [Scheme] a new instance of Scheme
-  #
-  # source://soren//lib/soren/types/connection/scheme.rb#9
+  # pkg:gem/soren#lib/soren/types/connection/scheme.rb:9
+  sig { params(scheme: T.untyped).void }
   def initialize(scheme); end
 
-  # : -> bool
-  #
-  # @return [Boolean]
-  #
-  # source://soren//lib/soren/types/connection/scheme.rb#19
+  # pkg:gem/soren#lib/soren/types/connection/scheme.rb:19
+  sig { returns(T::Boolean) }
   def https?; end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/types/connection/scheme.rb#14
+  # pkg:gem/soren#lib/soren/types/connection/scheme.rb:14
+  sig { returns(::String) }
   def to_s; end
 
   private
 
-  # : (untyped) -> String
-  #
-  # source://soren//lib/soren/types/connection/scheme.rb#26
+  # pkg:gem/soren#lib/soren/types/connection/scheme.rb:26
+  sig { params(scheme: T.untyped).returns(::String) }
   def validate(scheme); end
 end
 
-# source://soren//lib/soren/types/connection/uri.rb#9
+# pkg:gem/soren#lib/soren/types/connection/uri.rb:9
 class Soren::Types::Connection::Uri
-  # : (untyped) -> void
-  #
-  # @return [Uri] a new instance of Uri
-  #
-  # source://soren//lib/soren/types/connection/uri.rb#11
+  # pkg:gem/soren#lib/soren/types/connection/uri.rb:11
+  sig { params(uri: T.untyped).void }
   def initialize(uri); end
 
-  # : -> String?
-  #
-  # source://soren//lib/soren/types/connection/uri.rb#16
+  # pkg:gem/soren#lib/soren/types/connection/uri.rb:16
+  sig { returns(T.nilable(::String)) }
   def host; end
 
-  # : -> Integer?
-  #
-  # source://soren//lib/soren/types/connection/uri.rb#21
+  # pkg:gem/soren#lib/soren/types/connection/uri.rb:21
+  sig { returns(T.nilable(::Integer)) }
   def port; end
 
-  # : -> String?
-  #
-  # source://soren//lib/soren/types/connection/uri.rb#26
+  # pkg:gem/soren#lib/soren/types/connection/uri.rb:26
+  sig { returns(T.nilable(::String)) }
   def scheme; end
 
   private
 
-  # : (untyped) -> URI::HTTP
-  #
-  # source://soren//lib/soren/types/connection/uri.rb#33
+  # pkg:gem/soren#lib/soren/types/connection/uri.rb:33
+  sig { params(uri: T.untyped).returns(::URI::HTTP) }
   def validate(uri); end
 end
 
-# source://soren//lib/soren/types/options/timeout/base.rb#6
+# pkg:gem/soren#lib/soren/types/options/timeout/base.rb:6
 module Soren::Types::Options; end
 
-# source://soren//lib/soren/types/options/timeout/base.rb#7
+# pkg:gem/soren#lib/soren/types/options/timeout/base.rb:7
 module Soren::Types::Options::Timeout; end
 
-# source://soren//lib/soren/types/options/timeout/base.rb#8
+# pkg:gem/soren#lib/soren/types/options/timeout/base.rb:8
 class Soren::Types::Options::Timeout::Base
-  # : (Float | Integer | String | nil, ?default: Float?) -> void
-  #
-  # @return [Base] a new instance of Base
-  #
-  # source://soren//lib/soren/types/options/timeout/base.rb#10
+  # pkg:gem/soren#lib/soren/types/options/timeout/base.rb:10
+  sig { params(timeout: T.nilable(T.any(::Float, ::Integer, ::String)), default: T.nilable(::Float)).void }
   def initialize(timeout, default: T.unsafe(nil)); end
 
-  # : -> Float
-  #
-  # source://soren//lib/soren/types/options/timeout/base.rb#16
+  # pkg:gem/soren#lib/soren/types/options/timeout/base.rb:16
+  sig { returns(::Float) }
   def to_f; end
 
   private
 
-  # : (Float | Integer | String | nil) -> Float
-  #
-  # source://soren//lib/soren/types/options/timeout/base.rb#23
+  # pkg:gem/soren#lib/soren/types/options/timeout/base.rb:23
+  sig { params(timeout: T.nilable(T.any(::Float, ::Integer, ::String))).returns(::Float) }
   def validate(timeout); end
 end
 
-# source://soren//lib/soren/types/options/timeout/connect_timeout.rb#11
+# pkg:gem/soren#lib/soren/types/options/timeout/connect_timeout.rb:11
 class Soren::Types::Options::Timeout::ConnectTimeout < ::Soren::Types::Options::Timeout::Base
-  # : (untyped) -> void
-  #
-  # @return [ConnectTimeout] a new instance of ConnectTimeout
-  #
-  # source://soren//lib/soren/types/options/timeout/connect_timeout.rb#13
+  # pkg:gem/soren#lib/soren/types/options/timeout/connect_timeout.rb:13
+  sig { params(timeout: T.untyped).void }
   def initialize(timeout); end
 end
 
-# source://soren//lib/soren/types/options/timeout/read_timeout.rb#11
+# pkg:gem/soren#lib/soren/types/options/timeout/read_timeout.rb:11
 class Soren::Types::Options::Timeout::ReadTimeout < ::Soren::Types::Options::Timeout::Base
-  # : (untyped) -> void
-  #
-  # @return [ReadTimeout] a new instance of ReadTimeout
-  #
-  # source://soren//lib/soren/types/options/timeout/read_timeout.rb#13
+  # pkg:gem/soren#lib/soren/types/options/timeout/read_timeout.rb:13
+  sig { params(timeout: T.untyped).void }
   def initialize(timeout); end
 end
 
-# source://soren//lib/soren/types/options/timeout/write_timeout.rb#11
+# pkg:gem/soren#lib/soren/types/options/timeout/write_timeout.rb:11
 class Soren::Types::Options::Timeout::WriteTimeout < ::Soren::Types::Options::Timeout::Base
-  # : (untyped) -> void
-  #
-  # @return [WriteTimeout] a new instance of WriteTimeout
-  #
-  # source://soren//lib/soren/types/options/timeout/write_timeout.rb#13
+  # pkg:gem/soren#lib/soren/types/options/timeout/write_timeout.rb:13
+  sig { params(timeout: T.untyped).void }
   def initialize(timeout); end
 end
 
-# source://soren//lib/soren/types/request/target.rb#6
+# pkg:gem/soren#lib/soren/types/request/target.rb:6
 module Soren::Types::Request; end
 
-# source://soren//lib/soren/types/request/body.rb#7
+# pkg:gem/soren#lib/soren/types/request/body.rb:7
 class Soren::Types::Request::Body
-  # : (untyped) -> void
-  #
-  # @return [Body] a new instance of Body
-  #
-  # source://soren//lib/soren/types/request/body.rb#9
+  # pkg:gem/soren#lib/soren/types/request/body.rb:9
+  sig { params(body: T.untyped).void }
   def initialize(body); end
 
-  # : -> String?
-  #
-  # source://soren//lib/soren/types/request/body.rb#19
+  # pkg:gem/soren#lib/soren/types/request/body.rb:19
+  sig { returns(T.nilable(::String)) }
   def to_http; end
 
-  # : -> String?
-  #
-  # source://soren//lib/soren/types/request/body.rb#14
+  # pkg:gem/soren#lib/soren/types/request/body.rb:14
+  sig { returns(T.nilable(::String)) }
   def to_s; end
 
   private
 
-  # : (untyped) -> String?
-  #
-  # source://soren//lib/soren/types/request/body.rb#26
+  # pkg:gem/soren#lib/soren/types/request/body.rb:26
+  sig { params(body: T.untyped).returns(T.nilable(::String)) }
   def validate(body); end
 end
 
-# source://soren//lib/soren/types/request/headers.rb#7
+# pkg:gem/soren#lib/soren/types/request/headers.rb:7
 class Soren::Types::Request::Headers
-  # : (untyped, ?content_length: Integer?) -> void
-  #
-  # @return [Headers] a new instance of Headers
-  #
-  # source://soren//lib/soren/types/request/headers.rb#9
+  # pkg:gem/soren#lib/soren/types/request/headers.rb:9
+  sig { params(headers: T.untyped, content_length: T.nilable(::Integer)).void }
   def initialize(headers, content_length: T.unsafe(nil)); end
 
-  # : -> Hash[String, String]
-  #
-  # source://soren//lib/soren/types/request/headers.rb#14
+  # pkg:gem/soren#lib/soren/types/request/headers.rb:14
+  sig { returns(T::Hash[::String, ::String]) }
   def to_h; end
 
-  # : (host: untyped) -> Array[String]
-  #
-  # source://soren//lib/soren/types/request/headers.rb#19
+  # pkg:gem/soren#lib/soren/types/request/headers.rb:19
+  sig { params(host: T.untyped).returns(T::Array[::String]) }
   def to_http(host:); end
 
   private
 
-  # : (untyped, content_length: Integer?) -> Hash[String, String]
-  #
-  # source://soren//lib/soren/types/request/headers.rb#35
+  # pkg:gem/soren#lib/soren/types/request/headers.rb:35
+  sig { params(headers: T.untyped, content_length: T.nilable(::Integer)).returns(T::Hash[::String, ::String]) }
   def validate(headers, content_length:); end
 end
 
-# source://soren//lib/soren/types/request/method.rb#7
+# pkg:gem/soren#lib/soren/types/request/method.rb:7
 class Soren::Types::Request::Method
-  # : (untyped) -> void
-  #
-  # @return [Method] a new instance of Method
-  #
-  # source://soren//lib/soren/types/request/method.rb#11
+  # pkg:gem/soren#lib/soren/types/request/method.rb:11
+  sig { params(method: T.untyped).void }
   def initialize(method); end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/types/request/method.rb#21
+  # pkg:gem/soren#lib/soren/types/request/method.rb:21
+  sig { returns(::String) }
   def to_http; end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/types/request/method.rb#16
+  # pkg:gem/soren#lib/soren/types/request/method.rb:16
+  sig { returns(::String) }
   def to_s; end
 
   private
 
-  # : (untyped) -> String
-  #
-  # source://soren//lib/soren/types/request/method.rb#28
+  # pkg:gem/soren#lib/soren/types/request/method.rb:28
+  sig { params(method: T.untyped).returns(::String) }
   def validate(method); end
 end
 
-# source://soren//lib/soren/types/request/method.rb#8
+# pkg:gem/soren#lib/soren/types/request/method.rb:8
 Soren::Types::Request::Method::ALLOWED_METHODS = T.let(T.unsafe(nil), Array)
 
-# source://soren//lib/soren/types/request/target.rb#7
+# pkg:gem/soren#lib/soren/types/request/target.rb:7
 class Soren::Types::Request::Target
-  # : (untyped) -> void
-  #
-  # @return [Target] a new instance of Target
-  #
-  # source://soren//lib/soren/types/request/target.rb#9
+  # pkg:gem/soren#lib/soren/types/request/target.rb:9
+  sig { params(target: T.untyped).void }
   def initialize(target); end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/types/request/target.rb#19
+  # pkg:gem/soren#lib/soren/types/request/target.rb:19
+  sig { returns(::String) }
   def to_http; end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/types/request/target.rb#14
+  # pkg:gem/soren#lib/soren/types/request/target.rb:14
+  sig { returns(::String) }
   def to_s; end
 
   private
 
-  # : (untyped) -> String
-  #
-  # source://soren//lib/soren/types/request/target.rb#26
+  # pkg:gem/soren#lib/soren/types/request/target.rb:26
+  sig { params(target: T.untyped).returns(::String) }
   def validate(target); end
 end
 
-# source://soren//lib/soren/types/response/code.rb#6
+# pkg:gem/soren#lib/soren/types/response/code.rb:6
 module Soren::Types::Response; end
 
-# source://soren//lib/soren/types/response/body.rb#7
+# pkg:gem/soren#lib/soren/types/response/body.rb:7
 class Soren::Types::Response::Body
-  # : (untyped) -> void
-  #
-  # @return [Body] a new instance of Body
-  #
-  # source://soren//lib/soren/types/response/body.rb#9
+  # pkg:gem/soren#lib/soren/types/response/body.rb:9
+  sig { params(body: T.untyped).void }
   def initialize(body); end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/types/response/body.rb#14
+  # pkg:gem/soren#lib/soren/types/response/body.rb:14
+  sig { returns(::String) }
   def to_s; end
 
   private
 
-  # : (untyped) -> String
-  #
-  # source://soren//lib/soren/types/response/body.rb#21
+  # pkg:gem/soren#lib/soren/types/response/body.rb:21
+  sig { params(body: T.untyped).returns(::String) }
   def validate(body); end
 end
 
-# source://soren//lib/soren/types/response/code.rb#7
+# pkg:gem/soren#lib/soren/types/response/code.rb:7
 class Soren::Types::Response::Code
-  # : (untyped) -> void
-  #
-  # @return [Code] a new instance of Code
-  #
-  # source://soren//lib/soren/types/response/code.rb#12
+  # pkg:gem/soren#lib/soren/types/response/code.rb:12
+  sig { params(code: T.untyped).void }
   def initialize(code); end
 
-  # : -> bool
-  #
-  # @return [Boolean]
-  #
-  # source://soren//lib/soren/types/response/code.rb#22
+  # pkg:gem/soren#lib/soren/types/response/code.rb:22
+  sig { returns(T::Boolean) }
   def no_body?; end
 
-  # : -> bool
-  #
-  # @return [Boolean]
-  #
-  # source://soren//lib/soren/types/response/code.rb#27
+  # pkg:gem/soren#lib/soren/types/response/code.rb:27
+  sig { returns(T::Boolean) }
   def skip_parsing?; end
 
-  # : -> Integer
-  #
-  # source://soren//lib/soren/types/response/code.rb#17
+  # pkg:gem/soren#lib/soren/types/response/code.rb:17
+  sig { returns(::Integer) }
   def to_i; end
 
   private
 
-  # : (untyped) -> Integer
-  #
-  # source://soren//lib/soren/types/response/code.rb#34
+  # pkg:gem/soren#lib/soren/types/response/code.rb:34
+  sig { params(code: T.untyped).returns(::Integer) }
   def validate(code); end
 end
 
-# source://soren//lib/soren/types/response/code.rb#9
+# pkg:gem/soren#lib/soren/types/response/code.rb:9
 Soren::Types::Response::Code::NOT_MODIFIED = T.let(T.unsafe(nil), Integer)
 
-# source://soren//lib/soren/types/response/code.rb#8
+# pkg:gem/soren#lib/soren/types/response/code.rb:8
 Soren::Types::Response::Code::NO_CONTENT = T.let(T.unsafe(nil), Integer)
 
-# source://soren//lib/soren/types/response/headers.rb#7
+# pkg:gem/soren#lib/soren/types/response/headers.rb:7
 class Soren::Types::Response::Headers
-  # : (untyped) -> void
-  #
-  # @return [Headers] a new instance of Headers
-  #
-  # source://soren//lib/soren/types/response/headers.rb#9
+  # pkg:gem/soren#lib/soren/types/response/headers.rb:9
+  sig { params(headers: T.untyped).void }
   def initialize(headers); end
 
-  # : -> bool
-  #
-  # @return [Boolean]
-  #
-  # source://soren//lib/soren/types/response/headers.rb#36
+  # pkg:gem/soren#lib/soren/types/response/headers.rb:36
+  sig { returns(T::Boolean) }
   def chunked?; end
 
-  # : -> Array[String]
-  #
-  # source://soren//lib/soren/types/response/headers.rb#51
+  # pkg:gem/soren#lib/soren/types/response/headers.rb:51
+  sig { returns(T::Array[::String]) }
   def content_encodings; end
 
-  # : -> Integer?
-  #
-  # source://soren//lib/soren/types/response/headers.rb#26
+  # pkg:gem/soren#lib/soren/types/response/headers.rb:26
+  sig { returns(T.nilable(::Integer)) }
   def content_length; end
 
-  # : (untyped) -> Array[String]
-  #
-  # source://soren//lib/soren/types/response/headers.rb#19
+  # pkg:gem/soren#lib/soren/types/response/headers.rb:19
+  sig { params(key: T.untyped).returns(T::Array[::String]) }
   def get_all(key); end
 
-  # : -> bool
-  #
-  # @return [Boolean]
-  #
-  # source://soren//lib/soren/types/response/headers.rb#41
+  # pkg:gem/soren#lib/soren/types/response/headers.rb:41
+  sig { returns(T::Boolean) }
   def keep_alive?; end
 
-  # : -> Hash[String, Array[String]]
-  #
-  # source://soren//lib/soren/types/response/headers.rb#14
+  # pkg:gem/soren#lib/soren/types/response/headers.rb:14
+  sig { returns(T::Hash[::String, T::Array[::String]]) }
   def to_h; end
 
   private
 
-  # : (Array[String]) -> Array[String]
-  #
-  # source://soren//lib/soren/types/response/headers.rb#78
+  # pkg:gem/soren#lib/soren/types/response/headers.rb:78
+  sig { params(values: T::Array[::String]).returns(T::Array[::String]) }
   def split_header_values(values); end
 
-  # : (untyped) -> Hash[String, Array[String]]
-  #
-  # source://soren//lib/soren/types/response/headers.rb#58
+  # pkg:gem/soren#lib/soren/types/response/headers.rb:58
+  sig { params(headers: T.untyped).returns(T::Hash[::String, T::Array[::String]]) }
   def validate(headers); end
 end
 
-# source://soren//lib/soren/types/response/message.rb#7
+# pkg:gem/soren#lib/soren/types/response/message.rb:7
 class Soren::Types::Response::Message
-  # : (untyped) -> void
-  #
-  # @return [Message] a new instance of Message
-  #
-  # source://soren//lib/soren/types/response/message.rb#9
+  # pkg:gem/soren#lib/soren/types/response/message.rb:9
+  sig { params(message: T.untyped).void }
   def initialize(message); end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/types/response/message.rb#14
+  # pkg:gem/soren#lib/soren/types/response/message.rb:14
+  sig { returns(::String) }
   def to_s; end
 
   private
 
-  # : (untyped) -> String
-  #
-  # source://soren//lib/soren/types/response/message.rb#21
+  # pkg:gem/soren#lib/soren/types/response/message.rb:21
+  sig { params(message: T.untyped).returns(::String) }
   def validate(message); end
 end
 
-# source://soren//lib/soren/types/response/version.rb#7
+# pkg:gem/soren#lib/soren/types/response/version.rb:7
 class Soren::Types::Response::Version
-  # : (untyped) -> void
-  #
-  # @return [Version] a new instance of Version
-  #
-  # source://soren//lib/soren/types/response/version.rb#9
+  # pkg:gem/soren#lib/soren/types/response/version.rb:9
+  sig { params(version: T.untyped).void }
   def initialize(version); end
 
-  # : -> String
-  #
-  # source://soren//lib/soren/types/response/version.rb#14
+  # pkg:gem/soren#lib/soren/types/response/version.rb:14
+  sig { returns(::String) }
   def to_s; end
 
   private
 
-  # : (untyped) -> String
-  #
-  # source://soren//lib/soren/types/response/version.rb#21
+  # pkg:gem/soren#lib/soren/types/response/version.rb:21
+  sig { params(version: T.untyped).returns(::String) }
   def validate(version); end
 end
 
-# source://soren//lib/soren/version.rb#4
+# pkg:gem/soren#lib/soren/version.rb:4
 Soren::VERSION = T.let(T.unsafe(nil), String)
 
-# source://soren//lib/soren/core_ext/blank.rb#18
+# pkg:gem/soren#lib/soren/core_ext/blank.rb:18
 class String
   include ::Comparable
 
-  # : -> bool
-  #
-  # @return [Boolean]
-  #
-  # source://soren//lib/soren/core_ext/blank.rb#20
+  # pkg:gem/soren#lib/soren/core_ext/blank.rb:20
+  sig { returns(T::Boolean) }
   def blank?; end
 end

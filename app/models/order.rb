@@ -6,7 +6,6 @@ class Order < ApplicationRecord
   has_many :order_items, dependent: :destroy
   has_many :payments, -> { order(created_at: :desc) }, dependent: :destroy
 
-
   validates :total_price, presence: true
   validates :state, presence: true
   validates :ordered_at, presence: true

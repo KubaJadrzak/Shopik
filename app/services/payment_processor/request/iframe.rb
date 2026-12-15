@@ -4,7 +4,6 @@
 module PaymentProcessor
   module Request
     class Iframe < Base
-
       # @override
       #: -> Symbol
       def method
@@ -36,7 +35,6 @@ module PaymentProcessor
           cof:          @payment.cof,
         }.compact
       end
-
     end
   end
 end

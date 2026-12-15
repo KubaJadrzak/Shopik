@@ -1,9 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-
 class EspagoClient
-
   #: -> void
   def initialize
     base_url = ENV.fetch('ESPAGO_BASE_URL')

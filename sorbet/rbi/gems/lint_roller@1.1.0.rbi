@@ -5,5 +5,61 @@
 # Please instead update this file by running `bin/tapioca gem lint_roller`.
 
 
-# THIS IS AN EMPTY RBI FILE.
-# see https://github.com/Shopify/tapioca#manually-requiring-parts-of-a-gem
+# pkg:gem/lint_roller#lib/lint_roller/context.rb:1
+module LintRoller; end
+
+# pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+class LintRoller::Context < ::Struct
+  # pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+  def engine; end
+
+  # pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+  def engine=(_); end
+
+  # pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+  def engine_version; end
+
+  # pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+  def engine_version=(_); end
+
+  # pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+  def rule_format; end
+
+  # pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+  def rule_format=(_); end
+
+  # pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+  def runner; end
+
+  # pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+  def runner=(_); end
+
+  # pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+  def runner_version; end
+
+  # pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+  def runner_version=(_); end
+
+  # pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+  def target_ruby_version; end
+
+  # pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+  def target_ruby_version=(_); end
+
+  class << self
+    # pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+    def [](*_arg0); end
+
+    # pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+    def inspect; end
+
+    # pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+    def keyword_init?; end
+
+    # pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+    def members; end
+
+    # pkg:gem/lint_roller#lib/lint_roller/context.rb:2
+    def new(*_arg0); end
+  end
+end

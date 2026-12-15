@@ -11,7 +11,6 @@ class SavedPaymentMethodsControllerTest < ActionDispatch::IntegrationTest
     sign_in user
   end
 
-
   test 'DELETE should delete Espago Client and delete Saved Payment Method' do
     saved_payment_method = f.saved_payment_method(:create, user: user, espago_client_id: 'cli_9d050JomHmRWQFi2')
     user.save
@@ -31,5 +30,4 @@ class SavedPaymentMethodsControllerTest < ActionDispatch::IntegrationTest
   def user
     @user ||= f.user(:create) #: User?
   end
-
 end

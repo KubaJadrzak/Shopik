@@ -30,5 +30,4 @@ test.describe('Save Payment Method during iFrame payment', () => {
     await page.getByRole('link', { name: 'Saved Payment Method Details' }).click()
     await expect(page.getByText(`Espago Client ID: ${espagoClientNumber}`)).toBeVisible()
   })
-
 })

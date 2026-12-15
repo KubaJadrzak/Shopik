@@ -57,7 +57,6 @@ module PaymentProcessor
         raw_string = "#{app_id}#{@kind}#{@session_id}#{@amount}#{@currency}#{ts}#{checksum_key}"
         Digest::MD5.hexdigest(raw_string) #: String
       end
-
     end
   end
 end

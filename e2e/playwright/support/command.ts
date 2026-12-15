@@ -18,18 +18,17 @@ export async function login(page: Page) {
   }
 }
 
-
 export async function swpSuccess(page: Page) {
   await expect(page.getByText('Choose Payment Method')).toBeVisible()
   await page.getByLabel('Secure Web Page').check()
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(1000)
-  await page.click('#pay_btn')
+  await page.locator('#pay_btn').click()
 
   await page.waitForURL(/secure_web_page/)
   await openTestCards(page)
   await page.getByText('0000 0002 0006').first().click()
-  await page.click('#submit_payment')
+  await page.locator('#submit_payment').click()
   const secureFrame = page.frameLocator('iframe')
   await secureFrame.getByText('3D-Secure 2 Payment - simulation').waitFor()
   await secureFrame.locator('#confirm-btn').click()
@@ -41,12 +40,12 @@ export async function swpFail(page: Page) {
   await page.getByLabel('Secure Web Page').check()
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(1000)
-  await page.click('#pay_btn')
+  await page.locator('#pay_btn').click()
 
   await page.waitForURL(/secure_web_page/)
   await openTestCards(page)
   await page.getByText('0000 0002 0006').first().click()
-  await page.click('#submit_payment')
+  await page.locator('#submit_payment').click()
   const secureFrame = page.frameLocator('iframe')
   await secureFrame.getByText('3D-Secure 2 Payment - simulation').waitFor()
   await secureFrame.locator('#reject-btn').click()
@@ -72,7 +71,7 @@ export async function fillCardIframe(page: Page) {
   await page.getByRole('radio', { name: 'iFrame', exact: true }).check()
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(1000)
-  await page.click('#pay_btn')
+  await page.locator('#pay_btn').click()
   const iframe = page.frameLocator('#EspagoFrame')
   await iframe.getByLabel('Imię').fill('Jan')
   await iframe.getByLabel('Nazwisko').fill('Kowalski')
@@ -88,8 +87,7 @@ export async function withSavedPaymentMethod(page: Page) {
   await page.getByRole('radio', { name: /^\*{4} \*{4} \*{4} \d{4}/ }).check()
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(1000)
-  await page.click('#pay_btn')
-
+  await page.locator('#pay_btn').click()
 }
 
 export async function placeOrder(page: Page) {
@@ -114,7 +112,7 @@ export async function createSavedPaymentMethod(page: Page) {
 
 export async function iframe3Success(page: Page) {
   await page.getByText('iFrame 3.0').click()
-  await page.getByText('Pay', { exact: true }).click()
+  await page.locator('#pay_btn').click()
   await openTestCards(page.locator('#espagoFrame').contentFrame())
   await page.locator('#espagoFrame').contentFrame().getByText('0000 0002 000601/2029 CVV: 123').click()
   await page.locator('#espagoFrame').contentFrame().locator('#submit_payment').click()
@@ -125,7 +123,7 @@ export async function iframe3Success(page: Page) {
 
 export async function iframe3Fail(page: Page) {
   await page.getByText('iFrame 3.0').click()
-  await page.getByText('Pay', { exact: true }).click()
+  await page.locator('#pay_btn').click()
   await openTestCards(page.locator('#espagoFrame').contentFrame())
   await page.locator('#espagoFrame').contentFrame().getByText('0000 0002 000612/2029 CVV: 683').click()
   await page.locator('#espagoFrame').contentFrame().locator('#submit_payment').click()

@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 # typed: strict
 
-
 module PaymentProcessor
   class Response < ::Response
     extend T::Sig

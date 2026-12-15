@@ -15,8 +15,8 @@ module Components
     end
 
     # @override
-    #: -> void
-    def view_template
+    #: ?{ -> void } -> void
+    def view_template(&)
       div(
         class: class_list(
           'alert',

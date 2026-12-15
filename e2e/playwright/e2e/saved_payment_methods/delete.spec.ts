@@ -2,7 +2,6 @@ import { test, expect } from '../../support/test'
 import { app, appFactories, appEval } from '../../support/on-rails'
 import { login, createSavedPaymentMethod } from '../../support/command'
 
-
 test.describe('Delete Saved Payment Method', () => {
   test.beforeEach(async ({ page }) => {
     await app('clean')
@@ -25,5 +24,4 @@ test.describe('Delete Saved Payment Method', () => {
     await page.getByText('Delete').click()
     await expect(page.getByText('We have successfully deleted your Saved Payment Method!')).toBeVisible()
   })
-
 })

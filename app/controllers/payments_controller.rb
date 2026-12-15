@@ -44,7 +44,7 @@ class PaymentsController < ApplicationController
 
     set_payment_params
 
-    raise payment_error! unless create_payment
+    create_payment
 
     @payment_response = charge_payment #: PaymentProcessor::Response?
 
@@ -93,5 +93,4 @@ class PaymentsController < ApplicationController
   def rejected
     handle_final_redirect(message: 'Payment rejected!', alert: true)
   end
-
 end

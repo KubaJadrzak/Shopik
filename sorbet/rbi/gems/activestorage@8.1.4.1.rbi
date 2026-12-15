@@ -11,1791 +11,363 @@ class ActiveRecord::Base
   include ::ActiveModel::Access
   include ::ActiveModel::Serialization
   extend ::ActiveRecord::SignedId::DeprecateSignedIdVerifierSecret
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#70
-  def __callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#927
-  def _before_commit_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#927
-  def _commit_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#927
-  def _create_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#927
-  def _destroy_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#927
-  def _find_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#927
-  def _initialize_callbacks; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#11
-  def _reflections; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#11
-  def _reflections?; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#927
-  def _rollback_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#910
-  def _run_before_commit_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
-  def _run_before_commit_callbacks!(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#910
-  def _run_commit_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
-  def _run_commit_callbacks!(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#910
-  def _run_create_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
-  def _run_create_callbacks!(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#910
-  def _run_destroy_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
-  def _run_destroy_callbacks!(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#910
-  def _run_find_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
-  def _run_find_callbacks!(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#910
-  def _run_initialize_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
-  def _run_initialize_callbacks!(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#910
-  def _run_rollback_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
-  def _run_rollback_callbacks!(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#910
-  def _run_save_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
-  def _run_save_callbacks!(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#910
-  def _run_touch_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
-  def _run_touch_callbacks!(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#910
-  def _run_update_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
-  def _run_update_callbacks!(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
-  def _run_validate_callbacks(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
-  def _run_validate_callbacks!(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
-  def _run_validation_callbacks(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
-  def _run_validation_callbacks!(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#927
-  def _save_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#927
-  def _touch_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#927
-  def _update_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#927
-  def _validate_callbacks; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#927
-  def _validation_callbacks; end
-
-  # source://activemodel/8.1.4.1/lib/active_model/validations.rb#50
-  def _validators; end
-
-  # source://activemodel/8.1.4.1/lib/active_model/validations.rb#50
-  def _validators?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#12
-  def aggregate_reflections; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#12
-  def aggregate_reflections?; end
-
-  # source://activestorage//lib/active_storage/reflection.rb#53
-  def attachment_reflections; end
-
-  # source://activestorage//lib/active_storage/reflection.rb#53
-  def attachment_reflections?; end
-
-  # source://activemodel/8.1.4.1/lib/active_model/attribute_methods.rb#71
-  def attribute_aliases; end
-
-  # source://activemodel/8.1.4.1/lib/active_model/attribute_methods.rb#71
-  def attribute_aliases?; end
-
-  # source://activemodel/8.1.4.1/lib/active_model/attribute_methods.rb#72
-  def attribute_method_patterns; end
-
-  # source://activemodel/8.1.4.1/lib/active_model/attribute_methods.rb#72
-  def attribute_method_patterns?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#13
-  def automatic_scope_inversing; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#13
-  def automatic_scope_inversing?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#14
-  def automatically_invert_plural_associations; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#14
-  def automatically_invert_plural_associations?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/integration.rb#16
-  def cache_timestamp_format; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/integration.rb#16
-  def cache_timestamp_format?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/integration.rb#24
-  def cache_versioning; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/integration.rb#24
-  def cache_versioning?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/integration.rb#32
-  def collection_cache_versioning; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/integration.rb#32
-  def collection_cache_versioning?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#186
-  def column_for_attribute(name, &_arg1); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/counter_cache.rb#10
-  def counter_cached_association_names; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/counter_cache.rb#10
-  def counter_cached_association_names?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/core.rb#97
-  def default_connection_handler; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/core.rb#97
-  def default_connection_handler?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/core.rb#99
-  def default_role; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/core.rb#99
-  def default_role?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/scoping/default.rb#20
-  def default_scope_override; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/scoping/default.rb#19
-  def default_scopes; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/core.rb#101
-  def default_shard; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/core.rb#101
-  def default_shard?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/enum.rb#168
-  def defined_enums; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/enum.rb#168
-  def defined_enums?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/core.rb#46
-  def destroy_association_async_batch_size; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/core.rb#36
-  def destroy_association_async_job(&_arg0); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/encryption/encryptable_record.rb#11
-  def encrypted_attributes; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/encryption/encryptable_record.rb#11
-  def encrypted_attributes=(_arg0); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/encryption/encryptable_record.rb#11
-  def encrypted_attributes?; end
-
-  # source://activemodel/8.1.4.1/lib/active_model/serializers/json.rb#15
-  def include_root_in_json; end
-
-  # source://activemodel/8.1.4.1/lib/active_model/serializers/json.rb#15
-  def include_root_in_json?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/locking/optimistic.rb#56
-  def lock_optimistically; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/locking/optimistic.rb#56
-  def lock_optimistically?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/core.rb#21
-  def logger; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/core.rb#21
-  def logger?; end
-
-  # source://activemodel/8.1.4.1/lib/active_model/naming.rb#254
-  def model_name(&_arg0); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/nested_attributes.rb#15
-  def nested_attributes_options; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/nested_attributes.rb#15
-  def nested_attributes_options?; end
-
-  # source://activemodel/8.1.4.1/lib/active_model/attributes/normalization.rb#12
-  def normalized_attributes; end
-
-  # source://activemodel/8.1.4.1/lib/active_model/attributes/normalization.rb#12
-  def normalized_attributes=(_arg0); end
-
-  # source://activemodel/8.1.4.1/lib/active_model/attributes/normalization.rb#12
-  def normalized_attributes?; end
-
-  # source://activemodel/8.1.4.1/lib/active_model/conversion.rb#32
-  def param_delimiter=(_arg0); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/dirty.rb#50
-  def partial_inserts; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/dirty.rb#50
-  def partial_inserts?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/dirty.rb#49
-  def partial_updates; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/dirty.rb#49
-  def partial_updates?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#170
-  def pluralize_table_names; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#170
-  def pluralize_table_names?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#165
-  def primary_key_prefix_type; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#165
-  def primary_key_prefix_type?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/timestamp.rb#47
-  def record_timestamps; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/timestamp.rb#47
-  def record_timestamps=(_arg0); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/timestamp.rb#47
-  def record_timestamps?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/signed_id.rb#15
-  def signed_id_verifier_secret; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/signed_id.rb#15
-  def signed_id_verifier_secret?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/time_zone_conversion.rb#69
-  def skip_time_zone_conversion_for_attributes; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/time_zone_conversion.rb#69
-  def skip_time_zone_conversion_for_attributes?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/inheritance.rb#43
-  def store_full_class_name; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/inheritance.rb#43
-  def store_full_class_name?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/inheritance.rb#47
-  def store_full_sti_class; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/inheritance.rb#47
-  def store_full_sti_class?; end
-
-  def suppressed_turbo_broadcasts?(&_arg0); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#166
-  def table_name_prefix; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#166
-  def table_name_prefix?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#167
-  def table_name_suffix; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#167
-  def table_name_suffix?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/time_zone_conversion.rb#68
-  def time_zone_aware_attributes; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/time_zone_conversion.rb#68
-  def time_zone_aware_attributes?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/time_zone_conversion.rb#70
-  def time_zone_aware_types; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/time_zone_conversion.rb#70
-  def time_zone_aware_types?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#186
-  def type_for_attribute(*_arg0, **_arg1, &_arg2); end
-
-  class << self
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#70
-    def __callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#70
-    def __callbacks=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/readonly_attributes.rb#11
-    def _attr_readonly; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/readonly_attributes.rb#11
-    def _attr_readonly=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/readonly_attributes.rb#11
-    def _attr_readonly?; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#919
-    def _before_commit_callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#923
-    def _before_commit_callbacks=(value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#919
-    def _commit_callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#923
-    def _commit_callbacks=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/counter_cache.rb#9
-    def _counter_cache_columns; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/counter_cache.rb#9
-    def _counter_cache_columns=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/counter_cache.rb#9
-    def _counter_cache_columns?; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#919
-    def _create_callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#923
-    def _create_callbacks=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#23
-    def _destroy_association_async_job; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#23
-    def _destroy_association_async_job=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#23
-    def _destroy_association_async_job?; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#919
-    def _destroy_callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#923
-    def _destroy_callbacks=(value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#919
-    def _find_callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#923
-    def _find_callbacks=(value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#919
-    def _initialize_callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#923
-    def _initialize_callbacks=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#11
-    def _reflections; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#11
-    def _reflections=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#11
-    def _reflections?; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#919
-    def _rollback_callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#923
-    def _rollback_callbacks=(value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#919
-    def _save_callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#923
-    def _save_callbacks=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/signed_id.rb#9
-    def _signed_id_verifier; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/signed_id.rb#9
-    def _signed_id_verifier=(value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#919
-    def _touch_callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#923
-    def _touch_callbacks=(value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#919
-    def _update_callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#923
-    def _update_callbacks=(value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#919
-    def _validate_callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#923
-    def _validate_callbacks=(value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#919
-    def _validation_callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#923
-    def _validation_callbacks=(value); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/validations.rb#50
-    def _validators; end
-
-    # source://activemodel/8.1.4.1/lib/active_model/validations.rb#50
-    def _validators=(value); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/validations.rb#50
-    def _validators?; end
-
-    # source://activemodel/8.1.4.1/lib/active_model/callbacks.rb#144
-    def after_create(*args, **options, &block); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/callbacks.rb#144
-    def after_destroy(*args, **options, &block); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/callbacks.rb#144
-    def after_find(*args, **options, &block); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/callbacks.rb#144
-    def after_initialize(*args, **options, &block); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/callbacks.rb#144
-    def after_save(*args, **options, &block); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/callbacks.rb#144
-    def after_touch(*args, **options, &block); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/callbacks.rb#144
-    def after_update(*args, **options, &block); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#12
-    def aggregate_reflections; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#12
-    def aggregate_reflections=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#12
-    def aggregate_reflections?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#120
-    def application_record_class?; end
-
-    # source://activemodel/8.1.4.1/lib/active_model/callbacks.rb#137
-    def around_create(*args, **options, &block); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/callbacks.rb#137
-    def around_destroy(*args, **options, &block); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/callbacks.rb#137
-    def around_save(*args, **options, &block); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/callbacks.rb#137
-    def around_update(*args, **options, &block); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#140
-    def asynchronous_queries_session; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#144
-    def asynchronous_queries_tracker; end
-
-    # source://activestorage//lib/active_storage/reflection.rb#53
-    def attachment_reflections; end
-
-    # source://activestorage//lib/active_storage/reflection.rb#53
-    def attachment_reflections=(value); end
-
-    # source://activestorage//lib/active_storage/reflection.rb#53
-    def attachment_reflections?; end
-
-    # source://activemodel/8.1.4.1/lib/active_model/attribute_methods.rb#71
-    def attribute_aliases; end
-
-    # source://activemodel/8.1.4.1/lib/active_model/attribute_methods.rb#71
-    def attribute_aliases=(value); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/attribute_methods.rb#71
-    def attribute_aliases?; end
-
-    # source://activemodel/8.1.4.1/lib/active_model/attribute_methods.rb#72
-    def attribute_method_patterns; end
-
-    # source://activemodel/8.1.4.1/lib/active_model/attribute_methods.rb#72
-    def attribute_method_patterns=(value); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/attribute_methods.rb#72
-    def attribute_method_patterns?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#118
-    def attributes_for_inspect; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#118
-    def attributes_for_inspect=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#118
-    def attributes_for_inspect?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#13
-    def automatic_scope_inversing; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#13
-    def automatic_scope_inversing=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#13
-    def automatic_scope_inversing?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#14
-    def automatically_invert_plural_associations; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#14
-    def automatically_invert_plural_associations=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/reflection.rb#14
-    def automatically_invert_plural_associations?; end
-
-    # source://activemodel/8.1.4.1/lib/active_model/callbacks.rb#130
-    def before_create(*args, **options, &block); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/callbacks.rb#130
-    def before_destroy(*args, **options, &block); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/callbacks.rb#130
-    def before_save(*args, **options, &block); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/callbacks.rb#130
-    def before_update(*args, **options, &block); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#88
-    def belongs_to_required_by_default; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#88
-    def belongs_to_required_by_default=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#88
-    def belongs_to_required_by_default?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/integration.rb#16
-    def cache_timestamp_format; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/integration.rb#16
-    def cache_timestamp_format=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/integration.rb#16
-    def cache_timestamp_format?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/integration.rb#24
-    def cache_versioning; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/integration.rb#24
-    def cache_versioning=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/integration.rb#24
-    def cache_versioning?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/integration.rb#32
-    def collection_cache_versioning; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/integration.rb#32
-    def collection_cache_versioning=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/integration.rb#32
-    def collection_cache_versioning?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#76
-    def configurations; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#70
-    def configurations=(config); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#215
-    def connected_to_stack; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#229
-    def connection_class; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#225
-    def connection_class=(b); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#233
-    def connection_class?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#237
-    def connection_class_for_self; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#132
-    def connection_handler; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#136
-    def connection_handler=(handler); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/counter_cache.rb#10
-    def counter_cached_association_names; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/counter_cache.rb#10
-    def counter_cached_association_names=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/counter_cache.rb#10
-    def counter_cached_association_names?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#195
-    def current_preventing_writes; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#158
-    def current_role; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#176
-    def current_shard; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/serialization.rb#20
-    def default_column_serializer; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/serialization.rb#20
-    def default_column_serializer=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/serialization.rb#20
-    def default_column_serializer?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#97
-    def default_connection_handler; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#97
-    def default_connection_handler=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#97
-    def default_connection_handler?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#99
-    def default_role; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#99
-    def default_role=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#99
-    def default_role?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/scoping/default.rb#20
-    def default_scope_override; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/scoping/default.rb#20
-    def default_scope_override=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/scoping/default.rb#19
-    def default_scopes; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/scoping/default.rb#19
-    def default_scopes=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#101
-    def default_shard; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#101
-    def default_shard=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#101
-    def default_shard?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/enum.rb#168
-    def defined_enums; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/enum.rb#168
-    def defined_enums=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/enum.rb#168
-    def defined_enums?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#46
-    def destroy_association_async_batch_size; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#46
-    def destroy_association_async_batch_size=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#26
-    def destroy_association_async_job; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#23
-    def destroy_association_async_job=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/encryption/encryptable_record.rb#11
-    def encrypted_attributes; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/encryption/encryptable_record.rb#11
-    def encrypted_attributes=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/encryption/encryptable_record.rb#11
-    def encrypted_attributes?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#86
-    def enumerate_columns_in_select_statements; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#86
-    def enumerate_columns_in_select_statements=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#86
-    def enumerate_columns_in_select_statements?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/token_for.rb#11
-    def generated_token_verifier; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/token_for.rb#11
-    def generated_token_verifier=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#93
-    def has_many_inversing; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#93
-    def has_many_inversing=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#93
-    def has_many_inversing?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#172
-    def immutable_strings_by_default; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#172
-    def immutable_strings_by_default=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#172
-    def immutable_strings_by_default?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#171
-    def implicit_order_column; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#171
-    def implicit_order_column=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#171
-    def implicit_order_column?; end
-
-    # source://activemodel/8.1.4.1/lib/active_model/serializers/json.rb#15
-    def include_root_in_json; end
-
-    # source://activemodel/8.1.4.1/lib/active_model/serializers/json.rb#15
-    def include_root_in_json=(value); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/serializers/json.rb#15
-    def include_root_in_json?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#174
-    def inheritance_column; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#328
-    def inheritance_column=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#174
-    def inheritance_column?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#169
-    def internal_metadata_table_name; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#169
-    def internal_metadata_table_name=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#169
-    def internal_metadata_table_name?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/store.rb#101
-    def local_stored_attributes; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/store.rb#101
-    def local_stored_attributes=(_arg0); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/locking/optimistic.rb#56
-    def lock_optimistically; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/locking/optimistic.rb#56
-    def lock_optimistically=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/locking/optimistic.rb#56
-    def lock_optimistically?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#21
-    def logger; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#21
-    def logger=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#21
-    def logger?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/nested_attributes.rb#15
-    def nested_attributes_options; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/nested_attributes.rb#15
-    def nested_attributes_options=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/nested_attributes.rb#15
-    def nested_attributes_options?; end
-
-    # source://activemodel/8.1.4.1/lib/active_model/attributes/normalization.rb#12
-    def normalized_attributes; end
-
-    # source://activemodel/8.1.4.1/lib/active_model/attributes/normalization.rb#12
-    def normalized_attributes=(value); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/attributes/normalization.rb#12
-    def normalized_attributes?; end
-
-    # source://activemodel/8.1.4.1/lib/active_model/conversion.rb#32
-    def param_delimiter; end
-
-    # source://activemodel/8.1.4.1/lib/active_model/conversion.rb#32
-    def param_delimiter=(value); end
-
-    # source://activemodel/8.1.4.1/lib/active_model/conversion.rb#32
-    def param_delimiter?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/dirty.rb#50
-    def partial_inserts; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/dirty.rb#50
-    def partial_inserts=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/dirty.rb#50
-    def partial_inserts?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/dirty.rb#49
-    def partial_updates; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/dirty.rb#49
-    def partial_updates=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/dirty.rb#49
-    def partial_updates?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#170
-    def pluralize_table_names; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#170
-    def pluralize_table_names=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#170
-    def pluralize_table_names?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#206
-    def preventing_writes?(class_name); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#165
-    def primary_key_prefix_type; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#165
-    def primary_key_prefix_type=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#165
-    def primary_key_prefix_type?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/timestamp.rb#47
-    def record_timestamps; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/timestamp.rb#47
-    def record_timestamps=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/timestamp.rb#47
-    def record_timestamps?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#95
-    def run_commit_callbacks_on_first_saved_instances_in_transaction; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#95
-    def run_commit_callbacks_on_first_saved_instances_in_transaction=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#95
-    def run_commit_callbacks_on_first_saved_instances_in_transaction?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#168
-    def schema_migrations_table_name; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#168
-    def schema_migrations_table_name=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#168
-    def schema_migrations_table_name?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#103
-    def shard_selector; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#103
-    def shard_selector=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#103
-    def shard_selector?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/signed_id.rb#15
-    def signed_id_verifier_secret; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/signed_id.rb#17
-    def signed_id_verifier_secret=(secret); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/signed_id.rb#15
-    def signed_id_verifier_secret?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/time_zone_conversion.rb#69
-    def skip_time_zone_conversion_for_attributes; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/time_zone_conversion.rb#69
-    def skip_time_zone_conversion_for_attributes=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/time_zone_conversion.rb#69
-    def skip_time_zone_conversion_for_attributes?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/inheritance.rb#43
-    def store_full_class_name; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/inheritance.rb#43
-    def store_full_class_name=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/inheritance.rb#43
-    def store_full_class_name?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/inheritance.rb#47
-    def store_full_sti_class; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/inheritance.rb#47
-    def store_full_sti_class=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/inheritance.rb#47
-    def store_full_sti_class?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#90
-    def strict_loading_by_default; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#90
-    def strict_loading_by_default=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#90
-    def strict_loading_by_default?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#91
-    def strict_loading_mode; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#91
-    def strict_loading_mode=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#91
-    def strict_loading_mode?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/core.rb#252
-    def strict_loading_violation!(owner:, reflection:); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/core_ext/module/attribute_accessors_per_thread.rb#49
-    def suppressed_turbo_broadcasts; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/core_ext/module/attribute_accessors_per_thread.rb#108
-    def suppressed_turbo_broadcasts=(obj); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#166
-    def table_name_prefix; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#166
-    def table_name_prefix=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#166
-    def table_name_prefix?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#167
-    def table_name_suffix; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#167
-    def table_name_suffix=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#167
-    def table_name_suffix?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/time_zone_conversion.rb#68
-    def time_zone_aware_attributes; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/time_zone_conversion.rb#68
-    def time_zone_aware_attributes=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/time_zone_conversion.rb#68
-    def time_zone_aware_attributes?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/time_zone_conversion.rb#70
-    def time_zone_aware_types; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/time_zone_conversion.rb#70
-    def time_zone_aware_types=(value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/attribute_methods/time_zone_conversion.rb#70
-    def time_zone_aware_types?; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/token_for.rb#10
-    def token_definitions; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/token_for.rb#10
-    def token_definitions=(value); end
-
-    private
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr___callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr___callbacks=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr__attr_readonly; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr__attr_readonly=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr__counter_cache_columns; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr__counter_cache_columns=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr__destroy_association_async_job; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr__destroy_association_async_job=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr__reflections; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr__reflections=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr__signed_id_verifier; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr__signed_id_verifier=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr__validators; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr__validators=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_aggregate_reflections; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_aggregate_reflections=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_attachment_reflections; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_attachment_reflections=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_attribute_aliases; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_attribute_aliases=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_attribute_method_patterns; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_attribute_method_patterns=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_attributes_for_inspect; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_attributes_for_inspect=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_automatic_scope_inversing; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_automatic_scope_inversing=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_automatically_invert_plural_associations; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_automatically_invert_plural_associations=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_belongs_to_required_by_default; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_belongs_to_required_by_default=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_cache_timestamp_format; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_cache_timestamp_format=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_cache_versioning; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_cache_versioning=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_collection_cache_versioning; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_collection_cache_versioning=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_counter_cached_association_names; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_counter_cached_association_names=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_default_column_serializer; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_default_column_serializer=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_default_connection_handler; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_default_connection_handler=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_default_role; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_default_role=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_default_scope_override; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_default_scope_override=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_default_scopes; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_default_scopes=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_default_shard; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_default_shard=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_defined_enums; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_defined_enums=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_destroy_association_async_batch_size; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_destroy_association_async_batch_size=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_encrypted_attributes; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_encrypted_attributes=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_enumerate_columns_in_select_statements; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_enumerate_columns_in_select_statements=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_generated_token_verifier; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_generated_token_verifier=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_has_many_inversing; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_has_many_inversing=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_immutable_strings_by_default; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_immutable_strings_by_default=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_implicit_order_column; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_implicit_order_column=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_include_root_in_json; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_include_root_in_json=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_inheritance_column; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_inheritance_column=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_internal_metadata_table_name; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_internal_metadata_table_name=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_lock_optimistically; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_lock_optimistically=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_logger; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_logger=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_nested_attributes_options; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_nested_attributes_options=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_normalized_attributes; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_normalized_attributes=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_param_delimiter; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_param_delimiter=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_partial_inserts; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_partial_inserts=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_partial_updates; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_partial_updates=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_pluralize_table_names; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_pluralize_table_names=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_primary_key_prefix_type; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_primary_key_prefix_type=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_record_timestamps; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_record_timestamps=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_run_commit_callbacks_on_first_saved_instances_in_transaction; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_run_commit_callbacks_on_first_saved_instances_in_transaction=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_schema_migrations_table_name; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_schema_migrations_table_name=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_shard_selector; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_shard_selector=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_signed_id_verifier_secret; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_signed_id_verifier_secret=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_skip_time_zone_conversion_for_attributes; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_skip_time_zone_conversion_for_attributes=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_store_full_class_name; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_store_full_class_name=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_store_full_sti_class; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_store_full_sti_class=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_strict_loading_by_default; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_strict_loading_by_default=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_strict_loading_mode; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_strict_loading_mode=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_table_name_prefix; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_table_name_prefix=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_table_name_suffix; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_table_name_suffix=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_time_zone_aware_attributes; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_time_zone_aware_attributes=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_time_zone_aware_types; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_time_zone_aware_types=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr_token_definitions; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr_token_definitions=(new_value); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/model_schema.rb#174
-    def _inheritance_column=(value); end
-  end
 end
 
 # :markup: markdown
 # :include: ../README.md
 #
-# source://activestorage//lib/active_storage/gem_version.rb#3
+# pkg:gem/activestorage#lib/active_storage/gem_version.rb:3
 module ActiveStorage
   extend ::ActiveSupport::Autoload
 
-  # source://activestorage//lib/active_storage.rb#59
+  # pkg:gem/activestorage#lib/active_storage.rb:59
   def analyzers; end
 
-  # source://activestorage//lib/active_storage.rb#59
+  # pkg:gem/activestorage#lib/active_storage.rb:59
   def analyzers=(val); end
 
-  # source://activestorage//lib/active_storage.rb#65
+  # pkg:gem/activestorage#lib/active_storage.rb:65
   def binary_content_type; end
 
-  # source://activestorage//lib/active_storage.rb#65
+  # pkg:gem/activestorage#lib/active_storage.rb:65
   def binary_content_type=(val); end
 
-  # source://activestorage//lib/active_storage.rb#67
+  # pkg:gem/activestorage#lib/active_storage.rb:67
   def content_types_allowed_inline; end
 
-  # source://activestorage//lib/active_storage.rb#67
+  # pkg:gem/activestorage#lib/active_storage.rb:67
   def content_types_allowed_inline=(val); end
 
-  # source://activestorage//lib/active_storage.rb#66
+  # pkg:gem/activestorage#lib/active_storage.rb:66
   def content_types_to_serve_as_binary; end
 
-  # source://activestorage//lib/active_storage.rb#66
+  # pkg:gem/activestorage#lib/active_storage.rb:66
   def content_types_to_serve_as_binary=(val); end
 
-  # source://activestorage//lib/active_storage.rb#366
+  # pkg:gem/activestorage#lib/active_storage.rb:366
   def draw_routes; end
 
-  # source://activestorage//lib/active_storage.rb#366
+  # pkg:gem/activestorage#lib/active_storage.rb:366
   def draw_routes=(val); end
 
-  # source://activestorage//lib/active_storage.rb#385
+  # pkg:gem/activestorage#lib/active_storage.rb:385
   def ffmpeg_allowed_formats; end
 
-  # source://activestorage//lib/active_storage.rb#385
+  # pkg:gem/activestorage#lib/active_storage.rb:385
   def ffmpeg_allowed_formats=(val); end
 
-  # source://activestorage//lib/active_storage.rb#50
+  # pkg:gem/activestorage#lib/active_storage.rb:50
   def logger; end
 
-  # source://activestorage//lib/active_storage.rb#50
+  # pkg:gem/activestorage#lib/active_storage.rb:50
   def logger=(val); end
 
-  # source://activestorage//lib/active_storage.rb#61
+  # pkg:gem/activestorage#lib/active_storage.rb:61
   def paths; end
 
-  # source://activestorage//lib/active_storage.rb#61
+  # pkg:gem/activestorage#lib/active_storage.rb:61
   def paths=(val); end
 
-  # source://activestorage//lib/active_storage.rb#58
+  # pkg:gem/activestorage#lib/active_storage.rb:58
   def previewers; end
 
-  # source://activestorage//lib/active_storage.rb#58
+  # pkg:gem/activestorage#lib/active_storage.rb:58
   def previewers=(val); end
 
-  # source://activestorage//lib/active_storage.rb#56
+  # pkg:gem/activestorage#lib/active_storage.rb:56
   def queues; end
 
-  # source://activestorage//lib/active_storage.rb#56
+  # pkg:gem/activestorage#lib/active_storage.rb:56
   def queues=(val); end
 
-  # source://activestorage//lib/active_storage.rb#367
+  # pkg:gem/activestorage#lib/active_storage.rb:367
   def resolve_model_to_route; end
 
-  # source://activestorage//lib/active_storage.rb#367
+  # pkg:gem/activestorage#lib/active_storage.rb:367
   def resolve_model_to_route=(val); end
 
-  # source://activestorage//lib/active_storage.rb#365
+  # pkg:gem/activestorage#lib/active_storage.rb:365
   def routes_prefix; end
 
-  # source://activestorage//lib/active_storage.rb#365
+  # pkg:gem/activestorage#lib/active_storage.rb:365
   def routes_prefix=(val); end
 
-  # source://activestorage//lib/active_storage.rb#358
+  # pkg:gem/activestorage#lib/active_storage.rb:358
   def service_urls_expire_in; end
 
-  # source://activestorage//lib/active_storage.rb#358
+  # pkg:gem/activestorage#lib/active_storage.rb:358
   def service_urls_expire_in=(val); end
 
-  # source://activestorage//lib/active_storage.rb#357
+  # pkg:gem/activestorage#lib/active_storage.rb:357
   def streaming_chunk_max_size; end
 
-  # source://activestorage//lib/active_storage.rb#357
+  # pkg:gem/activestorage#lib/active_storage.rb:357
   def streaming_chunk_max_size=(val); end
 
-  # source://activestorage//lib/active_storage.rb#69
+  # pkg:gem/activestorage#lib/active_storage.rb:69
   def supported_image_processing_methods; end
 
-  # source://activestorage//lib/active_storage.rb#69
+  # pkg:gem/activestorage#lib/active_storage.rb:69
   def supported_image_processing_methods=(val); end
 
-  # source://activestorage//lib/active_storage.rb#359
+  # pkg:gem/activestorage#lib/active_storage.rb:359
   def touch_attachment_records; end
 
-  # source://activestorage//lib/active_storage.rb#359
+  # pkg:gem/activestorage#lib/active_storage.rb:359
   def touch_attachment_records=(val); end
 
-  # source://activestorage//lib/active_storage.rb#369
+  # pkg:gem/activestorage#lib/active_storage.rb:369
   def track_variants; end
 
-  # source://activestorage//lib/active_storage.rb#369
+  # pkg:gem/activestorage#lib/active_storage.rb:369
   def track_variants=(val); end
 
-  # source://activestorage//lib/active_storage.rb#355
+  # pkg:gem/activestorage#lib/active_storage.rb:355
   def unsupported_image_processing_arguments; end
 
-  # source://activestorage//lib/active_storage.rb#355
+  # pkg:gem/activestorage#lib/active_storage.rb:355
   def unsupported_image_processing_arguments=(val); end
 
-  # source://activestorage//lib/active_storage.rb#360
+  # pkg:gem/activestorage#lib/active_storage.rb:360
   def urls_expire_in; end
 
-  # source://activestorage//lib/active_storage.rb#360
+  # pkg:gem/activestorage#lib/active_storage.rb:360
   def urls_expire_in=(val); end
 
-  # source://activestorage//lib/active_storage.rb#63
+  # pkg:gem/activestorage#lib/active_storage.rb:63
   def variable_content_types; end
 
-  # source://activestorage//lib/active_storage.rb#63
+  # pkg:gem/activestorage#lib/active_storage.rb:63
   def variable_content_types=(val); end
 
-  # source://activestorage//lib/active_storage.rb#52
+  # pkg:gem/activestorage#lib/active_storage.rb:52
   def variant_processor; end
 
-  # source://activestorage//lib/active_storage.rb#52
+  # pkg:gem/activestorage#lib/active_storage.rb:52
   def variant_processor=(val); end
 
-  # source://activestorage//lib/active_storage.rb#54
+  # pkg:gem/activestorage#lib/active_storage.rb:54
   def variant_transformer; end
 
-  # source://activestorage//lib/active_storage.rb#54
+  # pkg:gem/activestorage#lib/active_storage.rb:54
   def variant_transformer=(val); end
 
-  # source://activestorage//lib/active_storage.rb#51
+  # pkg:gem/activestorage#lib/active_storage.rb:51
   def verifier; end
 
-  # source://activestorage//lib/active_storage.rb#51
+  # pkg:gem/activestorage#lib/active_storage.rb:51
   def verifier=(val); end
 
-  # source://activestorage//lib/active_storage.rb#383
+  # pkg:gem/activestorage#lib/active_storage.rb:383
   def video_preview_arguments; end
 
-  # source://activestorage//lib/active_storage.rb#383
+  # pkg:gem/activestorage#lib/active_storage.rb:383
   def video_preview_arguments=(val); end
 
-  # source://activestorage//lib/active_storage.rb#64
+  # pkg:gem/activestorage#lib/active_storage.rb:64
   def web_image_content_types; end
 
-  # source://activestorage//lib/active_storage.rb#64
+  # pkg:gem/activestorage#lib/active_storage.rb:64
   def web_image_content_types=(val); end
 
   class << self
-    # source://activestorage//lib/active_storage.rb#59
+    # pkg:gem/activestorage#lib/active_storage.rb:59
     def analyzers; end
 
-    # source://activestorage//lib/active_storage.rb#59
+    # pkg:gem/activestorage#lib/active_storage.rb:59
     def analyzers=(val); end
 
-    # source://activestorage//lib/active_storage.rb#65
+    # pkg:gem/activestorage#lib/active_storage.rb:65
     def binary_content_type; end
 
-    # source://activestorage//lib/active_storage.rb#65
+    # pkg:gem/activestorage#lib/active_storage.rb:65
     def binary_content_type=(val); end
 
-    # source://activestorage//lib/active_storage.rb#371
+    # pkg:gem/activestorage#lib/active_storage.rb:371
     def checksum_implementation; end
 
-    # source://activestorage//lib/active_storage.rb#371
+    # pkg:gem/activestorage#lib/active_storage.rb:371
     def checksum_implementation=(_arg0); end
 
-    # source://activestorage//lib/active_storage.rb#67
+    # pkg:gem/activestorage#lib/active_storage.rb:67
     def content_types_allowed_inline; end
 
-    # source://activestorage//lib/active_storage.rb#67
+    # pkg:gem/activestorage#lib/active_storage.rb:67
     def content_types_allowed_inline=(val); end
 
-    # source://activestorage//lib/active_storage.rb#66
+    # pkg:gem/activestorage#lib/active_storage.rb:66
     def content_types_to_serve_as_binary; end
 
-    # source://activestorage//lib/active_storage.rb#66
+    # pkg:gem/activestorage#lib/active_storage.rb:66
     def content_types_to_serve_as_binary=(val); end
 
-    # source://activestorage//lib/active_storage/deprecator.rb#4
+    # pkg:gem/activestorage#lib/active_storage/deprecator.rb:4
     def deprecator; end
 
-    # source://activestorage//lib/active_storage.rb#366
+    # pkg:gem/activestorage#lib/active_storage.rb:366
     def draw_routes; end
 
-    # source://activestorage//lib/active_storage.rb#366
+    # pkg:gem/activestorage#lib/active_storage.rb:366
     def draw_routes=(val); end
 
-    # source://activestorage//lib/active_storage.rb#385
+    # pkg:gem/activestorage#lib/active_storage.rb:385
     def ffmpeg_allowed_formats; end
 
-    # source://activestorage//lib/active_storage.rb#385
+    # pkg:gem/activestorage#lib/active_storage.rb:385
     def ffmpeg_allowed_formats=(val); end
 
-    # source://activestorage//lib/active_storage.rb#387
+    # pkg:gem/activestorage#lib/active_storage.rb:387
     def ffmpeg_format_whitelist_arguments; end
 
     # Returns the currently loaded version of Active Storage as a +Gem::Version+.
     #
-    # source://activestorage//lib/active_storage/gem_version.rb#5
+    # pkg:gem/activestorage#lib/active_storage/gem_version.rb:5
     def gem_version; end
 
-    # source://activestorage//lib/active_storage.rb#50
+    # pkg:gem/activestorage#lib/active_storage.rb:50
     def logger; end
 
-    # source://activestorage//lib/active_storage.rb#50
+    # pkg:gem/activestorage#lib/active_storage.rb:50
     def logger=(val); end
 
-    # source://activestorage//lib/active_storage.rb#61
+    # pkg:gem/activestorage#lib/active_storage.rb:61
     def paths; end
 
-    # source://activestorage//lib/active_storage.rb#61
+    # pkg:gem/activestorage#lib/active_storage.rb:61
     def paths=(val); end
 
-    # source://activestorage//lib/active_storage.rb#58
+    # pkg:gem/activestorage#lib/active_storage.rb:58
     def previewers; end
 
-    # source://activestorage//lib/active_storage.rb#58
+    # pkg:gem/activestorage#lib/active_storage.rb:58
     def previewers=(val); end
 
-    # source://activestorage//lib/active_storage.rb#56
+    # pkg:gem/activestorage#lib/active_storage.rb:56
     def queues; end
 
-    # source://activestorage//lib/active_storage.rb#56
+    # pkg:gem/activestorage#lib/active_storage.rb:56
     def queues=(val); end
 
-    # source://railties/8.1.4.1/lib/rails/engine.rb#412
+    # pkg:gem/activestorage#lib/active_storage/engine.rb:24
     def railtie_helpers_paths; end
 
-    # source://railties/8.1.4.1/lib/rails/engine.rb#395
+    # pkg:gem/activestorage#lib/active_storage/engine.rb:24
     def railtie_namespace; end
 
-    # source://railties/8.1.4.1/lib/rails/engine.rb#416
+    # pkg:gem/activestorage#lib/active_storage/engine.rb:24
     def railtie_routes_url_helpers(include_path_helpers = T.unsafe(nil)); end
 
     # Raises when the installed mini_magick cannot apply the shipped ImageMagick security policy.
     # Called before Active Storage hands untrusted content to ImageMagick.
     #
-    # source://activestorage//lib/active_storage/image_magick.rb#53
+    # pkg:gem/activestorage#lib/active_storage/image_magick.rb:53
     def require_securable_mini_magick!; end
 
-    # source://activestorage//lib/active_storage.rb#367
+    # pkg:gem/activestorage#lib/active_storage.rb:367
     def resolve_model_to_route; end
 
-    # source://activestorage//lib/active_storage.rb#367
+    # pkg:gem/activestorage#lib/active_storage.rb:367
     def resolve_model_to_route=(val); end
 
-    # source://activestorage//lib/active_storage.rb#365
+    # pkg:gem/activestorage#lib/active_storage.rb:365
     def routes_prefix; end
 
-    # source://activestorage//lib/active_storage.rb#365
+    # pkg:gem/activestorage#lib/active_storage.rb:365
     def routes_prefix=(val); end
 
-    # source://activestorage//lib/active_storage.rb#358
+    # pkg:gem/activestorage#lib/active_storage.rb:358
     def service_urls_expire_in; end
 
-    # source://activestorage//lib/active_storage.rb#358
+    # pkg:gem/activestorage#lib/active_storage.rb:358
     def service_urls_expire_in=(val); end
 
-    # source://activestorage//lib/active_storage.rb#357
+    # pkg:gem/activestorage#lib/active_storage.rb:357
     def streaming_chunk_max_size; end
 
-    # source://activestorage//lib/active_storage.rb#357
+    # pkg:gem/activestorage#lib/active_storage.rb:357
     def streaming_chunk_max_size=(val); end
 
-    # source://activestorage//lib/active_storage.rb#380
+    # pkg:gem/activestorage#lib/active_storage.rb:380
     def streaming_max_ranges; end
 
-    # source://activestorage//lib/active_storage.rb#380
+    # pkg:gem/activestorage#lib/active_storage.rb:380
     def streaming_max_ranges=(_arg0); end
 
-    # source://activestorage//lib/active_storage.rb#69
+    # pkg:gem/activestorage#lib/active_storage.rb:69
     def supported_image_processing_methods; end
 
-    # source://activestorage//lib/active_storage.rb#69
+    # pkg:gem/activestorage#lib/active_storage.rb:69
     def supported_image_processing_methods=(val); end
 
-    # source://railties/8.1.4.1/lib/rails/engine.rb#401
+    # pkg:gem/activestorage#lib/active_storage/engine.rb:24
     def table_name_prefix; end
 
-    # source://activestorage//lib/active_storage.rb#359
+    # pkg:gem/activestorage#lib/active_storage.rb:359
     def touch_attachment_records; end
 
-    # source://activestorage//lib/active_storage.rb#359
+    # pkg:gem/activestorage#lib/active_storage.rb:359
     def touch_attachment_records=(val); end
 
-    # source://activestorage//lib/active_storage.rb#369
+    # pkg:gem/activestorage#lib/active_storage.rb:369
     def track_variants; end
 
-    # source://activestorage//lib/active_storage.rb#369
+    # pkg:gem/activestorage#lib/active_storage.rb:369
     def track_variants=(val); end
 
-    # source://activestorage//lib/active_storage.rb#355
+    # pkg:gem/activestorage#lib/active_storage.rb:355
     def unsupported_image_processing_arguments; end
 
-    # source://activestorage//lib/active_storage.rb#355
+    # pkg:gem/activestorage#lib/active_storage.rb:355
     def unsupported_image_processing_arguments=(val); end
 
-    # source://activestorage//lib/active_storage.rb#360
+    # pkg:gem/activestorage#lib/active_storage.rb:360
     def urls_expire_in; end
 
-    # source://activestorage//lib/active_storage.rb#360
+    # pkg:gem/activestorage#lib/active_storage.rb:360
     def urls_expire_in=(val); end
 
-    # source://railties/8.1.4.1/lib/rails/engine.rb#408
+    # pkg:gem/activestorage#lib/active_storage/engine.rb:24
     def use_relative_model_naming?; end
 
-    # source://activestorage//lib/active_storage.rb#63
+    # pkg:gem/activestorage#lib/active_storage.rb:63
     def variable_content_types; end
 
-    # source://activestorage//lib/active_storage.rb#63
+    # pkg:gem/activestorage#lib/active_storage.rb:63
     def variable_content_types=(val); end
 
-    # source://activestorage//lib/active_storage.rb#52
+    # pkg:gem/activestorage#lib/active_storage.rb:52
     def variant_processor; end
 
-    # source://activestorage//lib/active_storage.rb#52
+    # pkg:gem/activestorage#lib/active_storage.rb:52
     def variant_processor=(val); end
 
-    # source://activestorage//lib/active_storage.rb#54
+    # pkg:gem/activestorage#lib/active_storage.rb:54
     def variant_transformer; end
 
-    # source://activestorage//lib/active_storage.rb#54
+    # pkg:gem/activestorage#lib/active_storage.rb:54
     def variant_transformer=(val); end
 
-    # source://activestorage//lib/active_storage.rb#51
+    # pkg:gem/activestorage#lib/active_storage.rb:51
     def verifier; end
 
-    # source://activestorage//lib/active_storage.rb#51
+    # pkg:gem/activestorage#lib/active_storage.rb:51
     def verifier=(val); end
 
     # Returns the currently loaded version of Active Storage as a +Gem::Version+.
     #
-    # source://activestorage//lib/active_storage/version.rb#7
+    # pkg:gem/activestorage#lib/active_storage/version.rb:7
     def version; end
 
-    # source://activestorage//lib/active_storage.rb#383
+    # pkg:gem/activestorage#lib/active_storage.rb:383
     def video_preview_arguments; end
 
-    # source://activestorage//lib/active_storage.rb#383
+    # pkg:gem/activestorage#lib/active_storage.rb:383
     def video_preview_arguments=(val); end
 
-    # source://activestorage//lib/active_storage.rb#64
+    # pkg:gem/activestorage#lib/active_storage.rb:64
     def web_image_content_types; end
 
-    # source://activestorage//lib/active_storage.rb#64
+    # pkg:gem/activestorage#lib/active_storage.rb:64
     def web_image_content_types=(val); end
   end
 end
@@ -1806,16 +378,9 @@ class ActiveStorage::AnalyzeJob < ::ActiveStorage::BaseJob
   class << self
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_queue_name; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_queue_name=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_rescue_handlers; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_rescue_handlers=(new_value); end
   end
 end
@@ -1825,237 +390,276 @@ end
 # This is an abstract base class for analyzers, which extract metadata from blobs. See
 # ActiveStorage::Analyzer::VideoAnalyzer for an example of a concrete subclass.
 #
-# source://activestorage//lib/active_storage/analyzer.rb#8
+# pkg:gem/activestorage#lib/active_storage/analyzer.rb:8
 class ActiveStorage::Analyzer
-  # @return [Analyzer] a new instance of Analyzer
-  #
-  # source://activestorage//lib/active_storage/analyzer.rb#23
+  # pkg:gem/activestorage#lib/active_storage/analyzer.rb:23
   def initialize(blob); end
 
-  # Returns the value of attribute blob.
-  #
-  # source://activestorage//lib/active_storage/analyzer.rb#9
+  # pkg:gem/activestorage#lib/active_storage/analyzer.rb:9
   def blob; end
 
   # Override this method in a concrete subclass. Have it return a Hash of metadata.
   #
-  # @raise [NotImplementedError]
-  #
-  # source://activestorage//lib/active_storage/analyzer.rb#28
+  # pkg:gem/activestorage#lib/active_storage/analyzer.rb:28
   def metadata; end
 
   private
 
   # Downloads the blob to a tempfile on disk. Yields the tempfile.
   #
-  # source://activestorage//lib/active_storage/analyzer.rb#34
+  # pkg:gem/activestorage#lib/active_storage/analyzer.rb:34
   def download_blob_to_tempfile(&block); end
 
-  # source://activestorage//lib/active_storage/analyzer.rb#46
+  # pkg:gem/activestorage#lib/active_storage/analyzer.rb:46
   def instrument(analyzer, &block); end
 
-  # source://activestorage//lib/active_storage/analyzer.rb#38
+  # pkg:gem/activestorage#lib/active_storage/analyzer.rb:38
   def logger; end
 
-  # source://activestorage//lib/active_storage/analyzer.rb#42
+  # pkg:gem/activestorage#lib/active_storage/analyzer.rb:42
   def tmpdir; end
 
   class << self
     # Implement this method in a concrete subclass. Have it return true when given a blob from which
     # the analyzer can extract metadata.
     #
-    # @return [Boolean]
-    #
-    # source://activestorage//lib/active_storage/analyzer.rb#13
+    # pkg:gem/activestorage#lib/active_storage/analyzer.rb:13
     def accept?(blob); end
 
     # Implement this method in concrete subclasses. It will determine if blob analysis
     # should be done in a job or performed inline. By default, analysis is enqueued in a job.
     #
-    # @return [Boolean]
-    #
-    # source://activestorage//lib/active_storage/analyzer.rb#19
+    # pkg:gem/activestorage#lib/active_storage/analyzer.rb:19
     def analyze_later?; end
   end
 end
 
-# source://activestorage//lib/active_storage/analyzer/audio_analyzer.rb#14
+# = Active Storage Audio \Analyzer
+#
+# Extracts duration (seconds), bit_rate (bits/s), sample_rate (hertz) and tags (internal metadata) from an audio blob.
+#
+# Example:
+#
+#   ActiveStorage::Analyzer::AudioAnalyzer.new(blob).metadata
+#   # => { duration: 5.0, bit_rate: 320340, sample_rate: 44100, tags: { encoder: "Lavc57.64", ... } }
+#
+# This analyzer requires the {FFmpeg}[https://www.ffmpeg.org] system library, which is not provided by \Rails.
+#
+# pkg:gem/activestorage#lib/active_storage/analyzer/audio_analyzer.rb:14
 class ActiveStorage::Analyzer::AudioAnalyzer < ::ActiveStorage::Analyzer
-  # source://activestorage//lib/active_storage/analyzer/audio_analyzer.rb#19
+  # pkg:gem/activestorage#lib/active_storage/analyzer/audio_analyzer.rb:19
   def metadata; end
 
   private
 
-  # source://activestorage//lib/active_storage/analyzer/audio_analyzer.rb#44
+  # pkg:gem/activestorage#lib/active_storage/analyzer/audio_analyzer.rb:44
   def audio_stream; end
 
-  # source://activestorage//lib/active_storage/analyzer/audio_analyzer.rb#29
+  # pkg:gem/activestorage#lib/active_storage/analyzer/audio_analyzer.rb:29
   def bit_rate; end
 
-  # source://activestorage//lib/active_storage/analyzer/audio_analyzer.rb#24
+  # pkg:gem/activestorage#lib/active_storage/analyzer/audio_analyzer.rb:24
   def duration; end
 
-  # source://activestorage//lib/active_storage/analyzer/audio_analyzer.rb#76
+  # pkg:gem/activestorage#lib/active_storage/analyzer/audio_analyzer.rb:76
   def ffprobe_path; end
 
-  # source://activestorage//lib/active_storage/analyzer/audio_analyzer.rb#52
+  # pkg:gem/activestorage#lib/active_storage/analyzer/audio_analyzer.rb:52
   def probe; end
 
-  # source://activestorage//lib/active_storage/analyzer/audio_analyzer.rb#56
+  # pkg:gem/activestorage#lib/active_storage/analyzer/audio_analyzer.rb:56
   def probe_from(file); end
 
-  # source://activestorage//lib/active_storage/analyzer/audio_analyzer.rb#34
+  # pkg:gem/activestorage#lib/active_storage/analyzer/audio_analyzer.rb:34
   def sample_rate; end
 
-  # source://activestorage//lib/active_storage/analyzer/audio_analyzer.rb#48
+  # pkg:gem/activestorage#lib/active_storage/analyzer/audio_analyzer.rb:48
   def streams; end
 
-  # source://activestorage//lib/active_storage/analyzer/audio_analyzer.rb#39
+  # pkg:gem/activestorage#lib/active_storage/analyzer/audio_analyzer.rb:39
   def tags; end
 
   class << self
-    # source://activestorage//lib/active_storage/analyzer/audio_analyzer.rb#15
+    # pkg:gem/activestorage#lib/active_storage/analyzer/audio_analyzer.rb:15
     def accept?(blob); end
   end
 end
 
-# source://activestorage//lib/active_storage/analyzer/image_analyzer.rb#14
+# = Active Storage Image \Analyzer
+#
+# This is an abstract base class for image analyzers, which extract width and height from an image blob.
+#
+# If the image contains EXIF data indicating its angle is 90 or 270 degrees, its width and height are swapped for convenience.
+#
+# Example:
+#
+#   ActiveStorage::Analyzer::ImageAnalyzer::ImageMagick.new(blob).metadata
+#   # => { width: 4104, height: 2736 }
+#
+# pkg:gem/activestorage#lib/active_storage/analyzer/image_analyzer.rb:14
 class ActiveStorage::Analyzer::ImageAnalyzer < ::ActiveStorage::Analyzer
   extend ::ActiveSupport::Autoload
 
-  # source://activestorage//lib/active_storage/analyzer/image_analyzer.rb#24
+  # pkg:gem/activestorage#lib/active_storage/analyzer/image_analyzer.rb:24
   def metadata; end
 
   class << self
-    # source://activestorage//lib/active_storage/analyzer/image_analyzer.rb#20
+    # pkg:gem/activestorage#lib/active_storage/analyzer/image_analyzer.rb:20
     def accept?(blob); end
   end
 end
 
-# source://activestorage//lib/active_storage/analyzer/image_analyzer/image_magick.rb#8
+# This analyzer relies on the third-party {MiniMagick}[https://github.com/minimagick/minimagick] gem. MiniMagick requires
+# the {ImageMagick}[http://www.imagemagick.org] system library.
+#
+# pkg:gem/activestorage#lib/active_storage/analyzer/image_analyzer/image_magick.rb:8
 class ActiveStorage::Analyzer::ImageAnalyzer::ImageMagick < ::ActiveStorage::Analyzer::ImageAnalyzer
   private
 
-  # source://activestorage//lib/active_storage/analyzer/image_analyzer/image_magick.rb#14
+  # pkg:gem/activestorage#lib/active_storage/analyzer/image_analyzer/image_magick.rb:14
   def read_image; end
 
-  # source://activestorage//lib/active_storage/analyzer/image_analyzer/image_magick.rb#39
+  # pkg:gem/activestorage#lib/active_storage/analyzer/image_analyzer/image_magick.rb:39
   def rotated_image?(image); end
 
   class << self
-    # source://activestorage//lib/active_storage/analyzer/image_analyzer/image_magick.rb#9
+    # pkg:gem/activestorage#lib/active_storage/analyzer/image_analyzer/image_magick.rb:9
     def accept?(blob); end
   end
 end
 
-# source://activestorage//lib/active_storage/analyzer/image_analyzer/vips.rb#8
+# This analyzer relies on the third-party {ruby-vips}[https://github.com/libvips/ruby-vips] gem. Ruby-vips requires
+# the {libvips}[https://libvips.github.io/libvips/] system library.
+#
+# pkg:gem/activestorage#lib/active_storage/analyzer/image_analyzer/vips.rb:8
 class ActiveStorage::Analyzer::ImageAnalyzer::Vips < ::ActiveStorage::Analyzer::ImageAnalyzer
   private
 
-  # source://activestorage//lib/active_storage/analyzer/image_analyzer/vips.rb#14
+  # pkg:gem/activestorage#lib/active_storage/analyzer/image_analyzer/vips.rb:14
   def read_image; end
 
-  # source://activestorage//lib/active_storage/analyzer/image_analyzer/vips.rb#44
+  # pkg:gem/activestorage#lib/active_storage/analyzer/image_analyzer/vips.rb:44
   def rotated_image?(image); end
 
   class << self
-    # source://activestorage//lib/active_storage/analyzer/image_analyzer/vips.rb#9
+    # pkg:gem/activestorage#lib/active_storage/analyzer/image_analyzer/vips.rb:9
     def accept?(blob); end
   end
 end
 
-# source://activestorage//lib/active_storage/analyzer/image_analyzer/vips.rb#43
+# pkg:gem/activestorage#lib/active_storage/analyzer/image_analyzer/vips.rb:43
 ActiveStorage::Analyzer::ImageAnalyzer::Vips::ROTATIONS = T.let(T.unsafe(nil), Regexp)
 
-# source://activestorage//lib/active_storage/analyzer/null_analyzer.rb#4
+# pkg:gem/activestorage#lib/active_storage/analyzer/null_analyzer.rb:4
 class ActiveStorage::Analyzer::NullAnalyzer < ::ActiveStorage::Analyzer
-  # source://activestorage//lib/active_storage/analyzer/null_analyzer.rb#13
+  # pkg:gem/activestorage#lib/active_storage/analyzer/null_analyzer.rb:13
   def metadata; end
 
   class << self
-    # source://activestorage//lib/active_storage/analyzer/null_analyzer.rb#5
+    # pkg:gem/activestorage#lib/active_storage/analyzer/null_analyzer.rb:5
     def accept?(blob); end
 
-    # source://activestorage//lib/active_storage/analyzer/null_analyzer.rb#9
+    # pkg:gem/activestorage#lib/active_storage/analyzer/null_analyzer.rb:9
     def analyze_later?; end
   end
 end
 
-# source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#24
+# = Active Storage Video \Analyzer
+#
+# Extracts the following from a video blob:
+#
+# * Width (pixels)
+# * Height (pixels)
+# * Duration (seconds)
+# * Angle (degrees)
+# * Display aspect ratio
+# * Audio (true if file has an audio channel, false if not)
+# * Video (true if file has an video channel, false if not)
+#
+# Example:
+#
+#   ActiveStorage::Analyzer::VideoAnalyzer.new(blob).metadata
+#   # => { width: 640.0, height: 480.0, duration: 5.0, angle: 0, display_aspect_ratio: [4, 3], audio: true, video: true }
+#
+# When a video's angle is 90, -90, 270 or -270 degrees, its width and height are automatically swapped for convenience.
+#
+# This analyzer requires the {FFmpeg}[https://www.ffmpeg.org] system library, which is not provided by \Rails.
+#
+# pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:24
 class ActiveStorage::Analyzer::VideoAnalyzer < ::ActiveStorage::Analyzer
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#29
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:29
   def metadata; end
 
   private
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#55
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:55
   def angle; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#82
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:82
   def audio?; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#120
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:120
   def audio_stream; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#90
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:90
   def computed_height; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#128
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:128
   def container; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#67
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:67
   def display_aspect_ratio; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#104
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:104
   def display_height_scale; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#63
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:63
   def display_matrix; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#50
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:50
   def duration; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#100
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:100
   def encoded_height; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#96
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:96
   def encoded_width; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#156
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:156
   def ffprobe_path; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#42
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:42
   def height; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#132
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:132
   def probe; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#136
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:136
   def probe_from(file); end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#78
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:78
   def rotated?; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#112
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:112
   def side_data; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#124
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:124
   def streams; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#108
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:108
   def tags; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#86
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:86
   def video?; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#116
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:116
   def video_stream; end
 
-  # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#34
+  # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:34
   def width; end
 
   class << self
-    # source://activestorage//lib/active_storage/analyzer/video_analyzer.rb#25
+    # pkg:gem/activestorage#lib/active_storage/analyzer/video_analyzer.rb:25
     def accept?(blob); end
   end
 end
@@ -2065,408 +669,474 @@ end
 # Abstract base class for the concrete ActiveStorage::Attached::One and ActiveStorage::Attached::Many
 # classes that both provide proxy access to the blob association for a record.
 #
-# source://activestorage//lib/active_storage/attached.rb#9
+# pkg:gem/activestorage#lib/active_storage/attached.rb:9
 class ActiveStorage::Attached
-  # @return [Attached] a new instance of Attached
-  #
-  # source://activestorage//lib/active_storage/attached.rb#12
+  # pkg:gem/activestorage#lib/active_storage/attached.rb:12
   def initialize(name, record); end
 
-  # Returns the value of attribute name.
-  #
-  # source://activestorage//lib/active_storage/attached.rb#10
+  # pkg:gem/activestorage#lib/active_storage/attached.rb:10
   def name; end
 
-  # Returns the value of attribute record.
-  #
-  # source://activestorage//lib/active_storage/attached.rb#10
+  # pkg:gem/activestorage#lib/active_storage/attached.rb:10
   def record; end
 
   private
 
-  # source://activestorage//lib/active_storage/attached.rb#17
+  # pkg:gem/activestorage#lib/active_storage/attached.rb:17
   def change; end
 end
 
-# source://activestorage//lib/active_storage/attached/changes.rb#4
+# pkg:gem/activestorage#lib/active_storage/attached/changes.rb:4
 module ActiveStorage::Attached::Changes
   extend ::ActiveSupport::Autoload
 end
 
-# source://activestorage//lib/active_storage/attached/changes/create_many.rb#4
+# pkg:gem/activestorage#lib/active_storage/attached/changes/create_many.rb:4
 class ActiveStorage::Attached::Changes::CreateMany
-  # source://activestorage//lib/active_storage/attached/changes/create_many.rb#8
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_many.rb:8
   def initialize(name, record, attachables, pending_uploads: T.unsafe(nil)); end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_many.rb#5
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_many.rb:5
   def attachables; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_many.rb#15
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_many.rb:15
   def attachments; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_many.rb#19
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_many.rb:19
   def blobs; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_many.rb#5
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_many.rb:5
   def name; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_many.rb#5
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_many.rb:5
   def pending_uploads; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_many.rb#6
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_many.rb:6
   def record; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_many.rb#6
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_many.rb:6
   def record=(_arg0); end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_many.rb#27
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_many.rb:27
   def save; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_many.rb#23
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_many.rb:23
   def upload; end
 
   private
 
-  # source://activestorage//lib/active_storage/attached/changes/create_many.rb#45
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_many.rb:45
   def assign_associated_attachments; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_many.rb#37
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_many.rb:37
   def build_subchange_from(attachable); end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_many.rb#53
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_many.rb:53
   def persisted_or_new_attachments; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_many.rb#49
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_many.rb:49
   def reset_associated_blobs; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_many.rb#33
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_many.rb:33
   def subchanges; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_many.rb#41
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_many.rb:41
   def subchanges_without_blobs; end
 end
 
-# source://activestorage//lib/active_storage/attached/changes/create_one.rb#7
+# pkg:gem/activestorage#lib/active_storage/attached/changes/create_one.rb:7
 class ActiveStorage::Attached::Changes::CreateOne
-  # source://activestorage//lib/active_storage/attached/changes/create_one.rb#11
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_one.rb:11
   def initialize(name, record, attachable); end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_one.rb#8
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_one.rb:8
   def attachable; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_one.rb#16
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_one.rb:16
   def attachment; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_one.rb#20
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_one.rb:20
   def blob; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_one.rb#8
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_one.rb:8
   def name; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_one.rb#9
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_one.rb:9
   def record; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_one.rb#9
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_one.rb:9
   def record=(_arg0); end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_one.rb#49
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_one.rb:49
   def save; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_one.rb#24
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_one.rb:24
   def upload; end
 
   private
 
-  # source://activestorage//lib/active_storage/attached/changes/create_one.rb#121
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_one.rb:121
   def attachment_service_name; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_one.rb#65
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_one.rb:65
   def build_attachment; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_one.rb#59
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_one.rb:59
   def find_attachment; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_one.rb#55
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_one.rb:55
   def find_or_build_attachment; end
 
-  # source://activestorage//lib/active_storage/attached/changes/create_one.rb#69
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_one.rb:69
   def find_or_build_blob; end
 end
 
-# source://activestorage//lib/active_storage/attached/changes/create_one_of_many.rb#4
+# pkg:gem/activestorage#lib/active_storage/attached/changes/create_one_of_many.rb:4
 class ActiveStorage::Attached::Changes::CreateOneOfMany < ::ActiveStorage::Attached::Changes::CreateOne
   private
 
-  # source://activestorage//lib/active_storage/attached/changes/create_one_of_many.rb#6
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/create_one_of_many.rb:6
   def find_attachment; end
 end
 
-# source://activestorage//lib/active_storage/attached/changes/delete_many.rb#4
+# pkg:gem/activestorage#lib/active_storage/attached/changes/delete_many.rb:4
 class ActiveStorage::Attached::Changes::DeleteMany
-  # source://activestorage//lib/active_storage/attached/changes/delete_many.rb#8
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/delete_many.rb:8
   def initialize(name, record); end
 
-  # source://activestorage//lib/active_storage/attached/changes/delete_many.rb#12
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/delete_many.rb:12
   def attachables; end
 
-  # source://activestorage//lib/active_storage/attached/changes/delete_many.rb#16
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/delete_many.rb:16
   def attachments; end
 
-  # source://activestorage//lib/active_storage/attached/changes/delete_many.rb#20
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/delete_many.rb:20
   def blobs; end
 
-  # source://activestorage//lib/active_storage/attached/changes/delete_many.rb#5
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/delete_many.rb:5
   def name; end
 
-  # source://activestorage//lib/active_storage/attached/changes/delete_many.rb#6
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/delete_many.rb:6
   def record; end
 
-  # source://activestorage//lib/active_storage/attached/changes/delete_many.rb#6
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/delete_many.rb:6
   def record=(_arg0); end
 
-  # source://activestorage//lib/active_storage/attached/changes/delete_many.rb#24
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/delete_many.rb:24
   def save; end
 end
 
-# source://activestorage//lib/active_storage/attached/changes/delete_one.rb#4
+# pkg:gem/activestorage#lib/active_storage/attached/changes/delete_one.rb:4
 class ActiveStorage::Attached::Changes::DeleteOne
-  # source://activestorage//lib/active_storage/attached/changes/delete_one.rb#8
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/delete_one.rb:8
   def initialize(name, record); end
 
-  # source://activestorage//lib/active_storage/attached/changes/delete_one.rb#12
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/delete_one.rb:12
   def attachment; end
 
-  # source://activestorage//lib/active_storage/attached/changes/delete_one.rb#5
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/delete_one.rb:5
   def name; end
 
-  # source://activestorage//lib/active_storage/attached/changes/delete_one.rb#6
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/delete_one.rb:6
   def record; end
 
-  # source://activestorage//lib/active_storage/attached/changes/delete_one.rb#6
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/delete_one.rb:6
   def record=(_arg0); end
 
-  # source://activestorage//lib/active_storage/attached/changes/delete_one.rb#16
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/delete_one.rb:16
   def save; end
 end
 
-# source://activestorage//lib/active_storage/attached/changes/detach_many.rb#4
+# pkg:gem/activestorage#lib/active_storage/attached/changes/detach_many.rb:4
 class ActiveStorage::Attached::Changes::DetachMany
-  # source://activestorage//lib/active_storage/attached/changes/detach_many.rb#7
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/detach_many.rb:7
   def initialize(name, record, attachments); end
 
-  # source://activestorage//lib/active_storage/attached/changes/detach_many.rb#5
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/detach_many.rb:5
   def attachments; end
 
-  # source://activestorage//lib/active_storage/attached/changes/detach_many.rb#11
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/detach_many.rb:11
   def detach; end
 
-  # source://activestorage//lib/active_storage/attached/changes/detach_many.rb#5
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/detach_many.rb:5
   def name; end
 
-  # source://activestorage//lib/active_storage/attached/changes/detach_many.rb#5
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/detach_many.rb:5
   def record; end
 end
 
-# source://activestorage//lib/active_storage/attached/changes/detach_one.rb#4
+# pkg:gem/activestorage#lib/active_storage/attached/changes/detach_one.rb:4
 class ActiveStorage::Attached::Changes::DetachOne
-  # source://activestorage//lib/active_storage/attached/changes/detach_one.rb#7
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/detach_one.rb:7
   def initialize(name, record, attachment); end
 
-  # source://activestorage//lib/active_storage/attached/changes/detach_one.rb#5
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/detach_one.rb:5
   def attachment; end
 
-  # source://activestorage//lib/active_storage/attached/changes/detach_one.rb#11
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/detach_one.rb:11
   def detach; end
 
-  # source://activestorage//lib/active_storage/attached/changes/detach_one.rb#5
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/detach_one.rb:5
   def name; end
 
-  # source://activestorage//lib/active_storage/attached/changes/detach_one.rb#5
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/detach_one.rb:5
   def record; end
 
   private
 
-  # source://activestorage//lib/active_storage/attached/changes/detach_one.rb#19
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/detach_one.rb:19
   def reset; end
 end
 
-# source://activestorage//lib/active_storage/attached/changes/purge_many.rb#4
+# pkg:gem/activestorage#lib/active_storage/attached/changes/purge_many.rb:4
 class ActiveStorage::Attached::Changes::PurgeMany
-  # source://activestorage//lib/active_storage/attached/changes/purge_many.rb#7
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/purge_many.rb:7
   def initialize(name, record, attachments); end
 
-  # source://activestorage//lib/active_storage/attached/changes/purge_many.rb#5
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/purge_many.rb:5
   def attachments; end
 
-  # source://activestorage//lib/active_storage/attached/changes/purge_many.rb#5
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/purge_many.rb:5
   def name; end
 
-  # source://activestorage//lib/active_storage/attached/changes/purge_many.rb#11
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/purge_many.rb:11
   def purge; end
 
-  # source://activestorage//lib/active_storage/attached/changes/purge_many.rb#16
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/purge_many.rb:16
   def purge_later; end
 
-  # source://activestorage//lib/active_storage/attached/changes/purge_many.rb#5
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/purge_many.rb:5
   def record; end
 
   private
 
-  # source://activestorage//lib/active_storage/attached/changes/purge_many.rb#22
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/purge_many.rb:22
   def reset; end
 end
 
-# source://activestorage//lib/active_storage/attached/changes/purge_one.rb#4
+# pkg:gem/activestorage#lib/active_storage/attached/changes/purge_one.rb:4
 class ActiveStorage::Attached::Changes::PurgeOne
-  # source://activestorage//lib/active_storage/attached/changes/purge_one.rb#7
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/purge_one.rb:7
   def initialize(name, record, attachment); end
 
-  # source://activestorage//lib/active_storage/attached/changes/purge_one.rb#5
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/purge_one.rb:5
   def attachment; end
 
-  # source://activestorage//lib/active_storage/attached/changes/purge_one.rb#5
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/purge_one.rb:5
   def name; end
 
-  # source://activestorage//lib/active_storage/attached/changes/purge_one.rb#11
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/purge_one.rb:11
   def purge; end
 
-  # source://activestorage//lib/active_storage/attached/changes/purge_one.rb#16
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/purge_one.rb:16
   def purge_later; end
 
-  # source://activestorage//lib/active_storage/attached/changes/purge_one.rb#5
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/purge_one.rb:5
   def record; end
 
   private
 
-  # source://activestorage//lib/active_storage/attached/changes/purge_one.rb#22
+  # pkg:gem/activestorage#lib/active_storage/attached/changes/purge_one.rb:22
   def reset; end
 end
 
-# source://activestorage//lib/active_storage/attached/many.rb#7
+# = Active Storage \Attached \Many
+#
+# Decorated proxy object representing of multiple attachments to a model.
+#
+# pkg:gem/activestorage#lib/active_storage/attached/many.rb:7
 class ActiveStorage::Attached::Many < ::ActiveStorage::Attached
-  # source://activestorage//lib/active_storage/attached/many.rb#70
+  # pkg:gem/activestorage#lib/active_storage/attached/many.rb:70
   def as_json(options = T.unsafe(nil)); end
 
-  # source://activestorage//lib/active_storage/attached/many.rb#51
+  # Attaches one or more +attachables+ to the record.
+  #
+  # If the record is persisted and unchanged, the attachments are saved to
+  # the database immediately. Otherwise, they'll be saved to the DB when the
+  # record is next saved.
+  #
+  #   document.images.attach(params[:images]) # Array of ActionDispatch::Http::UploadedFile objects
+  #   document.images.attach(params[:signed_blob_id]) # Signed reference to blob from direct upload
+  #   document.images.attach(io: File.open("/path/to/racecar.jpg"), filename: "racecar.jpg", content_type: "image/jpeg")
+  #   document.images.attach([ first_blob, second_blob ])
+  #
+  # pkg:gem/activestorage#lib/active_storage/attached/many.rb:51
   def attach(*attachables); end
 
-  # source://activestorage//lib/active_storage/attached/many.rb#66
+  # Returns true if any attachments have been made.
+  #
+  #   class Gallery < ApplicationRecord
+  #     has_many_attached :photos
+  #   end
+  #
+  #   Gallery.new.photos.attached? # => false
+  #
+  # pkg:gem/activestorage#lib/active_storage/attached/many.rb:66
   def attached?; end
 
-  # source://activestorage//lib/active_storage/attached/many.rb#32
+  # Returns all the associated attachment records.
+  #
+  # All methods called on this proxy object that aren't listed here will automatically be delegated to +attachments+.
+  #
+  # pkg:gem/activestorage#lib/active_storage/attached/many.rb:32
   def attachments; end
 
-  # source://activestorage//lib/active_storage/attached/many.rb#37
+  # Returns all attached blobs.
+  #
+  # pkg:gem/activestorage#lib/active_storage/attached/many.rb:37
   def blobs; end
 
-  # source://activestorage//lib/active_storage/attached/many.rb#25
-  def detach(*_arg0, **_arg1, &_arg2); end
+  # pkg:gem/activestorage#lib/active_storage/attached/many.rb:25
+  def detach(*, **, &); end
 
-  # source://activesupport/8.1.4.1/lib/active_support/delegation.rb#169
-  def method_missing(method, *_arg1, **_arg2, &_arg3); end
+  # pkg:gem/activestorage#lib/active_storage/attached/many.rb:27
+  def method_missing(method, *, **, &); end
 
-  # source://activestorage//lib/active_storage/attached/many.rb#13
-  def purge(*_arg0, **_arg1, &_arg2); end
+  # pkg:gem/activestorage#lib/active_storage/attached/many.rb:13
+  def purge(*, **, &); end
 
-  # source://activestorage//lib/active_storage/attached/many.rb#19
-  def purge_later(*_arg0, **_arg1, &_arg2); end
+  # pkg:gem/activestorage#lib/active_storage/attached/many.rb:19
+  def purge_later(*, **, &); end
 
   private
 
-  # source://activestorage//lib/active_storage/attached/many.rb#79
+  # pkg:gem/activestorage#lib/active_storage/attached/many.rb:79
   def detach_many; end
 
-  # source://activestorage//lib/active_storage/attached/many.rb#75
+  # pkg:gem/activestorage#lib/active_storage/attached/many.rb:75
   def purge_many; end
 
-  # source://activesupport/8.1.4.1/lib/active_support/delegation.rb#161
+  # pkg:gem/activestorage#lib/active_storage/attached/many.rb:27
   def respond_to_missing?(name, include_private = T.unsafe(nil)); end
 end
 
-# source://activestorage//lib/active_storage/attached/model.rb#9
+# = Active Storage \Attached \Model
+#
+# Provides the class-level DSL for declaring an Active Record model's attachments.
+#
+# pkg:gem/activestorage#lib/active_storage/attached/model.rb:9
 module ActiveStorage::Attached::Model
   extend ::ActiveSupport::Concern
 
   mixes_in_class_methods ::ActiveStorage::Attached::Model::ClassMethods
 
-  # source://activestorage//lib/active_storage/attached/model.rb#283
+  # pkg:gem/activestorage#lib/active_storage/attached/model.rb:283
   def attachment_changes; end
 
-  # source://activestorage//lib/active_storage/attached/model.rb#281
+  # pkg:gem/activestorage#lib/active_storage/attached/model.rb:281
   def attachment_changes=(_arg0); end
 
-  # source://activestorage//lib/active_storage/attached/model.rb#301
+  # pkg:gem/activestorage#lib/active_storage/attached/model.rb:301
   def becomes(klass); end
 
-  # source://activestorage//lib/active_storage/attached/model.rb#287
+  # pkg:gem/activestorage#lib/active_storage/attached/model.rb:287
   def changed_for_autosave?; end
 
-  # source://activestorage//lib/active_storage/attached/model.rb#297
-  def reload(*_arg0); end
+  # pkg:gem/activestorage#lib/active_storage/attached/model.rb:297
+  def reload(*); end
 
   private
 
-  # source://activestorage//lib/active_storage/attached/model.rb#291
-  def initialize_dup(*_arg0); end
+  # pkg:gem/activestorage#lib/active_storage/attached/model.rb:291
+  def initialize_dup(*); end
 
   class << self
-    # source://activestorage//lib/active_storage/attached/model.rb#263
+    # pkg:gem/activestorage#lib/active_storage/attached/model.rb:263
     def validate_service_configuration(service_name, model_class, association_name); end
 
     private
 
-    # source://activestorage//lib/active_storage/attached/model.rb#274
+    # pkg:gem/activestorage#lib/active_storage/attached/model.rb:274
     def validate_global_service_configuration(model_class); end
   end
 end
 
-# source://activestorage//lib/active_storage/attached/model.rb#0
+# pkg:gem/activestorage#lib/active_storage/attached/model.rb:54
 module ActiveStorage::Attached::Model::ClassMethods
-  # source://activestorage//lib/active_storage/attached/model.rb#210
+  # pkg:gem/activestorage#lib/active_storage/attached/model.rb:210
   def has_many_attached(name, dependent: T.unsafe(nil), service: T.unsafe(nil), strict_loading: T.unsafe(nil)); end
 
-  # source://activestorage//lib/active_storage/attached/model.rb#108
+  # pkg:gem/activestorage#lib/active_storage/attached/model.rb:108
   def has_one_attached(name, dependent: T.unsafe(nil), service: T.unsafe(nil), strict_loading: T.unsafe(nil)); end
 end
 
-# source://activestorage//lib/active_storage/attached/one.rb#7
+# = Active Storage \Attached \One
+#
+# Representation of a single attachment to a model.
+#
+# pkg:gem/activestorage#lib/active_storage/attached/one.rb:7
 class ActiveStorage::Attached::One < ::ActiveStorage::Attached
-  # source://activestorage//lib/active_storage/attached/one.rb#50
+  # Returns the attachment record's JSON representation, or +nil+ when no
+  # attachment is present.
+  #
+  # pkg:gem/activestorage#lib/active_storage/attached/one.rb:50
   def as_json(options = T.unsafe(nil)); end
 
-  # source://activestorage//lib/active_storage/attached/one.rb#64
+  # Attaches an +attachable+ to the record.
+  #
+  # If the record is persisted and unchanged, the attachment is saved to
+  # the database immediately. Otherwise, it'll be saved to the DB when the
+  # record is next saved.
+  #
+  #   person.avatar.attach(params[:avatar]) # ActionDispatch::Http::UploadedFile object
+  #   person.avatar.attach(params[:signed_blob_id]) # Signed reference to blob from direct upload
+  #   person.avatar.attach(io: File.open("/path/to/face.jpg"), filename: "face.jpg", content_type: "image/jpeg")
+  #   person.avatar.attach(avatar_blob) # ActiveStorage::Blob object
+  #
+  # pkg:gem/activestorage#lib/active_storage/attached/one.rb:64
   def attach(attachable); end
 
-  # source://activestorage//lib/active_storage/attached/one.rb#79
+  # Returns +true+ if an attachment has been made.
+  #
+  #   class User < ApplicationRecord
+  #     has_one_attached :avatar
+  #   end
+  #
+  #   User.new.avatar.attached? # => false
+  #
+  # pkg:gem/activestorage#lib/active_storage/attached/one.rb:79
   def attached?; end
 
-  # source://activestorage//lib/active_storage/attached/one.rb#33
+  # Returns the associated attachment record.
+  #
+  # You don't have to call this method to access the attachment's methods as
+  # they are all available at the model level.
+  #
+  # pkg:gem/activestorage#lib/active_storage/attached/one.rb:33
   def attachment; end
 
-  # source://activestorage//lib/active_storage/attached/one.rb#44
+  # Returns +true+ if an attachment is not attached.
+  #
+  #   class User < ApplicationRecord
+  #     has_one_attached :avatar
+  #   end
+  #
+  #   User.new.avatar.blank? # => true
+  #
+  # pkg:gem/activestorage#lib/active_storage/attached/one.rb:44
   def blank?; end
 
-  # source://activestorage//lib/active_storage/attached/one.rb#25
-  def detach(*_arg0, **_arg1, &_arg2); end
+  # pkg:gem/activestorage#lib/active_storage/attached/one.rb:25
+  def detach(*, **, &); end
 
-  # source://activesupport/8.1.4.1/lib/active_support/delegation.rb#169
-  def method_missing(method, *_arg1, **_arg2, &_arg3); end
+  # pkg:gem/activestorage#lib/active_storage/attached/one.rb:27
+  def method_missing(method, *, **, &); end
 
-  # source://activestorage//lib/active_storage/attached/one.rb#13
-  def purge(*_arg0, **_arg1, &_arg2); end
+  # pkg:gem/activestorage#lib/active_storage/attached/one.rb:13
+  def purge(*, **, &); end
 
-  # source://activestorage//lib/active_storage/attached/one.rb#19
-  def purge_later(*_arg0, **_arg1, &_arg2); end
+  # pkg:gem/activestorage#lib/active_storage/attached/one.rb:19
+  def purge_later(*, **, &); end
 
   private
 
-  # source://activestorage//lib/active_storage/attached/one.rb#88
+  # pkg:gem/activestorage#lib/active_storage/attached/one.rb:88
   def detach_one; end
 
-  # source://activestorage//lib/active_storage/attached/one.rb#84
+  # pkg:gem/activestorage#lib/active_storage/attached/one.rb:84
   def purge_one; end
 
-  # source://activesupport/8.1.4.1/lib/active_support/delegation.rb#161
+  # pkg:gem/activestorage#lib/active_storage/attached/one.rb:27
   def respond_to_missing?(name, include_private = T.unsafe(nil)); end
 end
 
@@ -2474,42 +1144,21 @@ class ActiveStorage::Attachment < ::ActiveStorage::Record
   include ::ActiveStorage::Attachment::GeneratedAttributeMethods
   include ::ActiveStorage::Attachment::GeneratedAssociationMethods
 
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
   def _run_commit_callbacks(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
   def _run_create_callbacks(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
   def _run_destroy_callbacks(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
   def _run_save_callbacks(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
   def _run_touch_callbacks(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
   def _run_update_callbacks(&block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/autosave_association.rb#162
   def autosave_associated_records_for_blob(*args); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/autosave_association.rb#162
   def autosave_associated_records_for_record(*args); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/delegation.rb#169
-  def method_missing(method, *_arg1, **_arg2, &_arg3); end
-
+  def method_missing(method, *, **, &); end
   def preview(transformations); end
   def purge; end
   def purge_later; end
   def representation(transformations); end
-  def signed_id(*_arg0, **_arg1, &_arg2); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/autosave_association.rb#162
+  def signed_id(*, **, &); end
   def validate_associated_records_for_blob(*args); end
-
   def variant(transformations); end
 
   private
@@ -2519,89 +1168,41 @@ class ActiveStorage::Attachment < ::ActiveStorage::Record
   def mirror_blob_later; end
   def named_variants; end
   def purge_dependent_blob; end
-
-  # source://activesupport/8.1.4.1/lib/active_support/delegation.rb#161
   def respond_to_missing?(name, include_private = T.unsafe(nil)); end
-
   def transform_variants_later; end
   def transformations_by_name(transformations); end
 
   class << self
-    # source://activerecord/8.1.4.1/lib/active_record/scoping/named.rb#174
-    def with_all_variant_records(*args, **_arg1); end
+    def with_all_variant_records(*args, **); end
 
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr___callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr___callbacks=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr__reflections; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr__reflections=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr__validators; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr__validators=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_defined_enums; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_defined_enums=(new_value); end
   end
 end
 
 module ActiveStorage::Attachment::GeneratedAssociationMethods
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#104
   def blob; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#114
   def blob=(value); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/belongs_to.rb#170
   def blob_changed?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/belongs_to.rb#176
   def blob_previously_changed?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#36
   def build_blob(*args, &block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#42
   def create_blob(*args, &block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#48
   def create_blob!(*args, &block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#104
   def record; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#114
   def record=(value); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/belongs_to.rb#170
   def record_changed?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/belongs_to.rb#176
   def record_previously_changed?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#19
   def reload_blob; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#19
   def reload_record; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#25
   def reset_blob; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#25
   def reset_record; end
 end
 
@@ -2612,36 +1213,19 @@ class ActiveStorage::BaseController < ::ActionController::Base
 
   private
 
-  # source://actionview/8.1.4.1/lib/action_view/layouts.rb#328
   def _layout(lookup_context, formats, keys); end
-
   def _layout_from_proc; end
 
   class << self
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr___callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr___callbacks=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_config; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_config=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_etag_with_template_digest; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_etag_with_template_digest=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_middleware_stack; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_middleware_stack=(new_value); end
   end
 end
@@ -2658,41 +1242,18 @@ class ActiveStorage::Blob < ::ActiveStorage::Record
   include ::ActionText::Attachable
   extend ::ActionText::Attachable::ClassMethods
 
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
   def _run_commit_callbacks(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
   def _run_create_callbacks(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
   def _run_destroy_callbacks(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
   def _run_initialize_callbacks(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
   def _run_save_callbacks(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
   def _run_update_callbacks(&block); end
-
-  # source://actiontext/8.1.4.1/lib/action_text/engine.rb#50
   def attachable_plain_text_representation(caption = T.unsafe(nil)); end
-
   def audio?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/autosave_association.rb#162
   def autosave_associated_records_for_attachments(*args); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/autosave_association.rb#162
   def autosave_associated_records_for_preview_image_attachment(*args); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/autosave_association.rb#162
   def autosave_associated_records_for_preview_image_blob(*args); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/autosave_association.rb#162
   def autosave_associated_records_for_variant_records(*args); end
-
   def compose(keys); end
   def custom_metadata; end
   def custom_metadata=(metadata); end
@@ -2704,16 +1265,10 @@ class ActiveStorage::Blob < ::ActiveStorage::Record
   def key; end
   def mirror_later; end
   def open(tmpdir: T.unsafe(nil), &block); end
-
-  # source://actiontext/8.1.4.1/lib/action_text/engine.rb#46
   def previewable_attachable?; end
-
   def purge; end
   def purge_later; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/secure_token.rb#53
   def regenerate_key; end
-
   def service; end
   def service_headers_for_direct_upload; end
   def service_metadata; end
@@ -2723,21 +1278,13 @@ class ActiveStorage::Blob < ::ActiveStorage::Record
   def services?; end
   def signed_id(purpose: T.unsafe(nil), expires_in: T.unsafe(nil), expires_at: T.unsafe(nil)); end
   def text?; end
-
-  # source://actiontext/8.1.4.1/lib/action_text/engine.rb#54
   def to_trix_content_attachment_partial_path; end
-
   def unfurl(io, identify: T.unsafe(nil)); end
   def upload(io, identify: T.unsafe(nil)); end
   def upload_without_unfurling(io); end
   def url(expires_in: T.unsafe(nil), disposition: T.unsafe(nil), filename: T.unsafe(nil), **options); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/autosave_association.rb#162
   def validate_associated_records_for_attachments(*args); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/autosave_association.rb#162
   def validate_associated_records_for_variant_records(*args); end
-
   def video?; end
 
   private
@@ -2768,57 +1315,25 @@ class ActiveStorage::Blob < ::ActiveStorage::Record
     def services=(value); end
     def services?; end
     def signed_id_verifier; end
-
-    # source://activerecord/8.1.4.1/lib/active_record/scoping/named.rb#174
-    def unattached(*args, **_arg1); end
-
-    # source://activerecord/8.1.4.1/lib/active_record/scoping/named.rb#174
-    def with_attached_preview_image(*args, **_arg1); end
+    def unattached(*args, **); end
+    def with_attached_preview_image(*args, **); end
 
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr___callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr___callbacks=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr__reflections; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr__reflections=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr__validators; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr__validators=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_attachment_reflections; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_attachment_reflections=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_defined_enums; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_defined_enums=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_service; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_service=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_services; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_services=(new_value); end
-
     def filter_metadata(metadata); end
   end
 end
@@ -2836,76 +1351,29 @@ module ActiveStorage::Blob::Analyzable
 end
 
 module ActiveStorage::Blob::GeneratedAssociationMethods
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/collection_association.rb#62
   def attachment_ids; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/collection_association.rb#74
   def attachment_ids=(ids); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#104
   def attachments; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#114
   def attachments=(value); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#36
   def build_preview_image_attachment(*args, &block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#36
   def build_preview_image_blob(*args, &block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#42
   def create_preview_image_attachment(*args, &block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#48
   def create_preview_image_attachment!(*args, &block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#42
   def create_preview_image_blob(*args, &block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#48
   def create_preview_image_blob!(*args, &block); end
-
-  # source://activestorage//lib/active_storage/attached/model.rb#113
   def preview_image; end
-
-  # source://activestorage//lib/active_storage/attached/model.rb#118
   def preview_image=(attachable); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#104
   def preview_image_attachment; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#114
   def preview_image_attachment=(value); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#104
   def preview_image_blob; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#114
   def preview_image_blob=(value); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#19
   def reload_preview_image_attachment; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#19
   def reload_preview_image_blob; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#25
   def reset_preview_image_attachment; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#25
   def reset_preview_image_blob; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/collection_association.rb#62
   def variant_record_ids; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/collection_association.rb#74
   def variant_record_ids=(ids); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#104
   def variant_records; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#114
   def variant_records=(value); end
 end
 
@@ -2969,45 +1437,23 @@ class ActiveStorage::Blobs::ProxyController < ::ActiveStorage::BaseController
 
   private
 
-  # source://actionview/8.1.4.1/lib/action_view/layouts.rb#328
   def _layout(lookup_context, formats, keys); end
-
   def _layout_from_proc; end
 
   class << self
-    # source://actionpack/8.1.4.1/lib/action_controller/metal/live.rb#99
     def live_streaming_excluded_keys; end
-
-    # source://actionpack/8.1.4.1/lib/action_controller/metal/live.rb#99
     def live_streaming_excluded_keys=(value); end
-
-    # source://actionpack/8.1.4.1/lib/action_controller/metal/live.rb#99
     def live_streaming_excluded_keys?; end
 
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr___callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr___callbacks=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_config; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_config=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_live_streaming_excluded_keys; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_live_streaming_excluded_keys=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_middleware_stack; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_middleware_stack=(new_value); end
   end
 end
@@ -3019,48 +1465,29 @@ class ActiveStorage::Blobs::RedirectController < ::ActiveStorage::BaseController
 
   private
 
-  # source://actionview/8.1.4.1/lib/action_view/layouts.rb#328
   def _layout(lookup_context, formats, keys); end
-
   def _layout_from_proc; end
 
   class << self
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr___callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr___callbacks=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_config; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_config=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_middleware_stack; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_middleware_stack=(new_value); end
   end
 end
 
 class ActiveStorage::Current < ::ActiveSupport::CurrentAttributes
   class << self
-    # source://activesupport/8.1.4.1/lib/active_support/current_attributes.rb#121
     def url_options; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/current_attributes.rb#122
     def url_options=(value); end
 
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_defaults; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_defaults=(new_value); end
   end
 end
@@ -3070,9 +1497,7 @@ class ActiveStorage::DirectUploadsController < ::ActiveStorage::BaseController
 
   private
 
-  # source://actionview/8.1.4.1/lib/action_view/layouts.rb#328
   def _layout(lookup_context, formats, keys); end
-
   def _layout_from_proc; end
   def blob_args; end
   def direct_upload_json(blob); end
@@ -3080,16 +1505,9 @@ class ActiveStorage::DirectUploadsController < ::ActiveStorage::BaseController
   class << self
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_config; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_config=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_middleware_stack; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_middleware_stack=(new_value); end
   end
 end
@@ -3106,9 +1524,7 @@ class ActiveStorage::DiskController < ::ActiveStorage::BaseController
 
   private
 
-  # source://actionview/8.1.4.1/lib/action_view/layouts.rb#328
   def _layout(lookup_context, formats, keys); end
-
   def _layout_from_proc; end
   def acceptable_content?(token); end
   def decode_verified_key; end
@@ -3118,78 +1534,50 @@ class ActiveStorage::DiskController < ::ActiveStorage::BaseController
   class << self
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr___callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr___callbacks=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_config; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_config=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_middleware_stack; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_middleware_stack=(new_value); end
   end
 end
 
-# source://activestorage//lib/active_storage/downloader.rb#4
+# pkg:gem/activestorage#lib/active_storage/downloader.rb:4
 class ActiveStorage::Downloader
-  # @return [Downloader] a new instance of Downloader
-  #
-  # source://activestorage//lib/active_storage/downloader.rb#7
+  # pkg:gem/activestorage#lib/active_storage/downloader.rb:7
   def initialize(service); end
 
-  # source://activestorage//lib/active_storage/downloader.rb#11
+  # pkg:gem/activestorage#lib/active_storage/downloader.rb:11
   def open(key, checksum: T.unsafe(nil), verify: T.unsafe(nil), name: T.unsafe(nil), tmpdir: T.unsafe(nil)); end
 
-  # Returns the value of attribute service.
-  #
-  # source://activestorage//lib/active_storage/downloader.rb#5
+  # pkg:gem/activestorage#lib/active_storage/downloader.rb:5
   def service; end
 
   private
 
-  # source://activestorage//lib/active_storage/downloader.rb#30
+  # pkg:gem/activestorage#lib/active_storage/downloader.rb:30
   def download(key, file); end
 
-  # source://activestorage//lib/active_storage/downloader.rb#20
+  # pkg:gem/activestorage#lib/active_storage/downloader.rb:20
   def open_tempfile(name, tmpdir = T.unsafe(nil)); end
 
-  # source://activestorage//lib/active_storage/downloader.rb#37
+  # pkg:gem/activestorage#lib/active_storage/downloader.rb:37
   def verify_integrity_of(file, checksum:); end
 end
 
-# source://activestorage//lib/active_storage/engine.rb#23
-class ActiveStorage::Engine < ::Rails::Engine
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
-  def _run_load_seed_callbacks(&block); end
-
-  class << self
-    private
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
-    def __class_attr___callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
-    def __class_attr___callbacks=(new_value); end
-  end
-end
+# pkg:gem/activestorage#lib/active_storage/engine.rb:23
+class ActiveStorage::Engine < ::Rails::Engine; end
 
 # Generic base class for all Active Storage exceptions.
 #
-# source://activestorage//lib/active_storage/errors.rb#5
+# pkg:gem/activestorage#lib/active_storage/errors.rb:5
 class ActiveStorage::Error < ::StandardError; end
 
 # Raised when ActiveStorage::Blob#download is called on a blob where the
 # backing file is no longer present in its service.
 #
-# source://activestorage//lib/active_storage/errors.rb#25
+# pkg:gem/activestorage#lib/active_storage/errors.rb:25
 class ActiveStorage::FileNotFoundError < ::ActiveStorage::Error; end
 
 module ActiveStorage::FileServer
@@ -3204,7 +1592,7 @@ class ActiveStorage::Filename
   def initialize(filename); end
 
   def <=>(other); end
-  def as_json(*_arg0); end
+  def as_json(*); end
   def base; end
   def extension; end
   def extension_with_delimiter; end
@@ -3256,19 +1644,19 @@ end
 # When processed, Active Record will insert database records for each fixture
 # entry and will ensure the Active Storage relationship is intact.
 #
-# source://activestorage//lib/active_storage/fixture_set.rb#44
+# pkg:gem/activestorage#lib/active_storage/fixture_set.rb:44
 class ActiveStorage::FixtureSet
   include ::ActiveSupport::Testing::FileFixtures
   include ::ActiveRecord::SecureToken
   extend ::ActiveRecord::SecureToken::ClassMethods
 
-  # source://activesupport/8.1.4.1/lib/active_support/testing/file_fixtures.rb#20
+  # pkg:gem/activestorage#lib/active_storage/fixture_set.rb:45
   def file_fixture_path; end
 
-  # source://activesupport/8.1.4.1/lib/active_support/testing/file_fixtures.rb#20
+  # pkg:gem/activestorage#lib/active_storage/fixture_set.rb:45
   def file_fixture_path?; end
 
-  # source://activestorage//lib/active_storage/fixture_set.rb#70
+  # pkg:gem/activestorage#lib/active_storage/fixture_set.rb:70
   def prepare(instance, **attributes); end
 
   class << self
@@ -3290,24 +1678,24 @@ class ActiveStorage::FixtureSet
     #     service_name: "public"
     #   ) %>
     #
-    # source://activestorage//lib/active_storage/fixture_set.rb#66
+    # pkg:gem/activestorage#lib/active_storage/fixture_set.rb:66
     def blob(filename:, **attributes); end
 
-    # source://activesupport/8.1.4.1/lib/active_support/testing/file_fixtures.rb#20
+    # pkg:gem/activestorage#lib/active_storage/fixture_set.rb:45
     def file_fixture_path; end
 
-    # source://activesupport/8.1.4.1/lib/active_support/testing/file_fixtures.rb#20
+    # pkg:gem/activestorage#lib/active_storage/fixture_set.rb:45
     def file_fixture_path=(value); end
 
-    # source://activesupport/8.1.4.1/lib/active_support/testing/file_fixtures.rb#20
+    # pkg:gem/activestorage#lib/active_storage/fixture_set.rb:45
     def file_fixture_path?; end
 
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
+    # pkg:gem/activestorage#lib/active_storage/fixture_set.rb:45
     def __class_attr_file_fixture_path; end
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
+    # pkg:gem/activestorage#lib/active_storage/fixture_set.rb:45
     def __class_attr_file_fixture_path=(new_value); end
   end
 end
@@ -3319,107 +1707,107 @@ end
 # prepends to that search path; a value the operator has already set, in the environment or in
 # `MiniMagick.cli_env`, is kept after the shipped directory.
 #
-# source://activestorage//lib/active_storage/image_magick.rb#25
+# pkg:gem/activestorage#lib/active_storage/image_magick.rb:25
 module ActiveStorage::ImageMagick
   class << self
     # Called when Active Storage loads, and again after the application initializes, so that a
     # `MAGICK_CONFIGURE_PATH` or `MiniMagick.cli_env` set by an initializer or dotenv keeps the policy.
     #
-    # source://activestorage//lib/active_storage/image_magick.rb#30
+    # pkg:gem/activestorage#lib/active_storage/image_magick.rb:30
     def apply_policy; end
 
-    # source://activestorage//lib/active_storage/image_magick.rb#37
+    # pkg:gem/activestorage#lib/active_storage/image_magick.rb:37
     def configure_path(operator_path); end
 
     private
 
-    # source://activestorage//lib/active_storage/image_magick.rb#41
+    # pkg:gem/activestorage#lib/active_storage/image_magick.rb:41
     def operator_paths(path); end
   end
 end
 
-# source://activestorage//lib/active_storage/image_magick.rb#26
+# pkg:gem/activestorage#lib/active_storage/image_magick.rb:26
 ActiveStorage::ImageMagick::POLICY_DIRECTORY = T.let(T.unsafe(nil), String)
 
 # Raised when uploaded or downloaded data does not match a precomputed checksum.
 # Indicates that a network error or a software bug caused data corruption.
 #
-# source://activestorage//lib/active_storage/errors.rb#21
+# pkg:gem/activestorage#lib/active_storage/errors.rb:21
 class ActiveStorage::IntegrityError < ::ActiveStorage::Error; end
 
 # Raised when a storage key resolves to a path outside the service's root
 # directory, indicating a potential path traversal attack.
 #
-# source://activestorage//lib/active_storage/errors.rb#32
+# pkg:gem/activestorage#lib/active_storage/errors.rb:32
 class ActiveStorage::InvalidKeyError < ::ActiveStorage::Error; end
 
 # Raised when ActiveStorage::Blob#variant is called on a blob that isn't variable.
 # Use ActiveStorage::Blob#variable? to determine whether a blob is variable.
 #
-# source://activestorage//lib/active_storage/errors.rb#9
+# pkg:gem/activestorage#lib/active_storage/errors.rb:9
 class ActiveStorage::InvariableError < ::ActiveStorage::Error; end
 
-# source://activestorage//lib/active_storage/log_subscriber.rb#6
+# pkg:gem/activestorage#lib/active_storage/log_subscriber.rb:6
 class ActiveStorage::LogSubscriber < ::ActiveSupport::LogSubscriber
-  # source://activestorage//lib/active_storage/log_subscriber.rb#53
+  # pkg:gem/activestorage#lib/active_storage/log_subscriber.rb:53
   def logger; end
 
-  # source://activestorage//lib/active_storage/log_subscriber.rb#21
+  # pkg:gem/activestorage#lib/active_storage/log_subscriber.rb:21
   def preview(event); end
 
-  # source://activestorage//lib/active_storage/log_subscriber.rb#26
+  # pkg:gem/activestorage#lib/active_storage/log_subscriber.rb:26
   def service_delete(event); end
 
-  # source://activestorage//lib/active_storage/log_subscriber.rb#31
+  # pkg:gem/activestorage#lib/active_storage/log_subscriber.rb:31
   def service_delete_prefixed(event); end
 
-  # source://activestorage//lib/active_storage/log_subscriber.rb#14
+  # pkg:gem/activestorage#lib/active_storage/log_subscriber.rb:14
   def service_download(event); end
 
-  # source://activestorage//lib/active_storage/log_subscriber.rb#36
+  # pkg:gem/activestorage#lib/active_storage/log_subscriber.rb:36
   def service_exist(event); end
 
-  # source://activestorage//lib/active_storage/log_subscriber.rb#46
+  # pkg:gem/activestorage#lib/active_storage/log_subscriber.rb:46
   def service_mirror(event); end
 
-  # source://activestorage//lib/active_storage/log_subscriber.rb#14
+  # pkg:gem/activestorage#lib/active_storage/log_subscriber.rb:19
   def service_streaming_download(event); end
 
-  # source://activestorage//lib/active_storage/log_subscriber.rb#7
+  # pkg:gem/activestorage#lib/active_storage/log_subscriber.rb:7
   def service_upload(event); end
 
-  # source://activestorage//lib/active_storage/log_subscriber.rb#41
+  # pkg:gem/activestorage#lib/active_storage/log_subscriber.rb:41
   def service_url(event); end
 
   private
 
-  # source://activestorage//lib/active_storage/log_subscriber.rb#62
+  # pkg:gem/activestorage#lib/active_storage/log_subscriber.rb:62
   def debug(event, colored_message); end
 
-  # source://activestorage//lib/active_storage/log_subscriber.rb#58
+  # pkg:gem/activestorage#lib/active_storage/log_subscriber.rb:58
   def info(event, colored_message); end
 
-  # source://activestorage//lib/active_storage/log_subscriber.rb#70
+  # pkg:gem/activestorage#lib/active_storage/log_subscriber.rb:70
   def key_in(event); end
 
-  # source://activestorage//lib/active_storage/log_subscriber.rb#66
+  # pkg:gem/activestorage#lib/active_storage/log_subscriber.rb:66
   def log_prefix_for_service(event); end
 
   class << self
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
+    # pkg:gem/activestorage#lib/active_storage/log_subscriber.rb:12
     def __class_attr_log_levels; end
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
+    # pkg:gem/activestorage#lib/active_storage/log_subscriber.rb:12
     def __class_attr_log_levels=(new_value); end
   end
 end
 
-# source://activestorage//lib/active_storage/image_magick.rb#14
+# pkg:gem/activestorage#lib/active_storage/image_magick.rb:14
 ActiveStorage::MINIMAGICK_AVAILABLE = T.let(T.unsafe(nil), FalseClass)
 
-# source://activestorage//lib/active_storage/image_magick.rb#48
+# pkg:gem/activestorage#lib/active_storage/image_magick.rb:48
 ActiveStorage::MINIMAGICK_UNSECURABLE = T.let(T.unsafe(nil), FalseClass)
 
 class ActiveStorage::MirrorJob < ::ActiveStorage::BaseJob
@@ -3428,16 +1816,9 @@ class ActiveStorage::MirrorJob < ::ActiveStorage::BaseJob
   class << self
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_queue_name; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_queue_name=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_rescue_handlers; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_rescue_handlers=(new_value); end
   end
 end
@@ -3456,9 +1837,9 @@ class ActiveStorage::Preview
   def initialize(blob, variation_or_variation_key); end
 
   def blob; end
-  def content_type(*_arg0, **_arg1, &_arg2); end
+  def content_type(*, **, &); end
   def download(&block); end
-  def filename(*_arg0, **_arg1, &_arg2); end
+  def filename(*, **, &); end
   def image; end
   def key; end
   def processed; end
@@ -3480,7 +1861,7 @@ class ActiveStorage::Preview::UnprocessedError < ::StandardError; end
 
 # Raised when a Previewer is unable to generate a preview image.
 #
-# source://activestorage//lib/active_storage/errors.rb#28
+# pkg:gem/activestorage#lib/active_storage/errors.rb:28
 class ActiveStorage::PreviewError < ::ActiveStorage::Error; end
 
 class ActiveStorage::PreviewImageJob < ::ActiveStorage::BaseJob
@@ -3489,16 +1870,9 @@ class ActiveStorage::PreviewImageJob < ::ActiveStorage::BaseJob
   class << self
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_queue_name; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_queue_name=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_rescue_handlers; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_rescue_handlers=(new_value); end
   end
 end
@@ -3509,35 +1883,29 @@ end
 # ActiveStorage::Previewer::MuPDFPreviewer and ActiveStorage::Previewer::VideoPreviewer for
 # examples of concrete subclasses.
 #
-# source://activestorage//lib/active_storage/previewer.rb#9
+# pkg:gem/activestorage#lib/active_storage/previewer.rb:9
 class ActiveStorage::Previewer
-  # @return [Previewer] a new instance of Previewer
-  #
-  # source://activestorage//lib/active_storage/previewer.rb#18
+  # pkg:gem/activestorage#lib/active_storage/previewer.rb:18
   def initialize(blob); end
 
-  # Returns the value of attribute blob.
-  #
-  # source://activestorage//lib/active_storage/previewer.rb#10
+  # pkg:gem/activestorage#lib/active_storage/previewer.rb:10
   def blob; end
 
   # Override this method in a concrete subclass. Have it yield an attachable preview image (i.e.
   # anything accepted by ActiveStorage::Attached::One#attach). Pass the additional options to
   # the underlying blob that is created.
   #
-  # @raise [NotImplementedError]
-  #
-  # source://activestorage//lib/active_storage/previewer.rb#25
+  # pkg:gem/activestorage#lib/active_storage/previewer.rb:25
   def preview(**options); end
 
   private
 
-  # source://activestorage//lib/active_storage/previewer.rb#78
+  # pkg:gem/activestorage#lib/active_storage/previewer.rb:78
   def capture(*argv, to:); end
 
   # Downloads the blob to a tempfile on disk. Yields the tempfile.
   #
-  # source://activestorage//lib/active_storage/previewer.rb#31
+  # pkg:gem/activestorage#lib/active_storage/previewer.rb:31
   def download_blob_to_tempfile(&block); end
 
   # Executes a system command, capturing its binary output in a tempfile. Yields the tempfile.
@@ -3555,103 +1923,101 @@ class ActiveStorage::Previewer
   #
   # The output tempfile is opened in the directory returned by #tmpdir.
   #
-  # source://activestorage//lib/active_storage/previewer.rb#49
+  # pkg:gem/activestorage#lib/active_storage/previewer.rb:49
   def draw(*argv); end
 
-  # source://activestorage//lib/active_storage/previewer.rb#69
+  # pkg:gem/activestorage#lib/active_storage/previewer.rb:69
   def instrument(operation, payload = T.unsafe(nil), &block); end
 
-  # source://activestorage//lib/active_storage/previewer.rb#93
+  # pkg:gem/activestorage#lib/active_storage/previewer.rb:93
   def logger; end
 
-  # source://activestorage//lib/active_storage/previewer.rb#59
+  # pkg:gem/activestorage#lib/active_storage/previewer.rb:59
   def open_tempfile; end
 
-  # source://activestorage//lib/active_storage/previewer.rb#73
+  # pkg:gem/activestorage#lib/active_storage/previewer.rb:73
   def service_name; end
 
-  # source://activestorage//lib/active_storage/previewer.rb#97
+  # pkg:gem/activestorage#lib/active_storage/previewer.rb:97
   def tmpdir; end
 
   class << self
     # Implement this method in a concrete subclass. Have it return true when given a blob from which
     # the previewer can generate an image.
     #
-    # @return [Boolean]
-    #
-    # source://activestorage//lib/active_storage/previewer.rb#14
+    # pkg:gem/activestorage#lib/active_storage/previewer.rb:14
     def accept?(blob); end
   end
 end
 
-# source://activestorage//lib/active_storage/previewer/mupdf_previewer.rb#4
+# pkg:gem/activestorage#lib/active_storage/previewer/mupdf_previewer.rb:4
 class ActiveStorage::Previewer::MuPDFPreviewer < ::ActiveStorage::Previewer
-  # source://activestorage//lib/active_storage/previewer/mupdf_previewer.rb#27
+  # pkg:gem/activestorage#lib/active_storage/previewer/mupdf_previewer.rb:27
   def preview(**options); end
 
   private
 
-  # source://activestorage//lib/active_storage/previewer/mupdf_previewer.rb#36
+  # pkg:gem/activestorage#lib/active_storage/previewer/mupdf_previewer.rb:36
   def draw_first_page_from(file, &block); end
 
   class << self
-    # source://activestorage//lib/active_storage/previewer/mupdf_previewer.rb#6
+    # pkg:gem/activestorage#lib/active_storage/previewer/mupdf_previewer.rb:6
     def accept?(blob); end
 
-    # source://activestorage//lib/active_storage/previewer/mupdf_previewer.rb#18
+    # pkg:gem/activestorage#lib/active_storage/previewer/mupdf_previewer.rb:18
     def mutool_exists?; end
 
-    # source://activestorage//lib/active_storage/previewer/mupdf_previewer.rb#14
+    # pkg:gem/activestorage#lib/active_storage/previewer/mupdf_previewer.rb:14
     def mutool_path; end
 
-    # source://activestorage//lib/active_storage/previewer/mupdf_previewer.rb#10
+    # pkg:gem/activestorage#lib/active_storage/previewer/mupdf_previewer.rb:10
     def pdf?(content_type); end
   end
 end
 
-# source://activestorage//lib/active_storage/previewer/poppler_pdf_previewer.rb#4
+# pkg:gem/activestorage#lib/active_storage/previewer/poppler_pdf_previewer.rb:4
 class ActiveStorage::Previewer::PopplerPDFPreviewer < ::ActiveStorage::Previewer
-  # source://activestorage//lib/active_storage/previewer/poppler_pdf_previewer.rb#25
+  # pkg:gem/activestorage#lib/active_storage/previewer/poppler_pdf_previewer.rb:25
   def preview(**options); end
 
   private
 
-  # source://activestorage//lib/active_storage/previewer/poppler_pdf_previewer.rb#34
+  # pkg:gem/activestorage#lib/active_storage/previewer/poppler_pdf_previewer.rb:34
   def draw_first_page_from(file, &block); end
 
   class << self
-    # source://activestorage//lib/active_storage/previewer/poppler_pdf_previewer.rb#6
+    # pkg:gem/activestorage#lib/active_storage/previewer/poppler_pdf_previewer.rb:6
     def accept?(blob); end
 
-    # source://activestorage//lib/active_storage/previewer/poppler_pdf_previewer.rb#10
+    # pkg:gem/activestorage#lib/active_storage/previewer/poppler_pdf_previewer.rb:10
     def pdf?(content_type); end
 
-    # source://activestorage//lib/active_storage/previewer/poppler_pdf_previewer.rb#18
+    # pkg:gem/activestorage#lib/active_storage/previewer/poppler_pdf_previewer.rb:18
     def pdftoppm_exists?; end
 
-    # source://activestorage//lib/active_storage/previewer/poppler_pdf_previewer.rb#14
+    # pkg:gem/activestorage#lib/active_storage/previewer/poppler_pdf_previewer.rb:14
     def pdftoppm_path; end
   end
 end
 
-# source://activestorage//lib/active_storage/previewer/video_previewer.rb#6
+# pkg:gem/activestorage#lib/active_storage/previewer/video_previewer.rb:6
 class ActiveStorage::Previewer::VideoPreviewer < ::ActiveStorage::Previewer
-  # source://activestorage//lib/active_storage/previewer/video_previewer.rb#23
+  # pkg:gem/activestorage#lib/active_storage/previewer/video_previewer.rb:23
   def preview(**options); end
 
   private
 
-  # source://activestorage//lib/active_storage/previewer/video_previewer.rb#32
+  # pkg:gem/activestorage#lib/active_storage/previewer/video_previewer.rb:32
   def draw_relevant_frame_from(file, &block); end
 
   class << self
-    # source://activestorage//lib/active_storage/previewer/video_previewer.rb#8
+    # pkg:gem/activestorage#lib/active_storage/previewer/video_previewer.rb:8
     def accept?(blob); end
 
-    # source://activestorage//lib/active_storage/previewer/video_previewer.rb#12
+    # pkg:gem/activestorage#lib/active_storage/previewer/video_previewer.rb:12
     def ffmpeg_exists?; end
 
-    # source://activestorage//lib/active_storage/previewer/video_previewer.rb#18
+    # pkg:gem/activestorage#lib/active_storage/previewer/video_previewer.rb:18
     def ffmpeg_path; end
   end
 end
@@ -3662,16 +2028,9 @@ class ActiveStorage::PurgeJob < ::ActiveStorage::BaseJob
   class << self
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_queue_name; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_queue_name=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_rescue_handlers; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_rescue_handlers=(new_value); end
   end
 end
@@ -3683,16 +2042,9 @@ class ActiveStorage::Record < ::ActiveRecord::Base
   class << self
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr__validators; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr__validators=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_defined_enums; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_defined_enums=(new_value); end
   end
 end
@@ -3700,10 +2052,10 @@ end
 module ActiveStorage::Record::GeneratedAssociationMethods; end
 module ActiveStorage::Record::GeneratedAttributeMethods; end
 
-# source://activestorage//lib/active_storage/reflection.rb#4
+# pkg:gem/activestorage#lib/active_storage/reflection.rb:4
 module ActiveStorage::Reflection; end
 
-# source://activestorage//lib/active_storage/reflection.rb#49
+# pkg:gem/activestorage#lib/active_storage/reflection.rb:49
 module ActiveStorage::Reflection::ActiveRecordExtensions
   extend ::ActiveSupport::Concern
   include GeneratedInstanceMethods
@@ -3723,12 +2075,12 @@ module ActiveStorage::Reflection::ActiveRecordExtensions
   end
 end
 
-# source://activestorage//lib/active_storage/reflection.rb#56
+# pkg:gem/activestorage#lib/active_storage/reflection.rb:56
 module ActiveStorage::Reflection::ActiveRecordExtensions::ClassMethods
   # Returns an array of reflection objects for all the attachments in the
   # class.
   #
-  # source://activestorage//lib/active_storage/reflection.rb#59
+  # pkg:gem/activestorage#lib/active_storage/reflection.rb:59
   def reflect_on_all_attachments; end
 
   # Returns the reflection object for the named +attachment+.
@@ -3736,45 +2088,45 @@ module ActiveStorage::Reflection::ActiveRecordExtensions::ClassMethods
   #    User.reflect_on_attachment(:avatar)
   #    # => the avatar reflection
   #
-  # source://activestorage//lib/active_storage/reflection.rb#68
+  # pkg:gem/activestorage#lib/active_storage/reflection.rb:68
   def reflect_on_attachment(attachment); end
 end
 
-# source://activestorage//lib/active_storage/reflection.rb#5
+# pkg:gem/activestorage#lib/active_storage/reflection.rb:5
 class ActiveStorage::Reflection::HasAttachedReflection < ::ActiveRecord::Reflection::MacroReflection
-  # source://activestorage//lib/active_storage/reflection.rb#10
+  # pkg:gem/activestorage#lib/active_storage/reflection.rb:10
   def named_variants; end
 
-  # source://activestorage//lib/active_storage/reflection.rb#6
+  # pkg:gem/activestorage#lib/active_storage/reflection.rb:6
   def variant(name, transformations); end
 end
 
 # Holds all the metadata about a has_many_attached attachment as it was
 # specified in the Active Record class.
 #
-# source://activestorage//lib/active_storage/reflection.rb#25
+# pkg:gem/activestorage#lib/active_storage/reflection.rb:25
 class ActiveStorage::Reflection::HasManyAttachedReflection < ::ActiveStorage::Reflection::HasAttachedReflection
-  # source://activestorage//lib/active_storage/reflection.rb#26
+  # pkg:gem/activestorage#lib/active_storage/reflection.rb:26
   def macro; end
 end
 
 # Holds all the metadata about a has_one_attached attachment as it was
 # specified in the Active Record class.
 #
-# source://activestorage//lib/active_storage/reflection.rb#17
+# pkg:gem/activestorage#lib/active_storage/reflection.rb:17
 class ActiveStorage::Reflection::HasOneAttachedReflection < ::ActiveStorage::Reflection::HasAttachedReflection
-  # source://activestorage//lib/active_storage/reflection.rb#18
+  # pkg:gem/activestorage#lib/active_storage/reflection.rb:18
   def macro; end
 end
 
-# source://activestorage//lib/active_storage/reflection.rb#31
+# pkg:gem/activestorage#lib/active_storage/reflection.rb:31
 module ActiveStorage::Reflection::ReflectionExtension
-  # source://activestorage//lib/active_storage/reflection.rb#32
+  # pkg:gem/activestorage#lib/active_storage/reflection.rb:32
   def add_attachment_reflection(model, name, reflection); end
 
   private
 
-  # source://activestorage//lib/active_storage/reflection.rb#37
+  # pkg:gem/activestorage#lib/active_storage/reflection.rb:37
   def reflection_class_for(macro); end
 end
 
@@ -3785,9 +2137,7 @@ class ActiveStorage::Representations::BaseController < ::ActiveStorage::BaseCont
 
   private
 
-  # source://actionview/8.1.4.1/lib/action_view/layouts.rb#328
   def _layout(lookup_context, formats, keys); end
-
   def _layout_from_proc; end
   def blob_scope; end
   def set_representation; end
@@ -3795,22 +2145,11 @@ class ActiveStorage::Representations::BaseController < ::ActiveStorage::BaseCont
   class << self
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr___callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr___callbacks=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_config; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_config=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_middleware_stack; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_middleware_stack=(new_value); end
   end
 end
@@ -3825,45 +2164,23 @@ class ActiveStorage::Representations::ProxyController < ::ActiveStorage::Represe
 
   private
 
-  # source://actionview/8.1.4.1/lib/action_view/layouts.rb#328
   def _layout(lookup_context, formats, keys); end
-
   def _layout_from_proc; end
 
   class << self
-    # source://actionpack/8.1.4.1/lib/action_controller/metal/live.rb#99
     def live_streaming_excluded_keys; end
-
-    # source://actionpack/8.1.4.1/lib/action_controller/metal/live.rb#99
     def live_streaming_excluded_keys=(value); end
-
-    # source://actionpack/8.1.4.1/lib/action_controller/metal/live.rb#99
     def live_streaming_excluded_keys?; end
 
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr___callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr___callbacks=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_config; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_config=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_live_streaming_excluded_keys; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_live_streaming_excluded_keys=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_middleware_stack; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_middleware_stack=(new_value); end
   end
 end
@@ -3873,24 +2190,15 @@ class ActiveStorage::Representations::RedirectController < ::ActiveStorage::Repr
 
   private
 
-  # source://actionview/8.1.4.1/lib/action_view/layouts.rb#328
   def _layout(lookup_context, formats, keys); end
-
   def _layout_from_proc; end
 
   class << self
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_config; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_config=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_middleware_stack; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_middleware_stack=(new_value); end
   end
 end
@@ -3929,94 +2237,71 @@ end
 #     { local: {service: "Disk",  root: Pathname("/tmp/foo/storage") } }
 #   )
 #
-# source://activestorage//lib/active_storage/service.rb#43
+# pkg:gem/activestorage#lib/active_storage/service.rb:43
 class ActiveStorage::Service
   extend ::ActiveSupport::Autoload
 
   # Concatenate multiple files into a single "composed" file.
   #
-  # @raise [NotImplementedError]
-  #
-  # source://activestorage//lib/active_storage/service.rb#96
+  # pkg:gem/activestorage#lib/active_storage/service.rb:96
   def compose(source_keys, destination_key, filename: T.unsafe(nil), content_type: T.unsafe(nil), disposition: T.unsafe(nil), custom_metadata: T.unsafe(nil)); end
 
   # Delete the file at the +key+.
   #
-  # @raise [NotImplementedError]
-  #
-  # source://activestorage//lib/active_storage/service.rb#101
+  # pkg:gem/activestorage#lib/active_storage/service.rb:101
   def delete(key); end
 
   # Delete files at keys starting with the +prefix+.
   #
-  # @raise [NotImplementedError]
-  #
-  # source://activestorage//lib/active_storage/service.rb#106
+  # pkg:gem/activestorage#lib/active_storage/service.rb:106
   def delete_prefixed(prefix); end
 
   # Return the content of the file at the +key+.
   #
-  # @raise [NotImplementedError]
-  #
-  # source://activestorage//lib/active_storage/service.rb#82
+  # pkg:gem/activestorage#lib/active_storage/service.rb:82
   def download(key); end
 
   # Return the partial content in the byte +range+ of the file at the +key+.
   #
-  # @raise [NotImplementedError]
-  #
-  # source://activestorage//lib/active_storage/service.rb#87
+  # pkg:gem/activestorage#lib/active_storage/service.rb:87
   def download_chunk(key, range); end
 
   # Return +true+ if a file exists at the +key+.
   #
-  # @raise [NotImplementedError]
-  # @return [Boolean]
-  #
-  # source://activestorage//lib/active_storage/service.rb#111
+  # pkg:gem/activestorage#lib/active_storage/service.rb:111
   def exist?(key); end
 
   # Returns a Hash of headers for +url_for_direct_upload+ requests.
   #
-  # source://activestorage//lib/active_storage/service.rb#143
+  # pkg:gem/activestorage#lib/active_storage/service.rb:143
   def headers_for_direct_upload(key, filename:, content_type:, content_length:, checksum:, custom_metadata: T.unsafe(nil)); end
 
-  # source://activestorage//lib/active_storage/service.rb#151
+  # pkg:gem/activestorage#lib/active_storage/service.rb:151
   def inspect; end
 
-  # Returns the value of attribute name.
-  #
-  # source://activestorage//lib/active_storage/service.rb#46
+  # pkg:gem/activestorage#lib/active_storage/service.rb:46
   def name; end
 
-  # Sets the attribute name
-  #
-  # @param value the value to set the attribute name to.
-  #
-  # source://activestorage//lib/active_storage/service.rb#46
+  # pkg:gem/activestorage#lib/active_storage/service.rb:46
   def name=(_arg0); end
 
-  # source://activestorage//lib/active_storage/service.rb#91
+  # pkg:gem/activestorage#lib/active_storage/service.rb:91
   def open(*args, **options, &block); end
 
-  # @return [Boolean]
-  #
-  # source://activestorage//lib/active_storage/service.rb#147
+  # pkg:gem/activestorage#lib/active_storage/service.rb:147
   def public?; end
 
   # Update metadata for the file identified by +key+ in the service.
   # Override in subclasses only if the service needs to store specific
   # metadata that has to be updated upon identification.
   #
-  # source://activestorage//lib/active_storage/service.rb#78
+  # pkg:gem/activestorage#lib/active_storage/service.rb:78
   def update_metadata(key, **metadata); end
 
   # Upload the +io+ to the +key+ specified. If a +checksum+ is provided, the service will
   # ensure a match when the upload has completed or raise an ActiveStorage::IntegrityError.
   #
-  # @raise [NotImplementedError]
-  #
-  # source://activestorage//lib/active_storage/service.rb#71
+  # pkg:gem/activestorage#lib/active_storage/service.rb:71
   def upload(key, io, checksum: T.unsafe(nil), **options); end
 
   # Returns the URL for the file at the +key+. This returns a permanent URL for public files, and returns a
@@ -4024,7 +2309,7 @@ class ActiveStorage::Service
   # +filename+, and +content_type+ that you wish the file to be served with on request. Additionally, you can also provide
   # the amount of seconds the URL will be valid for, specified in +expires_in+.
   #
-  # source://activestorage//lib/active_storage/service.rb#119
+  # pkg:gem/activestorage#lib/active_storage/service.rb:119
   def url(key, **options); end
 
   # Returns a signed, temporary URL that a direct upload file can be PUT to on the +key+.
@@ -4032,35 +2317,27 @@ class ActiveStorage::Service
   # You must also provide the +content_type+, +content_length+, and +checksum+ of the file
   # that will be uploaded. All these attributes will be validated by the service upon upload.
   #
-  # @raise [NotImplementedError]
-  #
-  # source://activestorage//lib/active_storage/service.rb#138
+  # pkg:gem/activestorage#lib/active_storage/service.rb:138
   def url_for_direct_upload(key, expires_in:, content_type:, content_length:, checksum:, custom_metadata: T.unsafe(nil)); end
 
   private
 
-  # source://activestorage//lib/active_storage/service.rb#179
+  # pkg:gem/activestorage#lib/active_storage/service.rb:179
   def content_disposition_with(filename:, type: T.unsafe(nil)); end
 
-  # @raise [NotImplementedError]
-  #
-  # source://activestorage//lib/active_storage/service.rb#164
+  # pkg:gem/activestorage#lib/active_storage/service.rb:164
   def custom_metadata_headers(metadata); end
 
-  # source://activestorage//lib/active_storage/service.rb#168
+  # pkg:gem/activestorage#lib/active_storage/service.rb:168
   def instrument(operation, payload = T.unsafe(nil), &block); end
 
-  # @raise [NotImplementedError]
-  #
-  # source://activestorage//lib/active_storage/service.rb#156
-  def private_url(key, expires_in:, filename:, disposition:, content_type:, **_arg5); end
+  # pkg:gem/activestorage#lib/active_storage/service.rb:156
+  def private_url(key, expires_in:, filename:, disposition:, content_type:, **); end
 
-  # @raise [NotImplementedError]
-  #
-  # source://activestorage//lib/active_storage/service.rb#160
-  def public_url(key, **_arg1); end
+  # pkg:gem/activestorage#lib/active_storage/service.rb:160
+  def public_url(key, **); end
 
-  # source://activestorage//lib/active_storage/service.rb#174
+  # pkg:gem/activestorage#lib/active_storage/service.rb:174
   def service_name; end
 
   class << self
@@ -4071,66 +2348,66 @@ class ActiveStorage::Service
     #
     # See MirrorService for an example.
     #
-    # source://activestorage//lib/active_storage/service.rb#62
+    # pkg:gem/activestorage#lib/active_storage/service.rb:62
     def build(configurator:, name:, service: T.unsafe(nil), **service_config); end
 
     # Configure an Active Storage service by name from a set of configurations,
     # typically loaded from a YAML file. The Active Storage engine uses this
     # to set the global Active Storage service when the app boots.
     #
-    # source://activestorage//lib/active_storage/service.rb#52
+    # pkg:gem/activestorage#lib/active_storage/service.rb:52
     def configure(service_name, configurations); end
   end
 end
 
-# source://activestorage//lib/active_storage/service/configurator.rb#4
+# pkg:gem/activestorage#lib/active_storage/service/configurator.rb:4
 class ActiveStorage::Service::Configurator
-  # source://activestorage//lib/active_storage/service/configurator.rb#11
+  # pkg:gem/activestorage#lib/active_storage/service/configurator.rb:11
   def initialize(configurations); end
 
-  # source://activestorage//lib/active_storage/service/configurator.rb#15
+  # pkg:gem/activestorage#lib/active_storage/service/configurator.rb:15
   def build(service_name); end
 
-  # source://activestorage//lib/active_storage/service/configurator.rb#5
+  # pkg:gem/activestorage#lib/active_storage/service/configurator.rb:5
   def configurations; end
 
-  # source://activestorage//lib/active_storage/service/configurator.rb#22
+  # pkg:gem/activestorage#lib/active_storage/service/configurator.rb:22
   def inspect; end
 
   private
 
-  # source://activestorage//lib/active_storage/service/configurator.rb#29
+  # pkg:gem/activestorage#lib/active_storage/service/configurator.rb:29
   def config_for(name); end
 
-  # source://activestorage//lib/active_storage/service/configurator.rb#35
+  # pkg:gem/activestorage#lib/active_storage/service/configurator.rb:35
   def resolve(class_name); end
 
   class << self
-    # source://activestorage//lib/active_storage/service/configurator.rb#7
+    # pkg:gem/activestorage#lib/active_storage/service/configurator.rb:7
     def build(service_name, configurations); end
   end
 end
 
-# source://activestorage//lib/active_storage/service/registry.rb#4
+# pkg:gem/activestorage#lib/active_storage/service/registry.rb:4
 class ActiveStorage::Service::Registry
-  # source://activestorage//lib/active_storage/service/registry.rb#5
+  # pkg:gem/activestorage#lib/active_storage/service/registry.rb:5
   def initialize(configurations); end
 
-  # source://activestorage//lib/active_storage/service/registry.rb#10
+  # pkg:gem/activestorage#lib/active_storage/service/registry.rb:10
   def fetch(name); end
 
-  # source://activestorage//lib/active_storage/service/registry.rb#25
+  # pkg:gem/activestorage#lib/active_storage/service/registry.rb:25
   def inspect; end
 
   private
 
-  # source://activestorage//lib/active_storage/service/registry.rb#32
+  # pkg:gem/activestorage#lib/active_storage/service/registry.rb:32
   def configurations; end
 
-  # source://activestorage//lib/active_storage/service/registry.rb#34
+  # pkg:gem/activestorage#lib/active_storage/service/registry.rb:34
   def configurator; end
 
-  # source://activestorage//lib/active_storage/service/registry.rb#32
+  # pkg:gem/activestorage#lib/active_storage/service/registry.rb:32
   def services; end
 end
 
@@ -4175,42 +2452,42 @@ end
 
 ActiveStorage::Streaming::DEFAULT_BLOB_STREAMING_DISPOSITION = T.let(T.unsafe(nil), String)
 
-# source://activestorage//lib/active_storage/structured_event_subscriber.rb#6
+# pkg:gem/activestorage#lib/active_storage/structured_event_subscriber.rb:6
 class ActiveStorage::StructuredEventSubscriber < ::ActiveSupport::StructuredEventSubscriber
-  # source://activestorage//lib/active_storage/structured_event_subscriber.rb#29
+  # pkg:gem/activestorage#lib/active_storage/structured_event_subscriber.rb:29
   def preview(event); end
 
-  # source://activestorage//lib/active_storage/structured_event_subscriber.rb#36
+  # pkg:gem/activestorage#lib/active_storage/structured_event_subscriber.rb:36
   def service_delete(event); end
 
-  # source://activestorage//lib/active_storage/structured_event_subscriber.rb#43
+  # pkg:gem/activestorage#lib/active_storage/structured_event_subscriber.rb:43
   def service_delete_prefixed(event); end
 
-  # source://activestorage//lib/active_storage/structured_event_subscriber.rb#15
+  # pkg:gem/activestorage#lib/active_storage/structured_event_subscriber.rb:15
   def service_download(event); end
 
-  # source://activestorage//lib/active_storage/structured_event_subscriber.rb#50
+  # pkg:gem/activestorage#lib/active_storage/structured_event_subscriber.rb:50
   def service_exist(event); end
 
-  # source://activestorage//lib/active_storage/structured_event_subscriber.rb#68
+  # pkg:gem/activestorage#lib/active_storage/structured_event_subscriber.rb:68
   def service_mirror(event); end
 
-  # source://activestorage//lib/active_storage/structured_event_subscriber.rb#22
+  # pkg:gem/activestorage#lib/active_storage/structured_event_subscriber.rb:22
   def service_streaming_download(event); end
 
-  # source://activestorage//lib/active_storage/structured_event_subscriber.rb#7
+  # pkg:gem/activestorage#lib/active_storage/structured_event_subscriber.rb:7
   def service_upload(event); end
 
-  # source://activestorage//lib/active_storage/structured_event_subscriber.rb#59
+  # pkg:gem/activestorage#lib/active_storage/structured_event_subscriber.rb:59
   def service_url(event); end
 
   class << self
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
+    # pkg:gem/activestorage#lib/active_storage/structured_event_subscriber.rb:57
     def __class_attr_debug_methods; end
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
+    # pkg:gem/activestorage#lib/active_storage/structured_event_subscriber.rb:57
     def __class_attr_debug_methods=(new_value); end
   end
 end
@@ -4221,30 +2498,23 @@ class ActiveStorage::TransformJob < ::ActiveStorage::BaseJob
   class << self
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_queue_name; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_queue_name=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_rescue_handlers; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_rescue_handlers=(new_value); end
   end
 end
 
-# source://activestorage//lib/active_storage.rb#391
+# pkg:gem/activestorage#lib/active_storage.rb:391
 module ActiveStorage::Transformers
   extend ::ActiveSupport::Autoload
 end
 
-# source://activestorage//lib/active_storage/transformers/null_transformer.rb#5
+# pkg:gem/activestorage#lib/active_storage/transformers/null_transformer.rb:5
 class ActiveStorage::Transformers::NullTransformer < ::ActiveStorage::Transformers::Transformer
   private
 
-  # source://activestorage//lib/active_storage/transformers/null_transformer.rb#7
+  # pkg:gem/activestorage#lib/active_storage/transformers/null_transformer.rb:7
   def process(file, format:); end
 end
 
@@ -4257,23 +2527,19 @@ end
 # * ActiveStorage::Transformers::ImageProcessingTransformer:
 #   backed by ImageProcessing, a common interface for MiniMagick and ruby-vips
 #
-# source://activestorage//lib/active_storage/transformers/transformer.rb#13
+# pkg:gem/activestorage#lib/active_storage/transformers/transformer.rb:13
 class ActiveStorage::Transformers::Transformer
-  # @return [Transformer] a new instance of Transformer
-  #
-  # source://activestorage//lib/active_storage/transformers/transformer.rb#16
+  # pkg:gem/activestorage#lib/active_storage/transformers/transformer.rb:16
   def initialize(transformations); end
 
   # Applies the transformations to the source image in +file+, producing a target image in the
   # specified +format+. Yields an open Tempfile containing the target image. Closes and unlinks
   # the output tempfile after yielding to the given block. Returns the result of the block.
   #
-  # source://activestorage//lib/active_storage/transformers/transformer.rb#23
+  # pkg:gem/activestorage#lib/active_storage/transformers/transformer.rb:23
   def transform(file, format:); end
 
-  # Returns the value of attribute transformations.
-  #
-  # source://activestorage//lib/active_storage/transformers/transformer.rb#14
+  # pkg:gem/activestorage#lib/active_storage/transformers/transformer.rb:14
   def transformations; end
 
   private
@@ -4281,43 +2547,41 @@ class ActiveStorage::Transformers::Transformer
   # Returns an open Tempfile containing a transformed image in the given +format+.
   # All subclasses implement this method.
   #
-  # @raise [NotImplementedError]
-  #
-  # source://activestorage//lib/active_storage/transformers/transformer.rb#36
+  # pkg:gem/activestorage#lib/active_storage/transformers/transformer.rb:36
   def process(file, format:); end
 end
 
 # Raised when ActiveStorage::Blob#preview is called on a blob that isn't previewable.
 # Use ActiveStorage::Blob#previewable? to determine whether a blob is previewable.
 #
-# source://activestorage//lib/active_storage/errors.rb#13
+# pkg:gem/activestorage#lib/active_storage/errors.rb:13
 class ActiveStorage::UnpreviewableError < ::ActiveStorage::Error; end
 
 # Raised when ActiveStorage::Blob#representation is called on a blob that isn't representable.
 # Use ActiveStorage::Blob#representable? to determine whether a blob is representable.
 #
-# source://activestorage//lib/active_storage/errors.rb#17
+# pkg:gem/activestorage#lib/active_storage/errors.rb:17
 class ActiveStorage::UnrepresentableError < ::ActiveStorage::Error; end
 
-# source://activestorage//lib/active_storage/gem_version.rb#9
+# pkg:gem/activestorage#lib/active_storage/gem_version.rb:9
 module ActiveStorage::VERSION; end
 
-# source://activestorage//lib/active_storage/gem_version.rb#10
+# pkg:gem/activestorage#lib/active_storage/gem_version.rb:10
 ActiveStorage::VERSION::MAJOR = T.let(T.unsafe(nil), Integer)
 
-# source://activestorage//lib/active_storage/gem_version.rb#11
+# pkg:gem/activestorage#lib/active_storage/gem_version.rb:11
 ActiveStorage::VERSION::MINOR = T.let(T.unsafe(nil), Integer)
 
-# source://activestorage//lib/active_storage/gem_version.rb#13
+# pkg:gem/activestorage#lib/active_storage/gem_version.rb:13
 ActiveStorage::VERSION::PRE = T.let(T.unsafe(nil), String)
 
-# source://activestorage//lib/active_storage/gem_version.rb#15
+# pkg:gem/activestorage#lib/active_storage/gem_version.rb:15
 ActiveStorage::VERSION::STRING = T.let(T.unsafe(nil), String)
 
-# source://activestorage//lib/active_storage/gem_version.rb#12
+# pkg:gem/activestorage#lib/active_storage/gem_version.rb:12
 ActiveStorage::VERSION::TINY = T.let(T.unsafe(nil), Integer)
 
-# source://activestorage//lib/active_storage/vips.rb#21
+# pkg:gem/activestorage#lib/active_storage/vips.rb:21
 ActiveStorage::VIPS_AVAILABLE = T.let(T.unsafe(nil), FalseClass)
 
 class ActiveStorage::Variant
@@ -4326,14 +2590,14 @@ class ActiveStorage::Variant
   def initialize(blob, variation_or_variation_key); end
 
   def blob; end
-  def content_type(*_arg0, **_arg1, &_arg2); end
+  def content_type(*, **, &); end
   def destroy; end
   def download(&block); end
   def filename; end
   def image; end
   def key; end
   def processed; end
-  def service(*_arg0, **_arg1, &_arg2); end
+  def service(*, **, &); end
   def url(expires_in: T.unsafe(nil), disposition: T.unsafe(nil)); end
   def variation; end
 
@@ -4347,142 +2611,58 @@ class ActiveStorage::VariantRecord < ::ActiveStorage::Record
   include ::ActiveStorage::VariantRecord::GeneratedAttributeMethods
   include ::ActiveStorage::VariantRecord::GeneratedAssociationMethods
 
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
   def _run_commit_callbacks(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
   def _run_create_callbacks(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
   def _run_destroy_callbacks(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
   def _run_save_callbacks(&block); end
-
-  # source://activesupport/8.1.4.1/lib/active_support/callbacks.rb#915
   def _run_update_callbacks(&block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/autosave_association.rb#162
   def autosave_associated_records_for_blob(*args); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/autosave_association.rb#162
   def autosave_associated_records_for_image_attachment(*args); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/autosave_association.rb#162
   def autosave_associated_records_for_image_blob(*args); end
 
   class << self
-    # source://activerecord/8.1.4.1/lib/active_record/scoping/named.rb#174
-    def with_attached_image(*args, **_arg1); end
+    def with_attached_image(*args, **); end
 
     private
 
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr___callbacks; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr___callbacks=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr__reflections; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr__reflections=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr__validators; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr__validators=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_attachment_reflections; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_attachment_reflections=(new_value); end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#15
     def __class_attr_defined_enums; end
-
-    # source://activesupport/8.1.4.1/lib/active_support/class_attribute.rb#17
     def __class_attr_defined_enums=(new_value); end
   end
 end
 
 module ActiveStorage::VariantRecord::GeneratedAssociationMethods
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#104
   def blob; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#114
   def blob=(value); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/belongs_to.rb#170
   def blob_changed?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/belongs_to.rb#176
   def blob_previously_changed?; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#36
   def build_blob(*args, &block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#36
   def build_image_attachment(*args, &block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#36
   def build_image_blob(*args, &block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#42
   def create_blob(*args, &block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#48
   def create_blob!(*args, &block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#42
   def create_image_attachment(*args, &block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#48
   def create_image_attachment!(*args, &block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#42
   def create_image_blob(*args, &block); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#48
   def create_image_blob!(*args, &block); end
-
-  # source://activestorage//lib/active_storage/attached/model.rb#113
   def image; end
-
-  # source://activestorage//lib/active_storage/attached/model.rb#118
   def image=(attachable); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#104
   def image_attachment; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#114
   def image_attachment=(value); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#104
   def image_blob; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/association.rb#114
   def image_blob=(value); end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#19
   def reload_blob; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#19
   def reload_image_attachment; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#19
   def reload_image_blob; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#25
   def reset_blob; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#25
   def reset_image_attachment; end
-
-  # source://activerecord/8.1.4.1/lib/active_record/associations/builder/singular_association.rb#25
   def reset_image_blob; end
 end
 
@@ -4494,15 +2674,15 @@ class ActiveStorage::VariantWithRecord
   def initialize(blob, variation); end
 
   def blob; end
-  def content_type(*_arg0, **_arg1, &_arg2); end
+  def content_type(*, **, &); end
   def destroy; end
-  def download(*_arg0, **_arg1, &_arg2); end
+  def download(*, **, &); end
   def filename; end
   def image; end
-  def key(*_arg0, **_arg1, &_arg2); end
+  def key(*, **, &); end
   def processed; end
-  def service(*_arg0, **_arg1, &_arg2); end
-  def url(*_arg0, **_arg1, &_arg2); end
+  def service(*, **, &); end
+  def url(*, **, &); end
   def variation; end
 
   private

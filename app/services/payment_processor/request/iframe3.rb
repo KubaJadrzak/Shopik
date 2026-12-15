@@ -4,7 +4,6 @@
 module PaymentProcessor
   module Request
     class Iframe3 < Base
-
       # @override
       #: -> Symbol
       def method

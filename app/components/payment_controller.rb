@@ -19,7 +19,7 @@ module Components
     end
 
     # @override
-    #: { -> void } -> void
+    #: ?{ -> void } -> void
     def view_template(&)
       div(
         data:  {

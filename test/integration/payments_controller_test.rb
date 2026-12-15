@@ -122,7 +122,6 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_nil payment.espago_payment_token
   end
 
-
   test 'CREATE should initialize iframe3 payment when iframe3 payment method' do
     VCR.use_cassette('CREATE should initialize iframe3 payment when iframe3 payment method') do
       post payments_path, params: {
@@ -366,5 +365,4 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     @order ||= user.orders.first #: Order?
     @order #: as !nil
   end
-
 end

@@ -39,5 +39,4 @@ class Components::Base < Phlex::Stimulus::Components::Base
       super
     end
   end
-
 end

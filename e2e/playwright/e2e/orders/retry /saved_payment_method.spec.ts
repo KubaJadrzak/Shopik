@@ -19,7 +19,6 @@ test.describe('Order Retry with Saved Payment Method', () => {
     await page.goto(`/orders/${orderNumber}`)
     await page.getByText('Retry Payment').click()
 
-
     await withSavedPaymentMethod(page)
 
     await iframeSuccess(page)
@@ -41,5 +40,4 @@ test.describe('Order Retry with Saved Payment Method', () => {
     await expect(page.getByText('Payment rejected!')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText(orderNumber)).toBeVisible()
   })
-
 })

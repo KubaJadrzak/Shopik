@@ -88,7 +88,7 @@ Controllers raise domain errors through helpers from `app/controllers/concerns/e
 ## Conventions
 
 - **Sorbet:** almost every file in `app/` is `# typed: strict`.
-  - Write signatures as RBS comments (`--enable-experimental-rbs-comments`): `#: (String) -> void` on the line above a method, and `#: Type` after an assignment to type an ivar. Don't use `sig {}`: mark abstract methods with a `# @abstract` comment and their implementations with `# @override`, above the `#:` signature.
+  - Write signatures as RBS comments (`--enable-experimental-rbs-comments`): `#: (String) -> void` on the line above a method, and `#: Type` after an assignment to type an ivar. Don't use `sig {}`: mark abstract methods with a `# @abstract` comment and their implementations with `# @override`, above the `#:` signature. An abstract method's body must be a bare super call: `def url = super`.
   - To narrow a nilable value, write `x = foo #: as !nil`, not `T.must`.
   - RBIs Tapioca cannot generate are written by hand in `sorbet/rbi/model/`, `sorbet/rbi/controllers/` and `sorbet/rbi/shims/`.
   - [sorbet/tapioca/compilers/phlex_controller.rb](sorbet/tapioca/compilers/phlex_controller.rb) patches the phlex-stimulus Tapioca compiler so it skips abstract components.

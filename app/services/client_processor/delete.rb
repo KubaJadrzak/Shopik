@@ -3,7 +3,6 @@
 
 module ClientProcessor
   class Delete
-
     #: (::SavedPaymentMethod) -> void
     def initialize(saved_payment_methods)
       @saved_payment_methods = saved_payment_methods

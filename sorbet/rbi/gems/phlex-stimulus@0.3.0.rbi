@@ -7,19 +7,8 @@
 
 # typed: true
 
-# source://phlex-stimulus//lib/phlex/stimulus/version.rb#4
-module Phlex
-  class << self
-    # source://phlex/2.4.3/lib/phlex.rb#33
-    def __expand_attribute_cache__(file_path); end
-
-    # source://phlex/2.4.3/lib/phlex.rb#41
-    def html(&block); end
-
-    # source://phlex/2.4.3/lib/phlex.rb#57
-    def svg(&block); end
-  end
-end
+# pkg:gem/phlex-stimulus#lib/phlex/stimulus/version.rb:4
+module Phlex; end
 
 class Phlex::HTML < Phlex::SGML
   include ActionView::Helpers::AssetUrlHelper
@@ -60,41 +49,40 @@ class Phlex::SGML
   def raw(content); end
 end
 
-# source://phlex-stimulus//lib/phlex/stimulus/version.rb#5
+# pkg:gem/phlex-stimulus#lib/phlex/stimulus/version.rb:5
 module Phlex::Stimulus; end
 
 # Contains Phlex on Rails base components
 #
-# source://phlex-stimulus//lib/phlex/stimulus/components.rb#6
+# pkg:gem/phlex-stimulus#lib/phlex/stimulus/components.rb:6
 module Phlex::Stimulus::Components; end
 
 # Abstract class for Phlex components that render HTML with better sorbet and stimulus support.
 #
 # @abstract
 #
-# source://phlex-stimulus//lib/phlex/stimulus/components/base.rb#9
+# pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/base.rb:8
 class Phlex::Stimulus::Components::Base < ::Phlex::HTML
+  abstract!
+
   # Converts a Ruby boolean to a boolean
   # value in HTML attributes.
   #
   # Returns `"true"` for a truthy value, otherwise `nil`.
   #
-  # : (bool) -> String?
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/base.rb#45
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/base.rb:48
+  sig { params(val: T::Boolean).returns(T.nilable(::String)) }
   def attrbool(val); end
 
   # Merges the given list of class names (with optional nils)
   # into a single class string separated by spaces.
   #
-  # : (*String?) -> String
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/base.rb#65
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/base.rb:68
+  sig { params(args: T.nilable(::String)).returns(::String) }
   def class_list(*args); end
 
-  # : (Array[String?]) -> String
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/base.rb#78
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/base.rb:81
+  sig { params(args: T::Array[T.nilable(::String)]).returns(::String) }
   def class_list!(args); end
 
   # Constructs a Stimulus event hook string
@@ -102,54 +90,45 @@ class Phlex::Stimulus::Components::Base < ::Phlex::HTML
   #
   #     event('click', 'summary#redirect') #=> "click->summary#redirect"
   #
-  # : (String, String) -> String
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/base.rb#35
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/base.rb:38
+  sig { params(event_name: ::String, full_action_name: ::String).returns(::String) }
   def event(event_name, full_action_name); end
 
-  # source://phlex-stimulus//lib/phlex/stimulus/components/base.rb#22
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/base.rb:25
   def h; end
 
-  # : (String) -> bool
-  #
-  # @return [Boolean]
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/base.rb#96
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/base.rb:99
+  sig { params(path: ::String).returns(T::Boolean) }
   def image_exists?(path); end
 
-  # : -> String
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/base.rb#25
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/base.rb:28
+  sig { returns(::String) }
   def inspect; end
 
   # Merges the given list of hashes (with optional nils)
   # into a single hash.
   #
-  # : [K, V] (*Hash[K, V]?) -> Hash[K, V]
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/base.rb#89
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/base.rb:92
+  sig do
+    type_parameters(:K, :V)
+      .params(
+        hashes: T.nilable(T::Hash[T.type_parameter(:K), T.type_parameter(:V)])
+      ).returns(T::Hash[T.type_parameter(:K), T.type_parameter(:V)])
+  end
   def merge(*hashes); end
 
   # Output a single newline character.
   # If a block is given, a space will be output before and after the block.
   #
-  # : ?{ -> void } -> void
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/base.rb#53
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/base.rb:56
+  sig { params(block: T.nilable(T.proc.void)).void }
   def newline(&block); end
 
-  # Merges the given list of class names (with optional nils)
-  # into a single class string separated by spaces.
-  #
-  # : (*String?) -> String
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/base.rb#65
-  def strlist(*args); end
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/base.rb:85
+  def strlist(*args, **, &blk); end
 
-  # : (Array[String?]) -> String
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/base.rb#78
-  def strlist!(args); end
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/base.rb:86
+  def strlist!(*args, **, &blk); end
 
   class << self
     # Constructs a Stimulus event hook string
@@ -157,9 +136,8 @@ class Phlex::Stimulus::Components::Base < ::Phlex::HTML
     #
     #     event('click', 'summary#redirect') #=> "click->summary#redirect"
     #
-    # : (String, String) -> String
-    #
-    # source://phlex-stimulus//lib/phlex/stimulus/components/base.rb#17
+    # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/base.rb:20
+    sig { params(event_name: ::String, full_action_name: ::String).returns(::String) }
     def event(event_name, full_action_name); end
   end
 end
@@ -169,16 +147,18 @@ end
 #
 # @abstract
 #
-# source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#10
+# pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:9
 class Phlex::Stimulus::Components::Controller < ::Phlex::Stimulus::Components::Base
-  # : -> String
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#255
+  abstract!
+
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:258
+  sig { returns(::String) }
   def controller_name; end
 
-  # : ?{ -> void } -> void
+  # @overridable
   #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#261
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:264
+  sig { overridable.params(block: T.nilable(T.proc.void)).void }
   def view_template(&block); end
 
   class << self
@@ -189,14 +169,17 @@ class Phlex::Stimulus::Components::Controller < ::Phlex::Stimulus::Components::B
     #       param :title, optional: true
     #     end
     #
-    # : (Symbol) ?{ [self: ActionDefinition] -> void } -> void
-    #
-    # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#169
+    # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:172
+    sig do
+      params(
+        name: ::Symbol,
+        block: T.nilable(T.proc.bind(::Phlex::Stimulus::Components::Controller::ActionDefinition).void)
+      ).void
+    end
     def action(name, &block); end
 
-    # : -> Array[ActionDefinition]
-    #
-    # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#116
+    # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:119
+    sig { returns(T::Array[::Phlex::Stimulus::Components::Controller::ActionDefinition]) }
     def action_defs; end
 
     # Register actions that exist on the Stimulus controller.
@@ -204,36 +187,31 @@ class Phlex::Stimulus::Components::Controller < ::Phlex::Stimulus::Components::B
     #
     #     actions :foo, :bar
     #
-    # : (*Symbol) -> void
-    #
-    # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#207
+    # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:210
+    sig { params(actions: ::Symbol).void }
     def actions(*actions); end
 
     # Name of the Stimulus controller
     #
-    # : String
-    #
-    # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#104
+    # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:107
+    sig { returns(::String) }
     def controller_name; end
 
     # Name of the Stimulus controller
     #
-    # : String
-    #
-    # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#104
-    def controller_name=(_arg0); end
+    # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:107
+    sig { params(controller_name: ::String).returns(::String) }
+    def controller_name=(controller_name); end
 
-    # : -> String
-    #
-    # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#107
+    # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:110
+    sig { returns(::String) }
     def controller_path; end
 
     # Returns the full name of the data attribute for the controller's targets
     # eg. `"data-summary-target"`
     #
-    # : -> String
-    #
-    # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#157
+    # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:160
+    sig { returns(::String) }
     def data_target_key; end
 
     # Constructs a Stimulus dispatched event name
@@ -241,9 +219,8 @@ class Phlex::Stimulus::Components::Controller < ::Phlex::Stimulus::Components::B
     #
     #     SummaryController.dispatched('ready') #=> "summary:ready"
     #
-    # : (String) -> String
-    #
-    # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#141
+    # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:144
+    sig { params(event_name: ::String).returns(::String) }
     def dispatched(event_name); end
 
     # Constructs a Stimulus action parameter name
@@ -251,145 +228,133 @@ class Phlex::Stimulus::Components::Controller < ::Phlex::Stimulus::Components::B
     #
     #     SummaryController.param('id') #=> "summary-id-param"
     #
-    # : (String) -> String
-    #
-    # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#131
+    # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:134
+    sig { params(param_name: ::String).returns(::String) }
     def param(param_name); end
 
-    # : -> Array[TargetDefinition]
-    #
-    # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#121
+    # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:124
+    sig { returns(T::Array[::Phlex::Stimulus::Components::Controller::TargetDefinition]) }
     def target_defs; end
 
     # Returns the name of the data attribute for the controller's targets without the initial `"data-"`
     # eg. `"summary-target"`
     #
-    # : -> String
-    #
-    # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#149
+    # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:152
+    sig { returns(::String) }
     def target_key; end
 
     # Register targets that exist on the Stimulus controller.
     # Will define typed getter methods for each target.
     #
-    # : (*Symbol) -> void
-    #
-    # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#231
+    # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:234
+    sig { params(targets: ::Symbol).void }
     def targets(*targets); end
   end
 end
 
-# source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#11
+# pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:14
 class Phlex::Stimulus::Components::Controller::ActionDefinition
-  # : (component: singleton(Controller), action_name: String, ?params: Array[ActionParamDefinition]) -> void
-  #
-  # @return [ActionDefinition] a new instance of ActionDefinition
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#20
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:23
+  sig do
+    params(
+      component: T.class_of(Phlex::Stimulus::Components::Controller),
+      action_name: ::String,
+      params: T::Array[::Phlex::Stimulus::Components::Controller::ActionParamDefinition]
+    ).void
+  end
   def initialize(component:, action_name:, params: T.unsafe(nil)); end
 
-  # : String
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#15
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:18
+  sig { returns(::String) }
   def action_name; end
 
-  # : singleton(Controller)
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#13
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:16
+  sig { returns(T.class_of(Phlex::Stimulus::Components::Controller)) }
   def component; end
 
-  # : -> String
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#27
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:30
+  sig { returns(::String) }
   def full_name; end
 
   # Define a new parameter for the controller action.
   #
-  # : (Symbol, ?optional: bool) -> ActionParamDefinition
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#49
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:52
+  sig do
+    params(
+      name: ::Symbol,
+      optional: T::Boolean
+    ).returns(::Phlex::Stimulus::Components::Controller::ActionParamDefinition)
+  end
   def param(name, optional: T.unsafe(nil)); end
 
-  # : Array[ActionParamDefinition]
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#17
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:20
+  sig { returns(T::Array[::Phlex::Stimulus::Components::Controller::ActionParamDefinition]) }
   def params; end
 
-  # : -> String
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#37
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:40
+  sig { returns(::String) }
   def ruby_action_method_name; end
 
-  # : -> String
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#32
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:35
+  sig { returns(::String) }
   def ruby_name; end
 
-  # : -> String
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#42
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:45
+  sig { returns(::String) }
   def ruby_on_method_name; end
 end
 
-# source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#56
+# pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:59
 class Phlex::Stimulus::Components::Controller::ActionParamDefinition
-  # : (action: ActionDefinition, param_name: String, ?optional: bool) -> void
-  #
-  # @return [ActionParamDefinition] a new instance of ActionParamDefinition
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#65
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:68
+  sig do
+    params(
+      action: ::Phlex::Stimulus::Components::Controller::ActionDefinition,
+      param_name: ::String,
+      optional: T::Boolean
+    ).void
+  end
   def initialize(action:, param_name:, optional: T.unsafe(nil)); end
 
-  # : ActionDefinition
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#58
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:61
+  sig { returns(::Phlex::Stimulus::Components::Controller::ActionDefinition) }
   def action; end
 
-  # : bool
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#62
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:65
+  sig { returns(T::Boolean) }
   def optional; end
 
-  # : String
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#60
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:63
+  sig { returns(::String) }
   def param_name; end
 end
 
-# source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#72
+# pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:75
 class Phlex::Stimulus::Components::Controller::TargetDefinition
-  # : (component: singleton(Controller), target_name: String) -> void
-  #
-  # @return [TargetDefinition] a new instance of TargetDefinition
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#79
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:82
+  sig { params(component: T.class_of(Phlex::Stimulus::Components::Controller), target_name: ::String).void }
   def initialize(component:, target_name:); end
 
-  # : singleton(Controller)
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#74
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:77
+  sig { returns(T.class_of(Phlex::Stimulus::Components::Controller)) }
   def component; end
 
-  # : -> String
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#85
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:88
+  sig { returns(::String) }
   def ruby_name; end
 
-  # : -> String
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#95
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:98
+  sig { returns(::String) }
   def ruby_target_anchor_method_name; end
 
-  # : -> String
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#90
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:93
+  sig { returns(::String) }
   def ruby_target_method_name; end
 
-  # : String
-  #
-  # source://phlex-stimulus//lib/phlex/stimulus/components/controller.rb#76
+  # pkg:gem/phlex-stimulus#lib/phlex/stimulus/components/controller.rb:79
+  sig { returns(::String) }
   def target_name; end
 end
 
-# source://phlex-stimulus//lib/phlex/stimulus/version.rb#6
+# pkg:gem/phlex-stimulus#lib/phlex/stimulus/version.rb:6
 Phlex::Stimulus::VERSION = T.let(T.unsafe(nil), String)

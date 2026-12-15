@@ -15,14 +15,6 @@ AllCops:
     - "**/*.rbi"
     - sorbet/**/*
 
-Layout/EmptyLines:
-  Enabled: false
-Layout/EmptyLinesAroundBlockBody:
-  Enabled: false
-Layout/EmptyLinesAroundClassBody:
-  Enabled: false
-Layout/EmptyLinesAroundModuleBody:
-  Enabled: false
 Layout/EmptyLinesAroundExceptionHandlingKeywords:
   Enabled: false
 Layout/LeadingCommentSpace:
@@ -69,7 +61,7 @@ Metrics/PerceivedComplexity:
 
 Style/Send:
   Enabled: false
-Style/Documentation: 
+Style/Documentation:
   Enabled: false
 Style/ArrayCoercion:
   Enabled: false
@@ -142,8 +134,6 @@ Layout/EmptyLinesAroundAttributeAccessor:
   Enabled: false
 Style/IfUnlessModifier:
   Enabled: false
-Layout/EmptyLinesAroundMethodBody:
-  Enabled: false
 Naming/AccessorMethodName:
   Enabled: false
 Style/CommentedKeyword:
@@ -177,3 +167,11 @@ Style/MethodCalledOnDoEndBlock:
   Enabled: false
 Lint/SuppressedException:
   Enabled: false
+Lint/UselessMethodDefinition:
+  Enabled: false
+Style/OneClassPerFile:
+  Exclude:
+    - config/initializers/phlex.rb
+Security/Eval:
+  Exclude:
+    - e2e/playwright/app_commands/eval.rb
