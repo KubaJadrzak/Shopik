@@ -37,6 +37,7 @@ group :development, :test do
 
   # Static analysis for security vulnerabilities [https://brakemanscanner.org/]
   gem 'brakeman', require: false
+  gem 'bundler-audit', require: false
 
   gem 'rubocop', require: false
 
@@ -60,6 +61,7 @@ end
 
 group :test do
   gem 'database_cleaner-active_record'
+  gem 'simplecov', require: false
 end
 
 gem 'devise', '~> 5.0'

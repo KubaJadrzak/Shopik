@@ -36,7 +36,7 @@ While a payment is `executed`, the order can be cancelled, which reverses the pa
 - Sidekiq and sidekiq-scheduler, on Redis
 - Sorbet with Tapioca, with signatures written as RBS comments
 - Minitest with VCR cassettes, and Playwright end-to-end tests against the real Espago sandbox
-- GitHub Actions running RuboCop, Sorbet, Minitest and Playwright
+- GitHub Actions running RuboCop and Sorbet, Minitest with SimpleCov coverage, Playwright, and vulnerability scans
 
 ## Requirements
 
@@ -130,7 +130,7 @@ You don't need a tunnel to try the app. Without webhooks, Shopik asks Espago for
 bin/test
 ```
 
-Controller (integration) and job tests. Espago responses are replayed from VCR cassettes in `test/cassettes/`, and WebMock blocks any other HTTP request. Recording a new cassette needs real Espago sandbox credentials.
+Controller (integration) and job tests. Espago responses are replayed from VCR cassettes in `test/cassettes/`, and WebMock blocks any other HTTP request. Recording a new cassette needs real Espago sandbox credentials. SimpleCov writes a line and branch coverage report to `coverage/index.html`.
 
 ### Playwright
 
@@ -154,6 +154,14 @@ The end-to-end specs pay through the real Espago sandbox, so they need `.env.tes
 | `bin/types` | Regenerates RBI files with Tapioca, after you add gems or change models |
 | `npx tsc -p tsconfig.json` | Type-checks TypeScript |
 | `npx eslint .` | Lints TypeScript |
-| `bundle exec brakeman` | Scans for security issues |
+| `bundle exec brakeman` | Scans the code for security issues |
+| `bundle exec bundler-audit check --update` | Checks gems for known vulnerabilities |
+| `yarn audit` | Checks JS packages for known vulnerabilities |
 
-CI (GitHub Actions) runs RuboCop, Sorbet, Minitest and Playwright on every push and pull request. It needs a `RAILS_MASTER_KEY` secret to decrypt the credentials.
+CI (GitHub Actions) runs three jobs in parallel on every push and pull request:
+
+- `typecheck_and_lint`: RuboCop and Sorbet
+- `tests`: Minitest, then Playwright. The job summary shows the coverage, and the full report is uploaded as the `coverage` artifact.
+- `vulnerability_check`: Brakeman, bundler-audit and `yarn audit`, which fails only on high or critical advisories
+
+It needs a `RAILS_MASTER_KEY` secret, matching `config/master.key`, to decrypt the credentials.

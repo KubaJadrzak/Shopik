@@ -1,6 +1,13 @@
 # frozen_string_literal: true
 # typed: strict
 
+require 'simplecov'
+SimpleCov.start('rails') do |config|
+  config.enable_coverage(:branch)
+  config.group('Components', 'app/components')
+  config.group('Services', 'app/services')
+end
+
 ENV['RAILS_ENV'] ||= 'test'
 require_relative '../config/environment'
 require 'rails/test_help'
