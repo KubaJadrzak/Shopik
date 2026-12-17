@@ -883,8 +883,8 @@ class EspagoClient::Request::Base
   sig { returns(RequestBody) }
   def body; end
 
-  # pkg:gem/espago_client#lib/espago_client/request/base.rb:29
-  sig { returns(EspagoClient::Response[ResponseBody]) }
+  # pkg:gem/espago_client#lib/espago_client/request/base.rb:31
+  sig { returns(T.self_type) }
   def call; end
 
   # pkg:gem/espago_client#lib/espago_client/request/base.rb:17
@@ -893,25 +893,33 @@ class EspagoClient::Request::Base
 
   # @abstract
   #
-  # pkg:gem/espago_client#lib/espago_client/request/base.rb:36
+  # pkg:gem/espago_client#lib/espago_client/request/base.rb:53
   sig { abstract.returns(::Symbol) }
   def http_method; end
 
   # @abstract
   #
-  # pkg:gem/espago_client#lib/espago_client/request/base.rb:44
+  # pkg:gem/espago_client#lib/espago_client/request/base.rb:61
   sig { abstract.params(raw_body: ::String).returns(ResponseBody) }
   def parse_body(raw_body); end
 
   # @abstract
   #
-  # pkg:gem/espago_client#lib/espago_client/request/base.rb:40
+  # pkg:gem/espago_client#lib/espago_client/request/base.rb:57
   sig { abstract.returns(::String) }
   def path; end
 
-  private
+  # pkg:gem/espago_client#lib/espago_client/request/base.rb:41
+  sig { returns(EspagoClient::Response[ResponseBody]) }
+  def response; end
 
   # pkg:gem/espago_client#lib/espago_client/request/base.rb:49
+  sig { returns(T::Boolean) }
+  def sent?; end
+
+  private
+
+  # pkg:gem/espago_client#lib/espago_client/request/base.rb:66
   sig { params(name: ::Symbol, value: ::String).returns(::String) }
   def path_segment(name, value); end
 end

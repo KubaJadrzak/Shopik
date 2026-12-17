@@ -14,7 +14,7 @@ module Processor
         response = EspagoClient::Request::DeleteClient.new(
           env:       Shopik.espago_env,
           client_id: @card.espago_client_id,
-        ).call
+        ).call.response
 
         StateManager.new(@card, response).process
 
