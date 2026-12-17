@@ -1921,13 +1921,93 @@ class EspagoClient::Request::Base
   def path_segment(name, value); end
 end
 
+# @abstract
+#
+# pkg:gem/espago_client#lib/espago_client/request/base/delete.rb:6
+class EspagoClient::Request::Base::Delete < ::EspagoClient::Request::Base
+  extend T::Generic
+
+  abstract!
+
+  RequestBody = type_member { { fixed: NilClass } }
+  ResponseBody = type_member
+
+  # pkg:gem/espago_client#lib/espago_client/request/base/delete.rb:15
+  sig { params(env: ::EspagoClient::Env).void }
+  def initialize(env:); end
+
+  # @override
+  #
+  # pkg:gem/espago_client#lib/espago_client/request/base/delete.rb:21
+  sig { override.returns(::Symbol) }
+  def http_method; end
+end
+
+# @abstract
+#
+# pkg:gem/espago_client#lib/espago_client/request/base/get.rb:6
+class EspagoClient::Request::Base::Get < ::EspagoClient::Request::Base
+  extend T::Generic
+
+  abstract!
+
+  RequestBody = type_member { { fixed: NilClass } }
+  ResponseBody = type_member
+
+  # pkg:gem/espago_client#lib/espago_client/request/base/get.rb:15
+  sig { params(env: ::EspagoClient::Env).void }
+  def initialize(env:); end
+
+  # @override
+  #
+  # pkg:gem/espago_client#lib/espago_client/request/base/get.rb:21
+  sig { override.returns(::Symbol) }
+  def http_method; end
+end
+
+# @abstract
+#
+# pkg:gem/espago_client#lib/espago_client/request/base/post.rb:6
+class EspagoClient::Request::Base::Post < ::EspagoClient::Request::Base
+  extend T::Generic
+
+  abstract!
+
+  RequestBody = type_member { { upper: T.nilable(::Shale::Mapper) } }
+  ResponseBody = type_member
+
+  # @override
+  #
+  # pkg:gem/espago_client#lib/espago_client/request/base/post.rb:16
+  sig { override.returns(::Symbol) }
+  def http_method; end
+end
+
+# @abstract
+#
+# pkg:gem/espago_client#lib/espago_client/request/base/put.rb:6
+class EspagoClient::Request::Base::Put < ::EspagoClient::Request::Base
+  extend T::Generic
+
+  abstract!
+
+  RequestBody = type_member { { upper: T.nilable(::Shale::Mapper) } }
+  ResponseBody = type_member
+
+  # @override
+  #
+  # pkg:gem/espago_client#lib/espago_client/request/base/put.rb:16
+  sig { override.returns(::Symbol) }
+  def http_method; end
+end
+
 # pkg:gem/espago_client#lib/espago_client/request/charge/create.rb:6
 module EspagoClient::Request::Charge; end
 
 # Without a block Espago captures the whole preauthorized amount.
 #
 # pkg:gem/espago_client#lib/espago_client/request/charge/complete.rb:8
-class EspagoClient::Request::Charge::Complete < ::EspagoClient::Request::PostBase
+class EspagoClient::Request::Charge::Complete < ::EspagoClient::Request::Base::Post
   extend T::Generic
 
   RequestBody = type_member { { fixed: T.nilable(::EspagoClient::Request::Charge::Complete::Body) } }
@@ -1980,7 +2060,7 @@ end
 # POST /api/charges
 #
 # pkg:gem/espago_client#lib/espago_client/request/charge/create.rb:8
-class EspagoClient::Request::Charge::Create < ::EspagoClient::Request::PostBase
+class EspagoClient::Request::Charge::Create < ::EspagoClient::Request::Base::Post
   extend T::Generic
 
   RequestBody = type_member { { fixed: EspagoClient::Request::Charge::Create::Body } }
@@ -2218,7 +2298,7 @@ class EspagoClient::Request::Charge::Create::Body < ::Shale::Mapper
 end
 
 # pkg:gem/espago_client#lib/espago_client/request/charge/decide_dcc.rb:7
-class EspagoClient::Request::Charge::DecideDcc < ::EspagoClient::Request::PostBase
+class EspagoClient::Request::Charge::DecideDcc < ::EspagoClient::Request::Base::Post
   extend T::Generic
 
   RequestBody = type_member { { fixed: EspagoClient::Request::Charge::DecideDcc::Body } }
@@ -2267,7 +2347,7 @@ end
 # Espago discards only a charge in state new, dcc_decision or tds_redirected.
 #
 # pkg:gem/espago_client#lib/espago_client/request/charge/discard.rb:8
-class EspagoClient::Request::Charge::Discard < ::EspagoClient::Request::PostBase
+class EspagoClient::Request::Charge::Discard < ::EspagoClient::Request::Base::Post
   extend T::Generic
 
   RequestBody = type_member { { fixed: NilClass } }
@@ -2293,7 +2373,7 @@ end
 # GET /api/charges/:id
 #
 # pkg:gem/espago_client#lib/espago_client/request/charge/get.rb:8
-class EspagoClient::Request::Charge::Get < ::EspagoClient::Request::GetBase
+class EspagoClient::Request::Charge::Get < ::EspagoClient::Request::Base::Get
   extend T::Generic
 
   RequestBody = type_member { { fixed: NilClass } }
@@ -2319,7 +2399,7 @@ end
 # Espago answers 404 with an empty body when no charge has the external_id.
 #
 # pkg:gem/espago_client#lib/espago_client/request/charge/get_by_external_id.rb:8
-class EspagoClient::Request::Charge::GetByExternalId < ::EspagoClient::Request::GetBase
+class EspagoClient::Request::Charge::GetByExternalId < ::EspagoClient::Request::Base::Get
   extend T::Generic
 
   RequestBody = type_member { { fixed: NilClass } }
@@ -2345,7 +2425,7 @@ end
 # POST /api/charges/init, which starts an iFrame 3.0 payment and returns its payment_token.
 #
 # pkg:gem/espago_client#lib/espago_client/request/charge/init.rb:8
-class EspagoClient::Request::Charge::Init < ::EspagoClient::Request::PostBase
+class EspagoClient::Request::Charge::Init < ::EspagoClient::Request::Base::Post
   extend T::Generic
 
   RequestBody = type_member { { fixed: EspagoClient::Request::Charge::Init::Body } }
@@ -2611,7 +2691,7 @@ end
 # Espago puts 25 charges on a page unless per says otherwise.
 #
 # pkg:gem/espago_client#lib/espago_client/request/charge/list.rb:8
-class EspagoClient::Request::Charge::List < ::EspagoClient::Request::GetBase
+class EspagoClient::Request::Charge::List < ::EspagoClient::Request::Base::Get
   extend T::Generic
 
   RequestBody = type_member { { fixed: NilClass } }
@@ -2650,7 +2730,7 @@ end
 # POST /api/charges/:id/refund. Without a block it refunds the whole amount and sends no body.
 #
 # pkg:gem/espago_client#lib/espago_client/request/charge/refund.rb:8
-class EspagoClient::Request::Charge::Refund < ::EspagoClient::Request::PostBase
+class EspagoClient::Request::Charge::Refund < ::EspagoClient::Request::Base::Post
   extend T::Generic
 
   RequestBody = type_member { { fixed: T.nilable(::EspagoClient::Request::Charge::Refund::Body) } }
@@ -2711,7 +2791,7 @@ end
 # POST /api/secure_web_page_register, which returns the redirect_url of a Secure Web Page payment.
 #
 # pkg:gem/espago_client#lib/espago_client/request/charge/register_secure_web_page.rb:8
-class EspagoClient::Request::Charge::RegisterSecureWebPage < ::EspagoClient::Request::PostBase
+class EspagoClient::Request::Charge::RegisterSecureWebPage < ::EspagoClient::Request::Base::Post
   extend T::Generic
 
   RequestBody = type_member { { fixed: EspagoClient::Request::Charge::RegisterSecureWebPage::Body } }
@@ -2993,7 +3073,7 @@ end
 # DELETE /api/charges/:id, which reverses an unsettled charge in full.
 #
 # pkg:gem/espago_client#lib/espago_client/request/charge/reverse.rb:8
-class EspagoClient::Request::Charge::Reverse < ::EspagoClient::Request::DeleteBase
+class EspagoClient::Request::Charge::Reverse < ::EspagoClient::Request::Base::Delete
   extend T::Generic
 
   RequestBody = type_member { { fixed: NilClass } }
@@ -3022,7 +3102,7 @@ module EspagoClient::Request::Client; end
 # Espago reserves and releases a small amount to check the stored card. The result is in card.authorized.
 #
 # pkg:gem/espago_client#lib/espago_client/request/client/authorize.rb:8
-class EspagoClient::Request::Client::Authorize < ::EspagoClient::Request::PostBase
+class EspagoClient::Request::Client::Authorize < ::EspagoClient::Request::Base::Post
   extend T::Generic
 
   RequestBody = type_member { { fixed: NilClass } }
@@ -3048,7 +3128,7 @@ end
 # Fills card_type, country, currency and bank of the client's card. Espago enables it per merchant account and answers 403 otherwise.
 #
 # pkg:gem/espago_client#lib/espago_client/request/client/check_card.rb:8
-class EspagoClient::Request::Client::CheckCard < ::EspagoClient::Request::PostBase
+class EspagoClient::Request::Client::CheckCard < ::EspagoClient::Request::Base::Post
   extend T::Generic
 
   RequestBody = type_member { { fixed: NilClass } }
@@ -3074,7 +3154,7 @@ end
 # POST /api/clients
 #
 # pkg:gem/espago_client#lib/espago_client/request/client/create.rb:8
-class EspagoClient::Request::Client::Create < ::EspagoClient::Request::PostBase
+class EspagoClient::Request::Client::Create < ::EspagoClient::Request::Base::Post
   extend T::Generic
 
   RequestBody = type_member { { fixed: EspagoClient::Request::Client::Create::Body } }
@@ -3190,7 +3270,7 @@ end
 # POST /api/clients/card_page
 #
 # pkg:gem/espago_client#lib/espago_client/request/client/create_card_page.rb:8
-class EspagoClient::Request::Client::CreateCardPage < ::EspagoClient::Request::PostBase
+class EspagoClient::Request::Client::CreateCardPage < ::EspagoClient::Request::Base::Post
   extend T::Generic
 
   RequestBody = type_member { { fixed: EspagoClient::Request::Client::CreateCardPage::Body } }
@@ -3290,7 +3370,7 @@ end
 # DELETE /api/clients/:id. Espago answers 204, so the response body is always nil.
 #
 # pkg:gem/espago_client#lib/espago_client/request/client/delete.rb:8
-class EspagoClient::Request::Client::Delete < ::EspagoClient::Request::DeleteBase
+class EspagoClient::Request::Client::Delete < ::EspagoClient::Request::Base::Delete
   extend T::Generic
 
   RequestBody = type_member { { fixed: NilClass } }
@@ -3316,7 +3396,7 @@ end
 # GET /api/clients/:id
 #
 # pkg:gem/espago_client#lib/espago_client/request/client/get.rb:8
-class EspagoClient::Request::Client::Get < ::EspagoClient::Request::GetBase
+class EspagoClient::Request::Client::Get < ::EspagoClient::Request::Base::Get
   extend T::Generic
 
   RequestBody = type_member { { fixed: NilClass } }
@@ -3342,7 +3422,7 @@ end
 # GET /api/clients
 #
 # pkg:gem/espago_client#lib/espago_client/request/client/list.rb:8
-class EspagoClient::Request::Client::List < ::EspagoClient::Request::GetBase
+class EspagoClient::Request::Client::List < ::EspagoClient::Request::Base::Get
   extend T::Generic
 
   RequestBody = type_member { { fixed: NilClass } }
@@ -3374,7 +3454,7 @@ end
 # Espago replaces raw card data whole, so a new card needs all six CardData fields even if only one changed.
 #
 # pkg:gem/espago_client#lib/espago_client/request/client/update.rb:8
-class EspagoClient::Request::Client::Update < ::EspagoClient::Request::PutBase
+class EspagoClient::Request::Client::Update < ::EspagoClient::Request::Base::Put
   extend T::Generic
 
   RequestBody = type_member { { fixed: EspagoClient::Request::Client::Create::Body } }
@@ -3403,52 +3483,8 @@ class EspagoClient::Request::Client::Update < ::EspagoClient::Request::PutBase
   def path; end
 end
 
-# @abstract
-#
-# pkg:gem/espago_client#lib/espago_client/request/delete_base.rb:6
-class EspagoClient::Request::DeleteBase < ::EspagoClient::Request::Base
-  extend T::Generic
-
-  abstract!
-
-  RequestBody = type_member { { fixed: NilClass } }
-  ResponseBody = type_member
-
-  # pkg:gem/espago_client#lib/espago_client/request/delete_base.rb:15
-  sig { params(env: ::EspagoClient::Env).void }
-  def initialize(env:); end
-
-  # @override
-  #
-  # pkg:gem/espago_client#lib/espago_client/request/delete_base.rb:21
-  sig { override.returns(::Symbol) }
-  def http_method; end
-end
-
-# @abstract
-#
-# pkg:gem/espago_client#lib/espago_client/request/get_base.rb:6
-class EspagoClient::Request::GetBase < ::EspagoClient::Request::Base
-  extend T::Generic
-
-  abstract!
-
-  RequestBody = type_member { { fixed: NilClass } }
-  ResponseBody = type_member
-
-  # pkg:gem/espago_client#lib/espago_client/request/get_base.rb:15
-  sig { params(env: ::EspagoClient::Env).void }
-  def initialize(env:); end
-
-  # @override
-  #
-  # pkg:gem/espago_client#lib/espago_client/request/get_base.rb:21
-  sig { override.returns(::Symbol) }
-  def http_method; end
-end
-
 # pkg:gem/espago_client#lib/espago_client/request/get_dcc_rates.rb:6
-class EspagoClient::Request::GetDccRates < ::EspagoClient::Request::GetBase
+class EspagoClient::Request::GetDccRates < ::EspagoClient::Request::Base::Get
   extend T::Generic
 
   RequestBody = type_member { { fixed: NilClass } }
@@ -3467,49 +3503,13 @@ class EspagoClient::Request::GetDccRates < ::EspagoClient::Request::GetBase
   def path; end
 end
 
-# @abstract
-#
-# pkg:gem/espago_client#lib/espago_client/request/post_base.rb:6
-class EspagoClient::Request::PostBase < ::EspagoClient::Request::Base
-  extend T::Generic
-
-  abstract!
-
-  RequestBody = type_member { { upper: T.nilable(::Shale::Mapper) } }
-  ResponseBody = type_member
-
-  # @override
-  #
-  # pkg:gem/espago_client#lib/espago_client/request/post_base.rb:16
-  sig { override.returns(::Symbol) }
-  def http_method; end
-end
-
-# @abstract
-#
-# pkg:gem/espago_client#lib/espago_client/request/put_base.rb:6
-class EspagoClient::Request::PutBase < ::EspagoClient::Request::Base
-  extend T::Generic
-
-  abstract!
-
-  RequestBody = type_member { { upper: T.nilable(::Shale::Mapper) } }
-  ResponseBody = type_member
-
-  # @override
-  #
-  # pkg:gem/espago_client#lib/espago_client/request/put_base.rb:16
-  sig { override.returns(::Symbol) }
-  def http_method; end
-end
-
 # pkg:gem/espago_client#lib/espago_client/request/refund/get.rb:6
 module EspagoClient::Request::Refund; end
 
 # Refunds money with no charge behind it. Espago answers a charge in state refund_executed or refund_rejected.
 #
 # pkg:gem/espago_client#lib/espago_client/request/refund/create.rb:8
-class EspagoClient::Request::Refund::Create < ::EspagoClient::Request::PostBase
+class EspagoClient::Request::Refund::Create < ::EspagoClient::Request::Base::Post
   extend T::Generic
 
   RequestBody = type_member { { fixed: EspagoClient::Request::Refund::Create::Body } }
@@ -3631,7 +3631,7 @@ end
 # GET /api/charges/:charge_id/refunds/:refund_id
 #
 # pkg:gem/espago_client#lib/espago_client/request/refund/get.rb:8
-class EspagoClient::Request::Refund::Get < ::EspagoClient::Request::GetBase
+class EspagoClient::Request::Refund::Get < ::EspagoClient::Request::Base::Get
   extend T::Generic
 
   RequestBody = type_member { { fixed: NilClass } }
@@ -3657,7 +3657,7 @@ end
 # Espago answers 404 with an empty body when no refund of the charge has the external id.
 #
 # pkg:gem/espago_client#lib/espago_client/request/refund/get_by_external_id.rb:8
-class EspagoClient::Request::Refund::GetByExternalId < ::EspagoClient::Request::GetBase
+class EspagoClient::Request::Refund::GetByExternalId < ::EspagoClient::Request::Base::Get
   extend T::Generic
 
   RequestBody = type_member { { fixed: NilClass } }
@@ -3683,7 +3683,7 @@ end
 # GET /api/charges/:charge_id/refunds
 #
 # pkg:gem/espago_client#lib/espago_client/request/refund/list.rb:8
-class EspagoClient::Request::Refund::List < ::EspagoClient::Request::GetBase
+class EspagoClient::Request::Refund::List < ::EspagoClient::Request::Base::Get
   extend T::Generic
 
   RequestBody = type_member { { fixed: NilClass } }
@@ -3722,7 +3722,7 @@ end
 # Espago takes only POST here, and answers 200 even to wrong credentials, so check the body's passed?.
 #
 # pkg:gem/espago_client#lib/espago_client/request/test_connection.rb:7
-class EspagoClient::Request::TestConnection < ::EspagoClient::Request::PostBase
+class EspagoClient::Request::TestConnection < ::EspagoClient::Request::Base::Post
   extend T::Generic
 
   RequestBody = type_member { { fixed: NilClass } }
@@ -3751,7 +3751,7 @@ module EspagoClient::Request::Token; end
 # Fills card_type, country, currency and bank of the token's card. Espago enables it per merchant account and answers 403 otherwise.
 #
 # pkg:gem/espago_client#lib/espago_client/request/token/check_card.rb:8
-class EspagoClient::Request::Token::CheckCard < ::EspagoClient::Request::PostBase
+class EspagoClient::Request::Token::CheckCard < ::EspagoClient::Request::Base::Post
   extend T::Generic
 
   RequestBody = type_member { { fixed: NilClass } }
