@@ -56,14 +56,14 @@ class PaymentsController < ApplicationController
   def reverse
     raise payment_error! unless @payment&.reversable?
 
-    handle_response('Cancellation', ::PaymentProcessor::Reverse.new(@payment).process)
+    handle_response('Cancellation', ::Processor::Charge::Reverse.new(@payment).process)
   end
 
   #: -> void
   def refund
     raise payment_error! unless @payment&.refundable?
 
-    handle_response('Return', ::PaymentProcessor::Refund.new(@payment).process)
+    handle_response('Return', ::Processor::Charge::Refund.new(@payment).process)
   end
 
   #: -> void

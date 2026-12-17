@@ -19,7 +19,7 @@ class SavedPaymentMethodsController < ApplicationController
   def destroy
     raise saved_payment_method_error! unless @saved_payment_method
 
-    response = ::ClientProcessor::Delete.new(@saved_payment_method).process
+    response = ::Processor::Client::Delete.new(@saved_payment_method).process
 
     raise saved_payment_method_error! unless response.success?
 

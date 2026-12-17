@@ -32,6 +32,7 @@ module Paymentable
     @amount = @order.total_price #: BigDecimal?
     @cof = set_cof #: Symbol?
     @payment_method = set_payment_method #: Symbol?
+    @espago_channel = set_espago_channel #: Symbol?
   end
 
   #: -> Symbol?
@@ -66,6 +67,18 @@ module Paymentable
     end
   end
 
+  #: -> Symbol?
+  def set_espago_channel
+    case @payment_method
+    when :iframe, :cit
+      :elavon_cc
+    when :google_pay
+      :elavon_google_pay
+    when :apple_pay
+      :elavon_apple_pay
+    end
+  end
+
   #: -> void
   def create_payment
     raise payment_error! unless @order
@@ -75,6 +88,7 @@ module Paymentable
       state:          'new',
       cof:            @cof,
       payment_method: @payment_method,
+      espago_channel: @espago_channel,
       currency:       'PLN',
       kind:           :sale,
     ) #: ::Payment?
@@ -86,7 +100,7 @@ module Paymentable
   def charge_payment
     raise payment_error! unless @payment
 
-    PaymentProcessor::Charge.new(
+    ::Processor::Charge::Create.new(
       payment:       @payment,
       payment_means: set_payment_means,
     ).process
@@ -149,7 +163,7 @@ module Paymentable
   def check_payment
     raise payment_error! unless @payment
 
-    PaymentProcessor::Check.new(@payment).process
+    ::Processor::Charge::Check.new(@payment).process
   end
 
   #: -> String

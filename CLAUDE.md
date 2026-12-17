@@ -35,7 +35,7 @@ This is a hobby project with no production data. Breaking and destructive change
 - `User` has many `SavedPaymentMethod`s. These are Espago clients in state `CIT Verified`.
 - `Payment` belongs to an `Order` and optionally to a `SavedPaymentMethod`. The payment page is `/payments/new?order_number=ord_…`.
 - Public IDs are prefixed UUIDs (`ord_`, `pay_`, `sav_`) returned by `to_param` and used in routes (`param: :uuid`). Code dispatches on the prefix:
-  - `BackRequestsProcessor#find_subject` checks `pay`/`sav` in the Espago `description` field.
+  - `Processor::BackRequest::Create#find_subject` checks `pay`/`sav` in the Espago `description` field.
   - A `payment_method` param that starts with `cli` is an Espago client ID, which means a CIT payment.
 
 ### States
@@ -43,23 +43,23 @@ States are plain strings, not enums. [config/initializers/statuses.rb](config/in
 - Espago payment states are lowercase (`executed`, `rejected`, `tds_redirected` and so on). They are grouped into `SUCCESS_STATUSES`, `REJECTED_STATUSES`, `PENDING_STATUSES`, `UNCERTAIN_STATUSES` (transport errors) and `AWAITING_STATUSES` (pending + uncertain).
 - `ORDER_STATUS_MAP` translates a payment state into the order's human-readable state (`'Preparing for Shipment'`, `'Delivered'`, `'Payment Rejected'` and so on).
 
-Use these constants rather than writing literal state lists. The uncertain state names (`timeout`, `connection_failed`, `server_error` and so on) are the names of `EspagoClient::Response#error`, which `PaymentProcessor::StateManager` writes as the payment's state. A 4xx answer becomes `client_error`.
+Use these constants rather than writing literal state lists. The uncertain state names (`timeout`, `connection_failed`, `server_error` and so on) are the names of `EspagoClient::Response#error`, which `Processor::Charge::StateManager` writes as the payment's state. A 4xx answer becomes `client_error`.
 
 ### Payment flow (synchronous, inside the request)
-1. `PaymentsController` (using the `Paymentable` concern) creates a `Payment` in state `new` and calls `PaymentProcessor::Charge`.
-2. `Charge` maps `payment_method` to an `EspagoClient` request and its body fields: `EspagoClient::Request::CreateCharge` for `iframe` (card token), `cit` (client id), `google_pay` and `apple_pay`; `InitCharge` for `iframe3`; `RegisterSecureWebPage` for Secure Web Page.
+1. `PaymentsController` (using the `Paymentable` concern) creates a `Payment` in state `new` and calls `Processor::Charge::Create`. The payment stores its Espago channel in the `espago_channel` enum: `elavon_cc` for `iframe` and `cit`, `elavon_google_pay` and `elavon_apple_pay` for the wallets, none for `iframe3` and Secure Web Page, where the customer picks the method on Espago's page.
+2. `Create` maps `payment_method` to a builder in `Processor::Charge::RequestBuilder`, which builds the `EspagoClient` request of the same name from the payment: `CreateCharge` for `iframe` (card token), `cit` (client id), `google_pay` and `apple_pay`; `InitCharge` for `iframe3`; `RegisterSecureWebPage` for Secure Web Page. Builders subclass the abstract `RequestBuilder::Base` and implement `#build`.
 3. `#call` sends it with `Shopik.espago_env`, the `EspagoClient::Env` built in [config/initializers/espago_client.rb](config/initializers/espago_client.rb) from `ESPAGO_BASE_URL` and the `espago:` credentials. The gem never raises for what happens on the wire: the `EspagoClient::Response` is exactly one of `success?` (2xx, `body` is an `EspagoClient::Model::Charge`), `failure?` (4xx, Espago processed nothing) or `uncertain?` (timeout, 5xx and so on, named by `error`).
-4. `PaymentProcessor::StateManager` takes that response, or a back request, and:
+4. `Processor::Charge::StateManager` takes that response, or a back request, and:
    - writes the payment state, Espago fields and `raw_body` (into `payments.response`),
    - maps the order's state,
    - creates a `SavedPaymentMethod` after a successful `cof: storing` payment.
 5. `Paymentable#handle_response` redirects to Espago's redirect URL, to the iframe3 page, or to the order's page with a flash message.
 
 Other operations use the same Service → `EspagoClient` request → StateManager pattern:
-- `Refund`, `Reverse` and `Check` in `app/services/payment_processor/`. They return nil without calling Espago when the payment has no `espago_payment_id`.
-- `Delete` for saved payment methods in `app/services/client_processor/`
+- `Refund`, `Reverse` and `Check` in `app/services/processor/charge/`. They return nil without calling Espago when the payment has no `espago_payment_id`.
+- `Delete` for saved payment methods in `app/services/processor/client/`
 
-Espago webhooks arrive at `POST /back_request`. `BackRequestsController` checks HTTP Basic auth and builds an `EspagoClient::BackRequest` from `request.raw_post`, answering 400 when the body isn't a charge. `BackRequestsProcessor` finds the payment by the charge's `description` and hands it to `PaymentProcessor::StateManager`.
+Espago webhooks arrive at `POST /back_request`. `BackRequestsController` checks HTTP Basic auth and builds an `EspagoClient::BackRequest` from `request.raw_post`, answering 400 when the body isn't a charge. `Processor::BackRequest::Create` finds the payment by the charge's `description` and hands it to `Processor::Charge::StateManager`.
 
 ### Jobs
 Jobs run on Sidekiq through ActiveJob.

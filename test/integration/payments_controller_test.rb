@@ -65,6 +65,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       assert_equal expected, body['apple_pay']
       assert_nil body['client']
       assert_nil body['cof']
+      assert_equal 'elavon_apple_pay', body['channel']
     end
 
     assert_response :redirect
@@ -73,6 +74,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'executed', payment.state
     assert_equal order.total_price, payment.amount
     assert_equal 'apple_pay', payment.payment_method
+    assert_equal 'elavon_apple_pay', payment.espago_channel
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert payment.response
@@ -107,6 +109,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       assert_equal expected, body['google_pay']
       assert_nil body['client']
       assert_nil body['cof']
+      assert_equal 'elavon_google_pay', body['channel']
     end
 
     assert_response :redirect
@@ -115,6 +118,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'new', payment.state
     assert_equal order.total_price, payment.amount
     assert_equal 'google_pay', payment.payment_method
+    assert_equal 'elavon_google_pay', payment.espago_channel
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert payment.response
@@ -139,6 +143,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       assert_equal payment.uuid, body['description']
       assert_nil body['client']
       assert_nil body['cof']
+      assert_nil body['channel']
     end
 
     assert_response :redirect
@@ -147,6 +152,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'new', payment.state
     assert_equal order.total_price, payment.amount
     assert_equal 'iframe3', payment.payment_method
+    assert_nil payment.espago_channel
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert payment.response
@@ -173,6 +179,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       assert body['negative_url'].end_with?('/rejected')
       assert_nil body['client']
       assert_nil body['cof']
+      assert_nil body['channel']
     end
 
     assert_response :redirect
@@ -181,6 +188,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'new', payment.state
     assert_equal order.total_price, payment.amount
     assert_equal 'secure_web_page', payment.payment_method
+    assert_nil payment.espago_channel
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert payment.response
@@ -208,6 +216,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       assert body['negative_url'].end_with?('/rejected')
       assert_nil body['client']
       assert_nil body['cof']
+      assert_equal 'elavon_cc', body['channel']
     end
 
     assert_response :redirect
@@ -216,6 +225,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'new', payment.state
     assert_equal order.total_price, payment.amount
     assert_equal 'iframe', payment.payment_method
+    assert_equal 'elavon_cc', payment.espago_channel
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert payment.response
@@ -242,6 +252,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       assert body['negative_url'].end_with?('/rejected')
       assert_equal saved_payment_method.espago_client_id, body['client']
       assert_nil body['cof']
+      assert_equal 'elavon_cc', body['channel']
     end
 
     assert_response :redirect
@@ -250,6 +261,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'new', payment.state
     assert_equal order.total_price, payment.amount
     assert_equal 'cit', payment.payment_method
+    assert_equal 'elavon_cc', payment.espago_channel
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert payment.response

@@ -22,6 +22,9 @@ class Payment
     def cofs; end
 
     sig { returns(T::Hash[T.any(String, Symbol), Integer]) }
+    def espago_channels; end
+
+    sig { returns(T::Hash[T.any(String, Symbol), Integer]) }
     def kinds; end
 
     sig { params(attributes: T.untyped, block: T.nilable(T.proc.params(object: ::Payment).void)).returns(::Payment) }
@@ -384,6 +387,24 @@ class Payment
     def cit?; end
 
     sig { void }
+    def elavon_apple_pay!; end
+
+    sig { returns(T::Boolean) }
+    def elavon_apple_pay?; end
+
+    sig { void }
+    def elavon_cc!; end
+
+    sig { returns(T::Boolean) }
+    def elavon_cc?; end
+
+    sig { void }
+    def elavon_google_pay!; end
+
+    sig { returns(T::Boolean) }
+    def elavon_google_pay?; end
+
+    sig { void }
     def google_pay!; end
 
     sig { returns(T::Boolean) }
@@ -514,6 +535,15 @@ class Payment
     def eager_load(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def elavon_apple_pay(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def elavon_cc(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def elavon_google_pay(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def except(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
@@ -581,6 +611,15 @@ class Payment
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def not_cit(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def not_elavon_apple_pay(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def not_elavon_cc(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def not_elavon_google_pay(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def not_google_pay(*args, &blk); end
@@ -983,6 +1022,55 @@ class Payment
 
     sig { void }
     def currency_will_change!; end
+
+    sig { returns(T.nilable(::String)) }
+    def espago_channel; end
+
+    sig do
+      params(
+        value: T.nilable(T.any(::String, ::Symbol, ::Integer))
+      ).returns(T.nilable(T.any(::String, ::Symbol, ::Integer)))
+    end
+    def espago_channel=(value); end
+
+    sig { returns(T::Boolean) }
+    def espago_channel?; end
+
+    sig { returns(T.nilable(::String)) }
+    def espago_channel_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def espago_channel_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def espago_channel_came_from_user?; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def espago_channel_change; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def espago_channel_change_to_be_saved; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def espago_channel_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def espago_channel_in_database; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def espago_channel_previous_change; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def espago_channel_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def espago_channel_previously_was; end
+
+    sig { returns(T.nilable(::String)) }
+    def espago_channel_was; end
+
+    sig { void }
+    def espago_channel_will_change!; end
 
     sig { returns(T.nilable(::String)) }
     def espago_client_id; end
@@ -1498,6 +1586,9 @@ class Payment
     def restore_currency!; end
 
     sig { void }
+    def restore_espago_channel!; end
+
+    sig { void }
     def restore_espago_client_id!; end
 
     sig { void }
@@ -1580,6 +1671,12 @@ class Payment
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def saved_change_to_currency?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def saved_change_to_espago_channel; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def saved_change_to_espago_channel?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
     def saved_change_to_espago_client_id; end
@@ -1921,6 +2018,9 @@ class Payment
     def will_save_change_to_currency?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def will_save_change_to_espago_channel?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_espago_client_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
@@ -2001,6 +2101,15 @@ class Payment
     def eager_load(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def elavon_apple_pay(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def elavon_cc(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def elavon_google_pay(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def except(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
@@ -2068,6 +2177,15 @@ class Payment
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def not_cit(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def not_elavon_apple_pay(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def not_elavon_cc(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def not_elavon_google_pay(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def not_google_pay(*args, &blk); end
