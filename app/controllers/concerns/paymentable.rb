@@ -33,6 +33,7 @@ module Paymentable
     @cof = set_cof #: Symbol?
     @payment_method = set_payment_method #: Symbol?
     @espago_channel = set_espago_channel #: Symbol?
+    @wallet_token = set_wallet_token #: String?
   end
 
   #: -> Symbol?
@@ -79,6 +80,19 @@ module Paymentable
     end
   end
 
+  #: -> String?
+  def set_wallet_token
+    case @payment_method
+    when :google_pay
+      EspagoClient::Sandbox::GooglePayToken.new(env: Shopik.espago_env, scenario: :elavon_pan_only).to_s
+    when :apple_pay
+      amount = @amount #: as !nil
+      EspagoClient::Sandbox::ApplePayToken.new(amount:, scenario: :elavon_success).to_s
+    end
+  rescue EspagoClient::Sandbox::WalletTokenError
+    raise payment_error!
+  end
+
   #: -> void
   def create_payment
     raise payment_error! unless @order
@@ -89,6 +103,7 @@ module Paymentable
       cof:            @cof,
       payment_method: @payment_method,
       espago_channel: @espago_channel,
+      wallet_token:   @wallet_token,
       currency:       'PLN',
       kind:           :sale,
     ) #: ::Payment?
@@ -106,15 +121,11 @@ module Paymentable
     ).process
   end
 
-  #: -> (String | Hash[Symbol, untyped])?
+  #: -> String?
   def set_payment_means
     return params[:card_token] if params[:card_token]
 
-    return params[:payment_method] if params[:payment_method].starts_with?('cli')
-
-    return google_pay_payload if params[:payment_method] == 'google_pay'
-
-    apple_pay_payload if params[:payment_method] == 'apple_pay'
+    params[:payment_method] if params[:payment_method].starts_with?('cli')
   end
 
   # An iFrame 3.0 charge starts in state new with a payment token, and the customer then pays on Shopik's iframe3 page.
@@ -169,27 +180,5 @@ module Paymentable
   #: -> String
   def espago_public_key
     Rails.application.credentials.dig(:espago, :public_key)
-  end
-
-  #: -> Hash[Symbol, String]
-  def google_pay_payload
-    {
-      authMethod:      'PAN_ONLY',
-      pan:             '4111111111111111',
-      expirationYear:  1.year.from_now,
-      expirationMonth: 1,
-    }
-  end
-
-  #: -> Hash[Symbol, String]
-  def apple_pay_payload
-    expiration_date = Date.new(Date.current.year + 1, 1, 31).strftime('%y%m%d')
-
-    {
-      applicationPrimaryAccountNumber: '4012000000020006',
-      applicationExpirationDate:       expiration_date,
-      onlinePaymentCryptogram:         'p0OLurz61yKfROy808cg+FqXnCQ=',
-      eciIndicator:                    '05',
-    }
   end
 end

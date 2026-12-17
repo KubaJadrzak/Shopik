@@ -5,7 +5,7 @@ module Processor
   module Charge
     module RequestBuilder
       class CreateCharge < Base
-        #: (::Payment, (String | Hash[Symbol, untyped])?) -> void
+        #: (::Payment, String?) -> void
         def initialize(payment, payment_means)
           super(payment)
           @payment_means = payment_means
@@ -31,30 +31,16 @@ module Processor
         def assign_payment_means(body)
           case @payment.payment_method
           when 'iframe'
-            body.card = token
+            body.card = @payment_means
             body.cof = @payment.cof
           when 'cit'
-            body.client = token
+            body.client = @payment_means
             body.cof = @payment.cof
           when 'google_pay'
-            body.google_pay = wallet_payload
+            body.google_pay = @payment.wallet_token
           when 'apple_pay'
-            body.apple_pay = wallet_payload
+            body.apple_pay = @payment.wallet_token
           end
-        end
-
-        # The card token (cc_…) for iframe, or the Espago client id (cli_…) for cit.
-        #: -> String?
-        def token
-          means = @payment_means
-          means if means.is_a?(String)
-        end
-
-        # The Google Pay or Apple Pay payload, forwarded to Espago as it is.
-        #: -> Hash[Symbol, untyped]?
-        def wallet_payload
-          means = @payment_means
-          means if means.is_a?(Hash)
         end
       end
     end

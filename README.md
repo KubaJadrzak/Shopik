@@ -19,7 +19,7 @@ Shopik is a demo shop whose real purpose is a complete and secure integration wi
 
 ### Google Pay and Apple Pay are simulated
 
-Real Google Pay and Apple Pay need merchant registration, and Apple Pay also needs a verified domain (in other words, a blood oath), even in a sandbox. So the buttons and payment sheets on the payment page are look-alikes. When you confirm, the server sends Espago a fixed sandbox test card instead of a real wallet token.
+Real Google Pay and Apple Pay need merchant registration, and Apple Pay also needs a verified domain (in other words, a blood oath), even in a sandbox. So the buttons and payment sheets on the payment page are look-alikes. When you confirm, the server stands in for the wallet: it asks Espago's sandbox payload generator to encrypt a test card into a real wallet token, Base64-encodes it, stores it on the payment and charges it, as a merchant without PCI DSS certification would. Shopik never sends Espago card data.
 
 ### Reversal, refund and settlement
 

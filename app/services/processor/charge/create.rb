@@ -4,7 +4,7 @@
 module Processor
   module Charge
     class Create
-      #: (payment: ::Payment, ?payment_means: (String | Hash[Symbol, untyped])?) -> void
+      #: (payment: ::Payment, ?payment_means: String?) -> void
       def initialize(payment:, payment_means: nil)
         @payment = payment
         @payment_means = payment_means

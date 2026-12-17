@@ -37,10 +37,8 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [[product.title, '$10.00', '1', '$10.00'], ['Total', '', '', '$10.00']], rows
   end
 
-  test 'CREATE should create  apple pay payment when apple pay payment method' do
-    freeze_time
-
-    VCR.use_cassette('CREATE should create  apple pay payment when apple pay payment method') do
+  test 'CREATE should charge apple pay with the encoded wallet token and store it on the payment' do
+    VCR.use_cassette('CREATE should charge apple pay with the encoded wallet token and store it on the payment') do
       post payments_path, params: {
         order_number:   order.uuid,
         payment_method: 'apple_pay',
@@ -48,21 +46,20 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     end
     payment = ::Payment.first #: as !nil
 
+    assert_requested(:post, 'https://start.espago.com/api/apple_pay_token', times: 1) do |req|
+      assert_equal 1000, JSON.parse(req.body)['amount']
+    end
+
     assert_requested(:post, 'https://sandbox.espago.com/api/charges', times: 1) do |req|
       body = JSON.parse(req.body)
-      expiration_date = "#{1.year.from_now.strftime('%y')}0131"
+      token = JSON.parse(Base64.strict_decode64(body['apple_pay']))
 
-      expected = {
-        'applicationPrimaryAccountNumber' => '4012000000020006',
-        'applicationExpirationDate'       => expiration_date,
-        'onlinePaymentCryptogram'         => 'p0OLurz61yKfROy808cg+FqXnCQ=',
-        'eciIndicator'                    => '05',
-      }
-
+      assert_equal %w[data header signature version], token.keys.sort
+      assert_equal payment.wallet_token, body['apple_pay']
+      assert_not_includes req.body, EspagoClient::Sandbox::WalletToken::CARD_NUMBER
       assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
       assert_equal payment.uuid, body['description']
-      assert_equal expected, body['apple_pay']
       assert_nil body['client']
       assert_nil body['cof']
       assert_equal 'elavon_apple_pay', body['channel']
@@ -82,10 +79,8 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_nil payment.espago_payment_token
   end
 
-  test 'CREATE should create google pay payment when google pay payment method' do
-    freeze_time
-
-    VCR.use_cassette('CREATE should create google pay payment when google pay payment method') do
+  test 'CREATE should charge google pay with the encoded wallet token and store it on the payment' do
+    VCR.use_cassette('CREATE should charge google pay with the encoded wallet token and store it on the payment') do
       post payments_path, params: {
         order_number:   order.uuid,
         payment_method: 'google_pay',
@@ -93,20 +88,23 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     end
     payment = ::Payment.first #: as !nil
 
-    assert_requested(:post, 'https://sandbox.espago.com/api/charges', times: 1) do |req|
+    assert_requested(:post, 'https://start.espago.com/api/google_pay_token', times: 1) do |req|
       body = JSON.parse(req.body)
 
-      expected = {
-        'authMethod'      => 'PAN_ONLY',
-        'pan'             => '4111111111111111',
-        'expirationYear'  => 1.year.from_now.strftime('%Y-%m-%d %H:%M:%S UTC'),
-        'expirationMonth' => 1,
-      }
+      assert_equal Shopik.espago_env.app_id, body['gateway_merchant_id']
+      assert_equal false, body['cryptogram']
+    end
 
+    assert_requested(:post, 'https://sandbox.espago.com/api/charges', times: 1) do |req|
+      body = JSON.parse(req.body)
+      token = JSON.parse(Base64.strict_decode64(body['google_pay']))
+
+      assert_equal %w[intermediateSigningKey protocolVersion signature signedMessage], token.keys.sort
+      assert_equal payment.wallet_token, body['google_pay']
+      assert_not_includes req.body, EspagoClient::Sandbox::WalletToken::CARD_NUMBER
       assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
       assert_equal payment.uuid, body['description']
-      assert_equal expected, body['google_pay']
       assert_nil body['client']
       assert_nil body['cof']
       assert_equal 'elavon_google_pay', body['channel']
@@ -124,6 +122,34 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert payment.response
     assert_nil payment.cof
     assert_nil payment.espago_payment_token
+  end
+
+  test 'CREATE should not create a wallet payment when the wallet token generator fails' do
+    stub_request(:post, 'https://start.espago.com/api/google_pay_token').to_return(status: 500)
+
+    post payments_path, params: {
+      order_number:   order.uuid,
+      payment_method: 'google_pay',
+    }
+
+    assert_redirected_to account_path
+    assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
+    assert_equal 0, ::Payment.count
+    assert_not_requested :post, 'https://sandbox.espago.com/api/charges'
+  end
+
+  test 'CREATE should not create a wallet payment when the wallet token generator does not answer' do
+    stub_request(:post, 'https://start.espago.com/api/apple_pay_token').to_timeout
+
+    post payments_path, params: {
+      order_number:   order.uuid,
+      payment_method: 'apple_pay',
+    }
+
+    assert_redirected_to account_path
+    assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
+    assert_equal 0, ::Payment.count
+    assert_not_requested :post, 'https://sandbox.espago.com/api/charges'
   end
 
   test 'CREATE should initialize iframe3 payment when iframe3 payment method' do

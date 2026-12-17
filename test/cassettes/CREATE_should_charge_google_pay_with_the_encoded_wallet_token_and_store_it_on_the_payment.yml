@@ -1,0 +1,122 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://start.espago.com/api/google_pay_token
+    body:
+      encoding: UTF-8
+      string: '{"pan":"4012000000020006","expiration_month":1,"expiration_year":2031,"gateway_merchant_id":"<ESPAGO_APP_ID>","cryptogram":false}'
+    headers:
+      Content-Type:
+      - application/json
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      User-Agent:
+      - Ruby
+  response:
+    status:
+      code: 201
+      message: Created
+    headers:
+      Date:
+      - Thu, 17 Dec 2026 18:17:48 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Content-Length:
+      - '2604'
+      Connection:
+      - keep-alive
+      Server:
+      - cloudflare
+      Nel:
+      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
+      X-Frame-Options:
+      - SAMEORIGIN
+      X-Xss-Protection:
+      - '0'
+      X-Content-Type-Options:
+      - nosniff
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      Referrer-Policy:
+      - strict-origin-when-cross-origin
+      Etag:
+      - W/"a8fe3ef3918cea733d11bc090c4e478a"
+      Cache-Control:
+      - max-age=0, private, must-revalidate
+      Strict-Transport-Security:
+      - max-age=15552000; preload
+      Cf-Cache-Status:
+      - DYNAMIC
+      Report-To:
+      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=weD10RLj%2BBk1ZUO85NN2pstgIM%2BjLr%2F5DykG9Y%2Fn4jxC8jA7FK1TmDxY6LK65lMJtIq%2Bq9VyKwFXHRPgN90vr3rLLap2xvJ2MVOerouf6ATq5%2FAqqx%2BRMzrvb4jbcBzd6O0%3D"}]}'
+      Cf-Ray:
+      - a6b7ed406c41a48f-WAW
+      Alt-Svc:
+      - h3=":443"; ma=86400
+    body:
+      encoding: UTF-8
+      string: '{"json":"{\"protocolVersion\":\"ECv2\",\"signedMessage\":\"{\\\"encryptedMessage\\\":\\\"JFIRFwpDdqDxeo35fMCoZZqntE/mNbAloHld1iVmGCqiNjbBtXpLv2TlBa43+h0XHmuivP3HmpIkL7a9yzITcODsM25hWRLdEVAqMU3gg8YJQ81WmxKXS6wg2d0zTl5quEVFYai5Su8T4hKmvCvo+v4K/5au/K67E7OGlaylwfkaNKJd4BcVfWofFCz7cgLN+jZVgznLjPlfum1Fk6W5xxVhWwmX527PfJ4JuYFRre7Iq6+ut7qeMnBRJIZRsj+tdAuk/AiNzjyJCLz2E7F08XXBVEGl8bR0ToxtCQO6bDhRgfBpTS8EIYXlg80r6zN6im5GeDxzRt8Fz+fHpWNQYtuHzTk=\\\",\\\"ephemeralPublicKey\\\":\\\"BEtJ0CKdUeYZXsBJOkdGmbUucsHnl5039jv8GaasA04tok+MQZZcFqFCqO9XgU6aJvHUwu3jExJWk8ctn+2Kfrg=\\\",\\\"tag\\\":\\\"55Rq32aRnnBSsZBiu5pWD9FecGFUKXsGycdK+8dt6jY=\\\"}\",\"signature\":\"MEUCIELaH98A3ea/un8otvqR6lqvoLHO76Rrv8N6UqzLpiqcAiEA8Mx/sTr0zX/j+mGolsfDJ0QFa5fCS/nufvKhHDLSv9w=\",\"intermediateSigningKey\":{\"signedKey\":\"{\\\"keyExpiration\\\":\\\"1955297868000\\\",\\\"keyValue\\\":\\\"MHcCAQEEIKnkHdKCmpOXEYBWJXQ9xc7q32RDr997eKyeT1dImUSfoAoGCCqGSM49AwEHoUQDQgAEq9lqslpLLjjVxvUVKCwz3M9iHK/jjxiTxSaKdJv5LOc8NUYbr+a8WVk9I8br126VS+a5cUwpr+p2F8rv0sVESQ==\\\"}\",\"signatures\":[\"MEQCIERbhZwKY5qr1/JhbJJasN+tS+oVm5B7f1p0BQMaIs3dAiAmvyb6hOxRnYMLnmatpQBWPAzSCkRj+RIbFycNzdhHeg==\"]}}","base64":"eyJwcm90b2NvbFZlcnNpb24iOiJFQ3YyIiwic2lnbmVkTWVzc2FnZSI6IntcImVuY3J5cHRlZE1lc3NhZ2VcIjpcIkpGSVJGd3BEZHFEeGVvMzVmTUNvWlpxbnRFL21OYkFsb0hsZDFpVm1HQ3FpTmpiQnRYcEx2MlRsQmE0MytoMFhIbXVpdlAzSG1wSWtMN2E5eXpJVGNPRHNNMjVoV1JMZEVWQXFNVTNnZzhZSlE4MVdteEtYUzZ3ZzJkMHpUbDVxdUVWRllhaTVTdThUNGhLbXZDdm8rdjRLLzVhdS9LNjdFN09HbGF5bHdma2FOS0pkNEJjVmZXb2ZGQ3o3Y2dMTitqWlZnem5MalBsZnVtMUZrNlc1eHhWaFd3bVg1MjdQZko0SnVZRlJyZTdJcTYrdXQ3cWVNbkJSSklaUnNqK3RkQXVrL0FpTnpqeUpDTHoyRTdGMDhYWEJWRUdsOGJSMFRveHRDUU82YkRoUmdmQnBUUzhFSVlYbGc4MHI2ek42aW01R2VEeHpSdDhGeitmSHBXTlFZdHVIelRrPVwiLFwiZXBoZW1lcmFsUHVibGljS2V5XCI6XCJCRXRKMENLZFVlWVpYc0JKT2tkR21iVXVjc0hubDUwMzlqdjhHYWFzQTA0dG9rK01RWlpjRnFGQ3FPOVhnVTZhSnZIVXd1M2pFeEpXazhjdG4rMktmcmc9XCIsXCJ0YWdcIjpcIjU1UnEzMmFSbm5CU3NaQml1NXBXRDlGZWNHRlVLWHNHeWNkSys4ZHQ2alk9XCJ9Iiwic2lnbmF0dXJlIjoiTUVVQ0lFTGFIOThBM2VhL3VuOG90dnFSNmxxdm9MSE83NlJydjhONlVxekxwaXFjQWlFQThNeC9zVHIwelgvaittR29sc2ZESjBRRmE1ZkNTL251ZnZLaEhETFN2OXc9IiwiaW50ZXJtZWRpYXRlU2lnbmluZ0tleSI6eyJzaWduZWRLZXkiOiJ7XCJrZXlFeHBpcmF0aW9uXCI6XCIxOTU1Mjk3ODY4MDAwXCIsXCJrZXlWYWx1ZVwiOlwiTUhjQ0FRRUVJS25rSGRLQ21wT1hFWUJXSlhROXhjN3EzMlJEcjk5N2VLeWVUMWRJbVVTZm9Bb0dDQ3FHU000OUF3RUhvVVFEUWdBRXE5bHFzbHBMTGpqVnh2VVZLQ3d6M005aUhLL2pqeGlUeFNhS2RKdjVMT2M4TlVZYnIrYThXVms5SThicjEyNlZTK2E1Y1V3cHIrcDJGOHJ2MHNWRVNRPT1cIn0iLCJzaWduYXR1cmVzIjpbIk1FUUNJRVJiaFp3S1k1cXIxL0poYkpKYXNOK3RTK29WbTVCN2YxcDBCUU1hSXMzZEFpQW12eWI2aE94Um5ZTUxubWF0cFFCV1BBelNDa1JqK1JJYkZ5Y056ZGhIZWc9PSJdfX0="}'
+  recorded_at: Thu, 17 Dec 2026 18:17:48 GMT
+- request:
+    method: post
+    uri: https://sandbox.espago.com/api/charges
+    body:
+      encoding: UTF-8
+      string: '{"amount":"10.00","currency":"PLN","description":"pay_4ed113b9-bec9-4c33-a2b0-6134dcf0a2d4","channel":"elavon_google_pay","google_pay":"eyJwcm90b2NvbFZlcnNpb24iOiJFQ3YyIiwic2lnbmVkTWVzc2FnZSI6IntcImVuY3J5cHRlZE1lc3NhZ2VcIjpcIkpGSVJGd3BEZHFEeGVvMzVmTUNvWlpxbnRFL21OYkFsb0hsZDFpVm1HQ3FpTmpiQnRYcEx2MlRsQmE0MytoMFhIbXVpdlAzSG1wSWtMN2E5eXpJVGNPRHNNMjVoV1JMZEVWQXFNVTNnZzhZSlE4MVdteEtYUzZ3ZzJkMHpUbDVxdUVWRllhaTVTdThUNGhLbXZDdm8rdjRLLzVhdS9LNjdFN09HbGF5bHdma2FOS0pkNEJjVmZXb2ZGQ3o3Y2dMTitqWlZnem5MalBsZnVtMUZrNlc1eHhWaFd3bVg1MjdQZko0SnVZRlJyZTdJcTYrdXQ3cWVNbkJSSklaUnNqK3RkQXVrL0FpTnpqeUpDTHoyRTdGMDhYWEJWRUdsOGJSMFRveHRDUU82YkRoUmdmQnBUUzhFSVlYbGc4MHI2ek42aW01R2VEeHpSdDhGeitmSHBXTlFZdHVIelRrPVwiLFwiZXBoZW1lcmFsUHVibGljS2V5XCI6XCJCRXRKMENLZFVlWVpYc0JKT2tkR21iVXVjc0hubDUwMzlqdjhHYWFzQTA0dG9rK01RWlpjRnFGQ3FPOVhnVTZhSnZIVXd1M2pFeEpXazhjdG4rMktmcmc9XCIsXCJ0YWdcIjpcIjU1UnEzMmFSbm5CU3NaQml1NXBXRDlGZWNHRlVLWHNHeWNkSys4ZHQ2alk9XCJ9Iiwic2lnbmF0dXJlIjoiTUVVQ0lFTGFIOThBM2VhL3VuOG90dnFSNmxxdm9MSE83NlJydjhONlVxekxwaXFjQWlFQThNeC9zVHIwelgvaittR29sc2ZESjBRRmE1ZkNTL251ZnZLaEhETFN2OXc9IiwiaW50ZXJtZWRpYXRlU2lnbmluZ0tleSI6eyJzaWduZWRLZXkiOiJ7XCJrZXlFeHBpcmF0aW9uXCI6XCIxOTU1Mjk3ODY4MDAwXCIsXCJrZXlWYWx1ZVwiOlwiTUhjQ0FRRUVJS25rSGRLQ21wT1hFWUJXSlhROXhjN3EzMlJEcjk5N2VLeWVUMWRJbVVTZm9Bb0dDQ3FHU000OUF3RUhvVVFEUWdBRXE5bHFzbHBMTGpqVnh2VVZLQ3d6M005aUhLL2pqeGlUeFNhS2RKdjVMT2M4TlVZYnIrYThXVms5SThicjEyNlZTK2E1Y1V3cHIrcDJGOHJ2MHNWRVNRPT1cIn0iLCJzaWduYXR1cmVzIjpbIk1FUUNJRVJiaFp3S1k1cXIxL0poYkpKYXNOK3RTK29WbTVCN2YxcDBCUU1hSXMzZEFpQW12eWI2aE94Um5ZTUxubWF0cFFCV1BBelNDa1JqK1JJYkZ5Y056ZGhIZWc9PSJdfX0=","positive_url":"http://localhost:3001/payments/pay_4ed113b9-bec9-4c33-a2b0-6134dcf0a2d4/success","negative_url":"http://localhost:3001/payments/pay_4ed113b9-bec9-4c33-a2b0-6134dcf0a2d4/rejected"}'
+    headers:
+      Accept:
+      - application/vnd.espago.v3+json
+      Content-Type:
+      - application/json
+      User-Agent:
+      - espago_client/0.1.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+  response:
+    status:
+      code: 201
+      message: Created
+    headers:
+      Date:
+      - Thu, 17 Dec 2026 18:17:49 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Etag:
+      - W/"c91106edc34e6ba6bfc7afa35dc0eb42"
+      Cache-Control:
+      - max-age=0, private, must-revalidate
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubdomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      X-Xss-Protection:
+      - 1; mode=block
+      X-Download-Options:
+      - noopen
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      Referrer-Policy:
+      - strict-origin-when-cross-origin
+      Content-Security-Policy:
+      - default-src 'none'; base-uri 'none'; child-src 'self' sandbox.espago.com sandbox-static.espago.com;
+        connect-src 'self' sandbox.espago.com sandbox-static.espago.com; font-src
+        'self' sandbox.espago.com sandbox-static.espago.com; form-action 'self' sandbox.espago.com
+        sandbox-static.espago.com; img-src 'self' sandbox.espago.com sandbox-static.espago.com;
+        manifest-src 'none'; media-src 'none'; object-src 'none'; script-src 'self'
+        sandbox.espago.com sandbox-static.espago.com; style-src 'self' sandbox.espago.com
+        sandbox-static.espago.com; upgrade-insecure-requests; worker-src 'none'; report-uri
+        https://csp-report.espago.com/csp_app0_sandbox/store
+      X-Frame-Options:
+      - SAMEORIGIN
+      Alt-Svc:
+      - h3=":443"; ma=3600
+      Transfer-Encoding:
+      - chunked
+    body:
+      encoding: UTF-8
+      string: '{"id":"pay_a34yXn63gse7Avb1","description":"pay_4ed113b9-bec9-4c33-a2b0-6134dcf0a2d4","channel":"elavon_google_pay","amount":"10.00","currency":"PLN","state":"new","client":"cli_a34EX4vvyZsnVu6t","created_at":1797531469,"card":{"company":"VI","last4":"0006","year":2031,"month":1,"created_at":1797531469},"issuer_response_code":"","transaction_id":"tr_a340eS1UM","redirect_url":"https://sandbox.espago.com/secure_web_page/pay_a34yXn63gse7Avb1","service":"<ESPAGO_APP_ID>","acquirer":"elavon","payment_method":"google_pay"}'
+  recorded_at: Thu, 17 Dec 2026 18:17:49 GMT
+recorded_with: VCR 6.4.1

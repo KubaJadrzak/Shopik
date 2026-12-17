@@ -970,12 +970,16 @@ class EspagoClient::Request::CreateCharge::Body < ::Shale::Mapper
     end
     def amount=(value); end
 
-    # Apple Pay payload, forwarded as received.
-    sig { returns(T.nilable(T::Hash[T.untyped, T.untyped])) }
+    # Apple Pay token, Base64-encoded, or its decrypted payload.
+    sig { returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))) }
     def apple_pay; end
 
-    # Apple Pay payload, forwarded as received.
-    sig { params(value: T.nilable(T::Hash[T.untyped, T.untyped])).returns(T.nilable(T::Hash[T.untyped, T.untyped])) }
+    # Apple Pay token, Base64-encoded, or its decrypted payload.
+    sig do
+      params(
+        value: T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))
+      ).returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped])))
+    end
     def apple_pay=(value); end
 
     # 3-D Secure authentication indicator, two digits.
@@ -1072,12 +1076,16 @@ class EspagoClient::Request::CreateCharge::Body < ::Shale::Mapper
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def external_id=(value); end
 
-    # Google Pay payload, forwarded as received.
-    sig { returns(T.nilable(T::Hash[T.untyped, T.untyped])) }
+    # Google Pay token, Base64-encoded, or its decrypted payload.
+    sig { returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))) }
     def google_pay; end
 
-    # Google Pay payload, forwarded as received.
-    sig { params(value: T.nilable(T::Hash[T.untyped, T.untyped])).returns(T.nilable(T::Hash[T.untyped, T.untyped])) }
+    # Google Pay token, Base64-encoded, or its decrypted payload.
+    sig do
+      params(
+        value: T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))
+      ).returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped])))
+    end
     def google_pay=(value); end
 
     # ISO 639-1 language code.
@@ -1268,12 +1276,16 @@ class EspagoClient::Request::InitCharge::Body < ::EspagoClient::Request::CreateC
     end
     def amount=(value); end
 
-    # Apple Pay payload, forwarded as received.
-    sig { returns(T.nilable(T::Hash[T.untyped, T.untyped])) }
+    # Apple Pay token, Base64-encoded, or its decrypted payload.
+    sig { returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))) }
     def apple_pay; end
 
-    # Apple Pay payload, forwarded as received.
-    sig { params(value: T.nilable(T::Hash[T.untyped, T.untyped])).returns(T.nilable(T::Hash[T.untyped, T.untyped])) }
+    # Apple Pay token, Base64-encoded, or its decrypted payload.
+    sig do
+      params(
+        value: T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))
+      ).returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped])))
+    end
     def apple_pay=(value); end
 
     # 3-D Secure authentication indicator, two digits.
@@ -1370,12 +1382,16 @@ class EspagoClient::Request::InitCharge::Body < ::EspagoClient::Request::CreateC
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def external_id=(value); end
 
-    # Google Pay payload, forwarded as received.
-    sig { returns(T.nilable(T::Hash[T.untyped, T.untyped])) }
+    # Google Pay token, Base64-encoded, or its decrypted payload.
+    sig { returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))) }
     def google_pay; end
 
-    # Google Pay payload, forwarded as received.
-    sig { params(value: T.nilable(T::Hash[T.untyped, T.untyped])).returns(T.nilable(T::Hash[T.untyped, T.untyped])) }
+    # Google Pay token, Base64-encoded, or its decrypted payload.
+    sig do
+      params(
+        value: T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))
+      ).returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped])))
+    end
     def google_pay=(value); end
 
     # ISO 639-1 language code.
@@ -1587,12 +1603,16 @@ class EspagoClient::Request::RegisterSecureWebPage::Body < ::EspagoClient::Reque
     end
     def amount=(value); end
 
-    # Apple Pay payload, forwarded as received.
-    sig { returns(T.nilable(T::Hash[T.untyped, T.untyped])) }
+    # Apple Pay token, Base64-encoded, or its decrypted payload.
+    sig { returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))) }
     def apple_pay; end
 
-    # Apple Pay payload, forwarded as received.
-    sig { params(value: T.nilable(T::Hash[T.untyped, T.untyped])).returns(T.nilable(T::Hash[T.untyped, T.untyped])) }
+    # Apple Pay token, Base64-encoded, or its decrypted payload.
+    sig do
+      params(
+        value: T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))
+      ).returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped])))
+    end
     def apple_pay=(value); end
 
     # 3-D Secure authentication indicator, two digits.
@@ -1689,12 +1709,16 @@ class EspagoClient::Request::RegisterSecureWebPage::Body < ::EspagoClient::Reque
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def external_id=(value); end
 
-    # Google Pay payload, forwarded as received.
-    sig { returns(T.nilable(T::Hash[T.untyped, T.untyped])) }
+    # Google Pay token, Base64-encoded, or its decrypted payload.
+    sig { returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))) }
     def google_pay; end
 
-    # Google Pay payload, forwarded as received.
-    sig { params(value: T.nilable(T::Hash[T.untyped, T.untyped])).returns(T.nilable(T::Hash[T.untyped, T.untyped])) }
+    # Google Pay token, Base64-encoded, or its decrypted payload.
+    sig do
+      params(
+        value: T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))
+      ).returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped])))
+    end
     def google_pay=(value); end
 
     # sale or preauth.
@@ -1912,6 +1936,98 @@ EspagoClient::Response::SERVER_ERROR_STATUSES = T.let(T.unsafe(nil), Range)
 # pkg:gem/espago_client#lib/espago_client/response.rb:10
 EspagoClient::Response::SUCCESS_STATUSES = T.let(T.unsafe(nil), Range)
 
+# pkg:gem/espago_client#lib/espago_client/sandbox/wallet_token_error.rb:5
+module EspagoClient::Sandbox; end
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/apple_pay_token.rb:6
+class EspagoClient::Sandbox::ApplePayToken < ::EspagoClient::Sandbox::WalletToken
+  # pkg:gem/espago_client#lib/espago_client/sandbox/apple_pay_token.rb:19
+  sig { params(amount: T.any(::BigDecimal, ::Integer), scenario: ::Symbol).void }
+  def initialize(amount:, scenario:); end
+end
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/apple_pay_token.rb:9
+EspagoClient::Sandbox::ApplePayToken::SCENARIOS = T.let(T.unsafe(nil), Hash)
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/apple_pay_token.rb:7
+EspagoClient::Sandbox::ApplePayToken::SUCCESS = T.let(T.unsafe(nil), Hash)
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/google_pay_token.rb:6
+class EspagoClient::Sandbox::GooglePayToken < ::EspagoClient::Sandbox::WalletToken
+  # pkg:gem/espago_client#lib/espago_client/sandbox/google_pay_token.rb:23
+  sig { params(env: ::EspagoClient::Env, scenario: ::Symbol).void }
+  def initialize(env:, scenario:); end
+end
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/google_pay_token.rb:7
+EspagoClient::Sandbox::GooglePayToken::CRYPTOGRAM_SUCCESS = T.let(T.unsafe(nil), Hash)
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/google_pay_token.rb:8
+EspagoClient::Sandbox::GooglePayToken::PAN_ONLY = T.let(T.unsafe(nil), Hash)
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/google_pay_token.rb:10
+EspagoClient::Sandbox::GooglePayToken::SCENARIOS = T.let(T.unsafe(nil), Hash)
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/wallet_token.rb:6
+class EspagoClient::Sandbox::WalletToken
+  # pkg:gem/espago_client#lib/espago_client/sandbox/wallet_token.rb:19
+  sig { params(path: ::String, details: T::Hash[::Symbol, T.untyped]).void }
+  def initialize(path, details); end
+
+  # pkg:gem/espago_client#lib/espago_client/sandbox/wallet_token.rb:24
+  sig { returns(::String) }
+  def to_s; end
+
+  private
+
+  # pkg:gem/espago_client#lib/espago_client/sandbox/wallet_token.rb:52
+  sig { returns(::Faraday::Connection) }
+  def connection; end
+
+  # pkg:gem/espago_client#lib/espago_client/sandbox/wallet_token.rb:37
+  sig { params(path: ::String, details: T::Hash[::Symbol, T.untyped]).returns(::String) }
+  def generate(path, details); end
+
+  # pkg:gem/espago_client#lib/espago_client/sandbox/wallet_token.rb:29
+  sig do
+    params(
+      scenarios: T::Hash[::Symbol, T::Hash[::Symbol, T.untyped]],
+      scenario: ::Symbol
+    ).returns(T::Hash[::Symbol, T.untyped])
+  end
+  def preset(scenarios, scenario); end
+end
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/wallet_token.rb:11
+EspagoClient::Sandbox::WalletToken::CARD_NUMBER = T.let(T.unsafe(nil), String)
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/wallet_token.rb:13
+EspagoClient::Sandbox::WalletToken::CRYPTOGRAM = T.let(T.unsafe(nil), String)
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/wallet_token.rb:15
+EspagoClient::Sandbox::WalletToken::EXPIRATION_MONTH = T.let(T.unsafe(nil), Integer)
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/wallet_token.rb:7
+EspagoClient::Sandbox::WalletToken::GENERATOR_URL = T.let(T.unsafe(nil), String)
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/wallet_token.rb:8
+EspagoClient::Sandbox::WalletToken::OPEN_TIMEOUT = T.let(T.unsafe(nil), Integer)
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/wallet_token.rb:9
+EspagoClient::Sandbox::WalletToken::READ_TIMEOUT = T.let(T.unsafe(nil), Integer)
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/wallet_token.rb:12
+EspagoClient::Sandbox::WalletToken::REJECTED_CARD_NUMBER = T.let(T.unsafe(nil), String)
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/wallet_token.rb:14
+EspagoClient::Sandbox::WalletToken::REJECTED_CRYPTOGRAM = T.let(T.unsafe(nil), String)
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/wallet_token.rb:16
+EspagoClient::Sandbox::WalletToken::REJECTED_EXPIRATION_MONTH = T.let(T.unsafe(nil), Integer)
+
+# pkg:gem/espago_client#lib/espago_client/sandbox/wallet_token_error.rb:6
+class EspagoClient::Sandbox::WalletTokenError < ::EspagoClient::Error; end
+
 # pkg:gem/espago_client#lib/espago_client/type/amount.rb:5
 module EspagoClient::Type; end
 
@@ -2002,7 +2118,7 @@ class EspagoClient::Type::EpochTime < ::Shale::Type::Value
   end
 end
 
-# A JSON object passed through unchanged, such as a Google Pay or Apple Pay payload.
+# A JSON object passed through unchanged, such as the 3-D Secure redirect form.
 #
 # pkg:gem/espago_client#lib/espago_client/type/json.rb:7
 class EspagoClient::Type::Json < ::Shale::Type::Value
@@ -2031,6 +2147,49 @@ class EspagoClient::Type::Json < ::Shale::Type::Value
 
     # pkg:gem/espago_client#lib/espago_client/type/json.rb:31
     sig { params(value: T.untyped).returns(T.nilable(T::Hash[T.untyped, T.untyped])) }
+    def parse(value); end
+  end
+end
+
+# A wallet payload as Espago takes it: the encrypted token Base64-encoded, or the decrypted Hash only a PCI DSS certified merchant may send.
+#
+# pkg:gem/espago_client#lib/espago_client/type/wallet_payload.rb:7
+class EspagoClient::Type::WalletPayload < ::Shale::Type::Value
+  class << self
+    # pkg:gem/espago_client#lib/espago_client/type/wallet_payload.rb:16
+    sig { params(value: T.untyped).returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))) }
+    def cast(value); end
+
+    # pkg:gem/espago_client#lib/espago_client/type/wallet_payload.rb:27
+    sig do
+      params(
+        value: T.untyped,
+        "**": T.untyped
+      ).returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped])))
+    end
+    def of_hash(value, **); end
+
+    # pkg:gem/espago_client#lib/espago_client/type/wallet_payload.rb:24
+    sig do
+      params(
+        value: T.untyped,
+        "**": T.untyped
+      ).returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped])))
+    end
+    def of_json(value, **); end
+
+    # pkg:gem/espago_client#lib/espago_client/type/wallet_payload.rb:10
+    sig { returns(::T::Types::Base) }
+    def return_type; end
+
+    # pkg:gem/espago_client#lib/espago_client/type/wallet_payload.rb:13
+    sig { returns(::T::Types::Base) }
+    def setter_type; end
+
+    private
+
+    # pkg:gem/espago_client#lib/espago_client/type/wallet_payload.rb:32
+    sig { params(value: T.untyped).returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))) }
     def parse(value); end
   end
 end
