@@ -81,7 +81,7 @@ gem 'sorbet'
 gem 'tapioca'
 
 # Typed client for the Espago payment gateway API [https://github.com/KubaJadrzak/espago_client]
-gem 'espago_client', '~> 0.6.0'
+gem 'espago_client', '~> 0.7.0'
 
 # Ruby views and components [https://www.phlex.fun]
 gem 'phlex-rails'
