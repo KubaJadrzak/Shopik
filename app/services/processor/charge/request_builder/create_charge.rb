@@ -6,9 +6,9 @@ module Processor
     module RequestBuilder
       class CreateCharge < Base
         # @override
-        #: -> EspagoClient::Request::CreateCharge
+        #: -> EspagoClient::Request::Charge::Create
         def build
-          EspagoClient::Request::CreateCharge.new(env: Shopik.espago_env) do |b|
+          EspagoClient::Request::Charge::Create.new(env: Shopik.espago_env) do |b|
             b.amount = @payment.amount
             b.currency = @payment.currency
             b.description = @payment.public_id
@@ -21,7 +21,7 @@ module Processor
 
         private
 
-        #: (EspagoClient::Request::CreateCharge::Body) -> void
+        #: (EspagoClient::Request::Charge::Create::Body) -> void
         def assign_payment_means(body)
           payment_means = @payment.payment_means
 

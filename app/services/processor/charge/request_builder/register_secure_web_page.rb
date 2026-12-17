@@ -6,9 +6,9 @@ module Processor
     module RequestBuilder
       class RegisterSecureWebPage < Base
         # @override
-        #: -> EspagoClient::Request::RegisterSecureWebPage
+        #: -> EspagoClient::Request::Charge::RegisterSecureWebPage
         def build
-          EspagoClient::Request::RegisterSecureWebPage.new(env: Shopik.espago_env) do |b|
+          EspagoClient::Request::Charge::RegisterSecureWebPage.new(env: Shopik.espago_env) do |b|
             b.amount = @payment.amount
             b.currency = @payment.currency
             b.kind = @payment.kind

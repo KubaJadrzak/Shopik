@@ -14,7 +14,7 @@ module Processor
         charge_id = @payment.espago_payment_id
         return unless charge_id
 
-        response = EspagoClient::Request::GetCharge.new(env: Shopik.espago_env, charge_id:).call.response
+        response = EspagoClient::Request::Charge::Get.new(env: Shopik.espago_env, charge_id:).call.response
 
         StateManager.new(@payment, response).process
 
