@@ -41,7 +41,7 @@ While a payment is `executed`, the order can be cancelled, which reverses the pa
 ## Requirements
 
 - Espago sandbox credentials: Shopik can't take payments without them.
-- Ruby 3.4.7 (see `.ruby-version`)
+- Ruby 4.0.10 (see `.ruby-version`)
 - Node.js 24 (see `.node-version`) and Yarn 1.x
 - Redis
 - SQLite 3
