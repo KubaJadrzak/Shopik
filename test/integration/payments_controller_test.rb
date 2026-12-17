@@ -37,10 +37,8 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [[product.title, '$10.00', '1', '$10.00'], ['Total', '', '', '$10.00']], rows
   end
 
-  test 'CREATE should create  apple pay payment when apple pay payment method' do
-    freeze_time
-
-    VCR.use_cassette('CREATE should create  apple pay payment when apple pay payment method') do
+  test 'CREATE should charge apple pay with the encoded wallet token and store it on the payment' do
+    VCR.use_cassette('CREATE should charge apple pay with the encoded wallet token and store it on the payment') do
       post payments_path, params: {
         order_number:   order.uuid,
         payment_method: 'apple_pay',
@@ -48,23 +46,23 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     end
     payment = ::Payment.first #: as !nil
 
+    assert_requested(:post, 'https://start.espago.com/api/apple_pay_token', times: 1) do |req|
+      assert_equal 1000, JSON.parse(req.body)['amount']
+    end
+
     assert_requested(:post, 'https://sandbox.espago.com/api/charges', times: 1) do |req|
       body = JSON.parse(req.body)
-      expiration_date = 1.year.from_now.strftime('%y%m%d')
+      token = JSON.parse(Base64.strict_decode64(body['apple_pay']))
 
-      expected = {
-        'applicationPrimaryAccountNumber' => '4012000000020006',
-        'applicationExpirationDate'       => expiration_date,
-        'onlinePaymentCryptogram'         => 'p0OLurz61yKfROy808cg+FqXnCQ=',
-        'eciIndicator'                    => '05',
-      }
-
-      assert_equal order.total_price.to_s, body['amount']
+      assert_equal %w[data header signature version], token.keys.sort
+      assert_equal payment.wallet_token, body['apple_pay']
+      assert_not_includes req.body, EspagoClient::Sandbox::WalletToken::CARD_NUMBER
+      assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
       assert_equal payment.uuid, body['description']
-      assert_equal expected, body['apple_pay']
       assert_nil body['client']
       assert_nil body['cof']
+      assert_equal 'elavon_apple_pay', body['channel']
     end
 
     assert_response :redirect
@@ -73,6 +71,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'executed', payment.state
     assert_equal order.total_price, payment.amount
     assert_equal 'apple_pay', payment.payment_method
+    assert_equal 'elavon_apple_pay', payment.espago_channel
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert payment.response
@@ -80,10 +79,8 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_nil payment.espago_payment_token
   end
 
-  test 'CREATE should create google pay payment when google pay payment method' do
-    freeze_time
-
-    VCR.use_cassette('CREATE should create google pay payment when google pay payment method') do
+  test 'CREATE should charge google pay with the encoded wallet token and store it on the payment' do
+    VCR.use_cassette('CREATE should charge google pay with the encoded wallet token and store it on the payment') do
       post payments_path, params: {
         order_number:   order.uuid,
         payment_method: 'google_pay',
@@ -91,22 +88,26 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     end
     payment = ::Payment.first #: as !nil
 
-    assert_requested(:post, 'https://sandbox.espago.com/api/charges', times: 1) do |req|
+    assert_requested(:post, 'https://start.espago.com/api/google_pay_token', times: 1) do |req|
       body = JSON.parse(req.body)
 
-      expected = {
-        'authMethod'      => 'PAN_ONLY',
-        'pan'             => '4111111111111111',
-        'expirationYear'  => 1.year.from_now.strftime('%Y-%m-%d %H:%M:%S UTC'),
-        'expirationMonth' => 1,
-      }
+      assert_equal Shopik.espago_env.app_id, body['gateway_merchant_id']
+      assert_equal false, body['cryptogram']
+    end
 
-      assert_equal order.total_price.to_s, body['amount']
+    assert_requested(:post, 'https://sandbox.espago.com/api/charges', times: 1) do |req|
+      body = JSON.parse(req.body)
+      token = JSON.parse(Base64.strict_decode64(body['google_pay']))
+
+      assert_equal %w[intermediateSigningKey protocolVersion signature signedMessage], token.keys.sort
+      assert_equal payment.wallet_token, body['google_pay']
+      assert_not_includes req.body, EspagoClient::Sandbox::WalletToken::CARD_NUMBER
+      assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
       assert_equal payment.uuid, body['description']
-      assert_equal expected, body['google_pay']
       assert_nil body['client']
       assert_nil body['cof']
+      assert_equal 'elavon_google_pay', body['channel']
     end
 
     assert_response :redirect
@@ -115,11 +116,40 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'new', payment.state
     assert_equal order.total_price, payment.amount
     assert_equal 'google_pay', payment.payment_method
+    assert_equal 'elavon_google_pay', payment.espago_channel
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert payment.response
     assert_nil payment.cof
     assert_nil payment.espago_payment_token
+  end
+
+  test 'CREATE should not create a wallet payment when the wallet token generator fails' do
+    stub_request(:post, 'https://start.espago.com/api/google_pay_token').to_return(status: 500)
+
+    post payments_path, params: {
+      order_number:   order.uuid,
+      payment_method: 'google_pay',
+    }
+
+    assert_redirected_to account_path
+    assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
+    assert_equal 0, ::Payment.count
+    assert_not_requested :post, 'https://sandbox.espago.com/api/charges'
+  end
+
+  test 'CREATE should not create a wallet payment when the wallet token generator does not answer' do
+    stub_request(:post, 'https://start.espago.com/api/apple_pay_token').to_timeout
+
+    post payments_path, params: {
+      order_number:   order.uuid,
+      payment_method: 'apple_pay',
+    }
+
+    assert_redirected_to account_path
+    assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
+    assert_equal 0, ::Payment.count
+    assert_not_requested :post, 'https://sandbox.espago.com/api/charges'
   end
 
   test 'CREATE should initialize iframe3 payment when iframe3 payment method' do
@@ -134,11 +164,12 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_requested(:post, 'https://sandbox.espago.com/api/charges/init', times: 1) do |req|
       body = JSON.parse(req.body)
 
-      assert_equal order.total_price.to_s, body['amount']
+      assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
       assert_equal payment.uuid, body['description']
       assert_nil body['client']
       assert_nil body['cof']
+      assert_nil body['channel']
     end
 
     assert_response :redirect
@@ -147,11 +178,12 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'new', payment.state
     assert_equal order.total_price, payment.amount
     assert_equal 'iframe3', payment.payment_method
+    assert_nil payment.espago_channel
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert payment.response
     assert_nil payment.cof
-    assert_equal '0728fb72-db08-4288-9e77-c30400e868bb', payment.espago_payment_token
+    assert_equal '5ca0438f-1669-4e11-beb1-037521a52f1e', payment.espago_payment_token
   end
 
   test 'CREATE should create secure web page payment when secure web page payment method' do
@@ -166,13 +198,14 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_requested(:post, 'https://sandbox.espago.com/api/secure_web_page_register', times: 1) do |req|
       body = JSON.parse(req.body)
 
-      assert_equal order.total_price.to_s, body['amount']
+      assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
       assert_equal payment.uuid, body['description']
       assert body['positive_url'].end_with?('/success')
       assert body['negative_url'].end_with?('/rejected')
       assert_nil body['client']
       assert_nil body['cof']
+      assert_nil body['channel']
     end
 
     assert_response :redirect
@@ -181,6 +214,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'new', payment.state
     assert_equal order.total_price, payment.amount
     assert_equal 'secure_web_page', payment.payment_method
+    assert_nil payment.espago_channel
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert payment.response
@@ -189,7 +223,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
 
   test 'CREATE should create iframe payment when iframe payment method' do
     VCR.use_cassette('CREATE should create iframe payment when iframe payment method') do
-      espago_card_token = 'cc_9d0R4wtk6xkPEV67p'
+      espago_card_token = 'cc_a34spW543uXnlCFSO'
       post payments_path, params: {
         order_number:   order.uuid,
         payment_method: 'iframe',
@@ -201,13 +235,14 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_requested(:post, 'https://sandbox.espago.com/api/charges', times: 1) do |req|
       body = JSON.parse(req.body)
 
-      assert_equal order.total_price.to_s, body['amount']
+      assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
       assert_equal payment.uuid, body['description']
       assert body['positive_url'].end_with?('/success')
       assert body['negative_url'].end_with?('/rejected')
       assert_nil body['client']
       assert_nil body['cof']
+      assert_equal 'elavon_cc', body['channel']
     end
 
     assert_response :redirect
@@ -216,6 +251,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'new', payment.state
     assert_equal order.total_price, payment.amount
     assert_equal 'iframe', payment.payment_method
+    assert_equal 'elavon_cc', payment.espago_channel
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert payment.response
@@ -235,13 +271,14 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_requested(:post, 'https://sandbox.espago.com/api/charges', times: 1) do |req|
       body = JSON.parse(req.body)
 
-      assert_equal order.total_price.to_s, body['amount']
+      assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
       assert_equal payment.uuid, body['description']
       assert body['positive_url'].end_with?('/success')
       assert body['negative_url'].end_with?('/rejected')
       assert_equal saved_payment_method.espago_client_id, body['client']
       assert_nil body['cof']
+      assert_equal 'elavon_cc', body['channel']
     end
 
     assert_response :redirect
@@ -250,6 +287,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'new', payment.state
     assert_equal order.total_price, payment.amount
     assert_equal 'cit', payment.payment_method
+    assert_equal 'elavon_cc', payment.espago_channel
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert payment.response
@@ -269,7 +307,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_requested(:post, 'https://sandbox.espago.com/api/secure_web_page_register', times: 1) do |req|
       body = JSON.parse(req.body)
 
-      assert_equal order.total_price.to_s, body['amount']
+      assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
       assert_equal payment.uuid, body['description']
       assert body['positive_url'].end_with?('/success')
@@ -288,6 +326,22 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert payment.espago_client_id
     assert payment.response
     assert_equal 'storing', payment.cof
+  end
+
+  test 'CREATE should mark the payment uncertain when Espago does not answer in time' do
+    stub_request(:post, 'https://sandbox.espago.com/api/charges').to_raise(Net::ReadTimeout)
+
+    post payments_path, params: {
+      order_number:   order.uuid,
+      payment_method: 'iframe',
+      card_token:     'cc_a34spW543uXnlCFSO',
+    }
+    payment = ::Payment.first #: as !nil
+
+    assert_redirected_to order_path(order)
+    assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
+    assert_equal 'timeout', payment.state
+    assert_equal 'Payment Error', order.reload.state
   end
 
   test 'CREATE should raise redirect_to account_path and show alert when payment_method not provided' do
@@ -309,14 +363,14 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'REVERSE should reverse payment' do
-    reversable_payment = f.payment(:create, state: 'executed', espago_payment_id: 'pay_9d0MB60taOJrWmqn', order:)
+    reversable_payment = f.payment(:create, state: 'executed', espago_payment_id: 'pay_a34umN5BSYK2nMN-', order:)
     VCR.use_cassette('REVERSE should reverse payment') do
       post reverse_payment_path(reversable_payment)
     end
     assert_response :redirect
     assert_includes response.location, 'http://www.example.com/orders/ord_'
 
-    assert_requested(:delete, 'https://sandbox.espago.com/api/charges/pay_9d0MB60taOJrWmqn', times: 1)
+    assert_requested(:delete, 'https://sandbox.espago.com/api/charges/pay_a34umN5BSYK2nMN-', times: 1)
 
     reversable_payment.reload
     assert_equal 'reversed', reversable_payment.state
@@ -331,7 +385,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'REFUND should refund payment' do
-    refundable_payment = f.payment(:create, state: 'finalized', espago_payment_id: 'pay_9d0qcbd9wGrf4WtM', order:)
+    refundable_payment = f.payment(:create, state: 'finalized', espago_payment_id: 'pay_a29zMWhroJ8j9BZv', order:)
     VCR.use_cassette('REFUND should refund payment') do
       post refund_payment_path(refundable_payment)
     end
@@ -339,7 +393,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_response :redirect
     assert_includes response.location, 'http://www.example.com/orders/ord_'
 
-    assert_requested(:post, 'https://sandbox.espago.com/api/charges/pay_9d0qcbd9wGrf4WtM/refund', times: 1)
+    assert_requested(:post, 'https://sandbox.espago.com/api/charges/pay_a29zMWhroJ8j9BZv/refund', times: 1)
 
     refundable_payment.reload
     assert_equal 'refunded', refundable_payment.state

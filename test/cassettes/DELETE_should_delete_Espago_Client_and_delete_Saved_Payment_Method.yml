@@ -2,25 +2,26 @@
 http_interactions:
 - request:
     method: delete
-    uri: https://sandbox.espago.com/api/clients/cli_9d050JomHmRWQFi2
+    uri: https://sandbox.espago.com/api/clients/cli_a34pqoBJZ1WAhoCB
     body:
       encoding: US-ASCII
       string: ''
     headers:
-      User-Agent:
-      - Faraday v2.13.1
       Accept:
       - application/vnd.espago.v3+json
-      Authorization:
+      Content-Type:
+      - application/json
+      User-Agent:
+      - espago_client/0.1.0
       Accept-Encoding:
       - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
   response:
     status:
       code: 204
-      message: ''
+      message: No Content
     headers:
       Date:
-      - Thu, 25 Dec 2025 17:26:56 GMT
+      - Thu, 17 Dec 2026 16:58:06 GMT
       Cache-Control:
       - no-cache
       Strict-Transport-Security:
@@ -36,18 +37,20 @@ http_interactions:
       Referrer-Policy:
       - strict-origin-when-cross-origin
       Content-Security-Policy:
-      - default-src 'none'; base-uri 'none'; block-all-mixed-content; child-src 'self'
-        sandbox.espago.com sandbox-static.espago.com; connect-src 'self' sandbox.espago.com
-        sandbox-static.espago.com; font-src 'self' sandbox.espago.com sandbox-static.espago.com;
-        form-action 'self' sandbox.espago.com sandbox-static.espago.com; img-src 'self'
-        sandbox.espago.com sandbox-static.espago.com; manifest-src 'none'; media-src
-        'none'; object-src 'none'; script-src 'self' sandbox.espago.com sandbox-static.espago.com;
-        style-src 'self' sandbox.espago.com sandbox-static.espago.com; upgrade-insecure-requests;
-        worker-src 'none'; report-uri https://csp-report.espago.com/csp_app0_sandbox/store
+      - default-src 'none'; base-uri 'none'; child-src 'self' sandbox.espago.com sandbox-static.espago.com;
+        connect-src 'self' sandbox.espago.com sandbox-static.espago.com; font-src
+        'self' sandbox.espago.com sandbox-static.espago.com; form-action 'self' sandbox.espago.com
+        sandbox-static.espago.com; img-src 'self' sandbox.espago.com sandbox-static.espago.com;
+        manifest-src 'none'; media-src 'none'; object-src 'none'; script-src 'self'
+        sandbox.espago.com sandbox-static.espago.com; style-src 'self' sandbox.espago.com
+        sandbox-static.espago.com; upgrade-insecure-requests; worker-src 'none'; report-uri
+        https://csp-report.espago.com/csp_app0_sandbox/store
       X-Frame-Options:
       - SAMEORIGIN
+      Alt-Svc:
+      - h3=":443"; ma=3600
     body:
       encoding: UTF-8
       string: ''
-  recorded_at: Thu, 25 Dec 2025 17:26:56 GMT
-recorded_with: VCR 6.3.1
+  recorded_at: Thu, 17 Dec 2026 16:58:06 GMT
+recorded_with: VCR 6.4.1

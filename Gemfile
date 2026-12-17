@@ -37,6 +37,7 @@ group :development, :test do
 
   # Static analysis for security vulnerabilities [https://brakemanscanner.org/]
   gem 'brakeman', require: false
+  gem 'bundler-audit', require: false
 
   gem 'rubocop', require: false
 
@@ -60,6 +61,7 @@ end
 
 group :test do
   gem 'database_cleaner-active_record'
+  gem 'simplecov', require: false
 end
 
 gem 'devise', '~> 5.0'
@@ -78,7 +80,8 @@ gem 'sorbet'
 
 gem 'tapioca'
 
-gem 'sofia'
+# Typed client for the Espago payment gateway API [https://github.com/KubaJadrzak/espago_client]
+gem 'espago_client', '~> 0.3.0'
 
 # Ruby views and components [https://www.phlex.fun]
 gem 'phlex-rails'

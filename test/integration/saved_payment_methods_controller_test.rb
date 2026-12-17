@@ -12,7 +12,7 @@ class SavedPaymentMethodsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'DELETE should delete Espago Client and delete Saved Payment Method' do
-    saved_payment_method = f.saved_payment_method(:create, user: user, espago_client_id: 'cli_9d050JomHmRWQFi2')
+    saved_payment_method = f.saved_payment_method(:create, user: user, espago_client_id: 'cli_a34pqoBJZ1WAhoCB')
     user.save
 
     assert_difference -> { SavedPaymentMethod.count }, -1 do
@@ -21,7 +21,7 @@ class SavedPaymentMethodsControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
-    assert_requested(:delete, 'https://sandbox.espago.com/api/clients/cli_9d050JomHmRWQFi2', times: 1)
+    assert_requested(:delete, 'https://sandbox.espago.com/api/clients/cli_a34pqoBJZ1WAhoCB', times: 1)
   end
 
   private

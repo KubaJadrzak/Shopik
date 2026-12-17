@@ -5,8 +5,8 @@ import stylistic from '@stylistic/eslint-plugin'
 import playwright from 'eslint-plugin-playwright'
 
 export default [
-  // Generated bundles
-  { ignores: ['app/assets/builds/**'] },
+  // Generated files
+  { ignores: ['app/assets/builds/**', 'coverage/**'] },
   {
     ...playwright.configs['flat/recommended'],
     files: ['e2e/playwright/**/*.{js,mjs,cjs,ts}'],

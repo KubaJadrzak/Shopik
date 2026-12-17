@@ -2,7 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Shopik is a Rails 8.1 demo shop. Its real purpose is a complete integration with the Espago payment gateway: Secure Web Page, iFrame, iFrame 3.0, Google Pay, Apple Pay (simulated tokens), saved cards with CIT payments, refunds and reversals. Stack: Ruby 3.4.7, Node 24, SQLite, Redis (for Sidekiq), Hotwire, Phlex, Sorbet.
+Shopik is a Rails 8.1 demo shop. Its real purpose is a complete integration with the Espago payment gateway: Secure Web Page, iFrame, iFrame 3.0, Google Pay, Apple Pay (simulated tokens), saved cards with CIT payments, refunds and reversals. Stack: Ruby 4.0.10, Node 24, SQLite, Redis (for Sidekiq), Hotwire, Phlex, Sorbet.
+
+Espago's API is called through the [`espago_client`](https://rubygems.org/gems/espago_client) gem. Its README documents requests, responses and models; a change Shopik needs from Espago's API usually belongs in the gem.
 
 This is a hobby project with no production data. Breaking and destructive changes are fine: schema changes that break existing records, dropped columns or tables, renamed states, and changed public IDs or routes. Don't add backwards-compatibility shims, data backfills or deprecation paths.
 
@@ -14,16 +16,16 @@ This is a hobby project with no production data. Breaking and destructive change
 - `bin/reset`: drops, recreates, migrates and seeds the database
 
 **Tests:**
-- `bin/test`: full Minitest suite
+- `bin/test`: full Minitest suite. SimpleCov writes line and branch coverage to `coverage/index.html`.
 - `bin/rails test test/integration/orders_controller_test.rb:14`: one test, by line number
 - `bin/playwright`: runs Playwright, which boots one test-env server per worker (see Testing). Arguments pass through: `bin/playwright --ui`, or `bin/playwright orders/purchase/iframe` to filter by path. Set the worker count with `E2E_WORKERS=2 bin/playwright`, not `--workers`.
 
-**Code quality** (CI runs RuboCop, then Sorbet, then Minitest, then Playwright):
+**Code quality.** CI runs three parallel jobs: `typecheck_and_lint` (RuboCop, Sorbet), `tests` (Minitest, then Playwright) and `vulnerability_check` (the three scans below).
 - `bundle exec rubocop`
 - `bundle exec srb tc`
 - `bin/types`: regenerates RBIs with Tapioca (annotations, gems, dsl). Run it after adding gems, changing models or associations, or changing a Phlex controller component's `actions`/`targets`/`controller_name`.
 - `npx tsc -p tsconfig.json` and `npx eslint .`: TypeScript typecheck and lint (not run in CI)
-- `bundle exec brakeman`
+- `bundle exec brakeman`, `bundle exec bundler-audit check --update` and `yarn audit`: security scans. In CI, the `yarn audit` step fails only on high or critical advisories.
 
 ## Architecture
 
@@ -33,7 +35,7 @@ This is a hobby project with no production data. Breaking and destructive change
 - `User` has many `SavedPaymentMethod`s. These are Espago clients in state `CIT Verified`.
 - `Payment` belongs to an `Order` and optionally to a `SavedPaymentMethod`. The payment page is `/payments/new?order_number=ord_…`.
 - Public IDs are prefixed UUIDs (`ord_`, `pay_`, `sav_`) returned by `to_param` and used in routes (`param: :uuid`). Code dispatches on the prefix:
-  - `BackRequestsProcessor#find_subject` checks `pay`/`sav` in the Espago `description` field.
+  - `Processor::BackRequest::Create#find_subject` checks `pay`/`sav` in the Espago `description` field.
   - A `payment_method` param that starts with `cli` is an Espago client ID, which means a CIT payment.
 
 ### States
@@ -41,23 +43,24 @@ States are plain strings, not enums. [config/initializers/statuses.rb](config/in
 - Espago payment states are lowercase (`executed`, `rejected`, `tds_redirected` and so on). They are grouped into `SUCCESS_STATUSES`, `REJECTED_STATUSES`, `PENDING_STATUSES`, `UNCERTAIN_STATUSES` (transport errors) and `AWAITING_STATUSES` (pending + uncertain).
 - `ORDER_STATUS_MAP` translates a payment state into the order's human-readable state (`'Preparing for Shipment'`, `'Delivered'`, `'Payment Rejected'` and so on).
 
-Use these constants rather than writing literal state lists. The uncertain state names (`timeout`, `connection_failed`, and so on) are produced by the rescues in `EspagoClient`.
+Use these constants rather than writing literal state lists. The uncertain state names (`timeout`, `connection_failed`, `server_error` and so on) are the names of `EspagoClient::Response#error`, which `Processor::Charge::StateManager` writes as the payment's state. A 4xx answer becomes `client_error`.
 
 ### Payment flow (synchronous, inside the request)
-1. `PaymentsController` (using the `Paymentable` concern) creates a `Payment` in state `new` and calls `PaymentProcessor::Charge`.
-2. `Charge` picks a request builder from `app/services/payment_processor/request/` based on `payment_method`: `Iframe`, `Iframe3`, `SecureWebPage`, `Client` (for cit), `GooglePay` or `ApplePay`. Each subclass of `Request::Base` defines `url`, `method`, `type` and the request body.
-3. `Request::Base#process` sends the request through `EspagoClient`, which uses the Sofia gem with its Soren adapter and Basic Auth from credentials. `EspagoClient` never raises: a transport error becomes a `Response` with `connected: false` and a body such as `{ error: 'timeout' }`.
-4. `PaymentProcessor::Response` interprets the reply (`success?`, `pending?`, `rejected?`, `uncertain?`, `redirect?`, `iframe3?`). `PaymentProcessor::StateManager` then:
-   - writes the payment state and Espago fields,
+1. `PaymentsController` (using the `Paymentable` concern) creates a `Payment` in state `new` and calls `Processor::Charge::Create`. The payment stores its Espago channel in the `espago_channel` enum: `elavon_cc` for `iframe` and `cit`, `elavon_google_pay` and `elavon_apple_pay` for the wallets, none for `iframe3` and Secure Web Page, where the customer picks the method on Espago's page.
+   - For `google_pay` and `apple_pay`, `Paymentable#set_wallet_token` first gets a Base64-encoded encrypted wallet token from the gem's `EspagoClient::Sandbox::ApplePayToken` or `GooglePayToken` and stores it in `payments.wallet_token`, before the payment is created. These call Espago's sandbox payload generator (`start.espago.com/api/{apple,google}_pay_token`), so the tokens work only against Espago's sandbox. Their required `scenario:` is one of the generator's presets. Shopik uses `:elavon_success` for Apple Pay, which executes, and `:elavon_pan_only` for Google Pay, which goes through 3-D Secure. `GooglePayToken` takes `Shopik.espago_env`, because the token must carry the account's `app_id` or Espago rejects the charge. A `WalletTokenError` becomes a payment error. Shopik never sends Espago decrypted wallet data or card numbers.
+2. `Create` maps `payment_method` to a builder in `Processor::Charge::RequestBuilder`, which builds the `EspagoClient` request of the same name from the payment: `CreateCharge` for `iframe` (card token), `cit` (client id), `google_pay` and `apple_pay` (`payments.wallet_token`); `InitCharge` for `iframe3`; `RegisterSecureWebPage` for Secure Web Page. Builders subclass the abstract `RequestBuilder::Base` and implement `#build`.
+3. `#call` sends it with `Shopik.espago_env`, the `EspagoClient::Env` built in [config/initializers/espago_client.rb](config/initializers/espago_client.rb) from `ESPAGO_BASE_URL` and the `espago:` credentials. The gem never raises for what happens on the wire: the `EspagoClient::Response` is exactly one of `success?` (2xx, `body` is an `EspagoClient::Model::Charge`), `failure?` (4xx, Espago processed nothing) or `uncertain?` (timeout, 5xx and so on, named by `error`).
+4. `Processor::Charge::StateManager` takes that response, or a back request, and:
+   - writes the payment state, Espago fields and `raw_body` (into `payments.response`),
    - maps the order's state,
    - creates a `SavedPaymentMethod` after a successful `cof: storing` payment.
-5. The controller redirects to Espago's redirect URL, to the iframe3 page, or to the order's page with a flash message.
+5. `Paymentable#handle_response` redirects to Espago's redirect URL, to the iframe3 page, or to the order's page with a flash message.
 
-Other operations use the same Service → Request → Response → StateManager pattern:
-- `Refund`, `Reverse` and `Check` in `app/services/payment_processor/`
-- `Delete` for saved payment methods in `app/services/client_processor/`
+Other operations use the same Service → `EspagoClient` request → StateManager pattern:
+- `Refund`, `Reverse` and `Check` in `app/services/processor/charge/`. They return nil without calling Espago when the payment has no `espago_payment_id`.
+- `Delete` for saved payment methods in `app/services/processor/client/`
 
-Espago webhooks arrive at `POST /back_request` and go through `BackRequestsController` (HTTP Basic auth), `BackRequestsProcessor` and finally `PaymentProcessor::StateManager`.
+Espago webhooks arrive at `POST /back_request`. `BackRequestsController` checks HTTP Basic auth and builds an `EspagoClient::BackRequest` from `request.raw_post`, answering 400 when the body isn't a charge. `Processor::BackRequest::Create` finds the payment by the charge's `description` and hands it to `Processor::Charge::StateManager`.
 
 ### Jobs
 Jobs run on Sidekiq through ActiveJob.
@@ -103,7 +106,7 @@ Controllers raise domain errors through helpers from `app/controllers/concerns/e
 
 - **Minitest only.** `test/integration/` holds controller tests and `test/job/` holds job tests. There are no system tests. Phlex output is checked with `assert_select`.
 - **Factories:** FactoryBot through factory_bot-sorbet. Call `f.user(:create, email: 'a@example.com')` rather than `create(:user)`.
-- **Espago HTTP:** WebMock blocks real requests. Wrap calls in `VCR.use_cassette('<test name>')`; the cassette file in `test/cassettes/` is named after the test. Check outgoing request bodies with `assert_requested`. Recording a new cassette needs real Espago sandbox credentials.
+- **Espago HTTP:** WebMock blocks real requests. Wrap calls in `VCR.use_cassette('<test name>')`; the cassette file in `test/cassettes/` is named after the test. Check outgoing request bodies with `assert_requested`; amounts go out as strings with two decimals (`'10.00'`). A WebMock `stub_request` works inside a cassette, for a call it didn't record or for a transport error (`to_raise(Net::ReadTimeout)`). Recording a new cassette needs real Espago sandbox credentials. The Google Pay and Apple Pay cassettes also record the call to Espago's payload generator.
 - **Playwright E2E** (`e2e/playwright/e2e/`):
   - Specs drive the app through the cypress-on-rails middleware at `/__e2e__/command`, for example `app('clean')`, `appFactories([['create', 'user']])` and `appEval('Order.last.uuid')`. The app commands live in `e2e/playwright/app_commands/`.
   - Specs call the real Espago sandbox (no VCR), so they need `.env.test` and valid credentials.
@@ -118,7 +121,6 @@ Controllers raise domain errors through helpers from `app/controllers/concerns/e
 - **Rails credentials** (`bin/rails credentials:edit`), keys under `espago:`:
   - `app_id` and `password`: API Basic Auth
   - `login_basic_auth` and `password_basic_auth`: webhook auth
-  - `checksum_key`: Secure Web Page checksum
   - `public_key`: Espago public key, rendered into the payment pages
 - **Public URL:** Espago webhooks and the real Apple Pay button need a public HTTPS address, for example through ngrok.
-- **CI:** needs the `RAILS_MASTER_KEY` secret.
+- **CI:** needs the `RAILS_MASTER_KEY` secret, matching `config/master.key`. After re-keying the credentials, update it with `gh secret set RAILS_MASTER_KEY < config/master.key`.

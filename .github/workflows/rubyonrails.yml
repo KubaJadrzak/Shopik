@@ -7,7 +7,25 @@ on:
     branches: ['*']
 
 jobs:
-  typecheck_and_test:
+  typecheck_and_lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Run RuboCop
+        run: bundle exec rubocop
+
+      - name: Run Sorbet
+        run: bundle exec srb tc
+
+  tests:
     runs-on: ubuntu-latest
     services:
       redis:
@@ -28,7 +46,6 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.4.3
           bundler-cache: true
 
       - name: Set up Node.js and Yarn
@@ -46,17 +63,49 @@ jobs:
         run: |
           bin/setup
 
-      - name: Run RuboCop
-        run: bundle exec rubocop
-
-      - name: Run Sorbet
-        run: bundle exec srb tc
-
       - name: Run Minitest
         run: bin/test
+
+      - name: Report coverage
+        run: |
+          jq -r '.result | "### Test coverage\n\nLines: \(.line)%  \nBranches: \(.branch)%"' coverage/.last_run.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
 
       - name: Install Playwright browsers
         run: npx playwright install
 
       - name: Run Playwright tests
         run: bin/playwright
+
+  vulnerability_check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Set up Node.js and Yarn
+        uses: actions/setup-node@v3
+        with:
+          node-version: '24'
+
+      - name: Scan code with Brakeman
+        run: bundle exec brakeman --no-pager
+
+      - name: Audit gems
+        run: bundle exec bundler-audit check --update
+
+      - name: Audit JS packages (fails on high or critical)
+        run: |
+          yarn audit || status=$?
+          exit $(( ${status:-0} & 24 ))

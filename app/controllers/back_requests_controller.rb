@@ -7,9 +7,11 @@ class BackRequestsController < ApplicationController
 
   #: -> void
   def receive
-    back_request = ::JSON.parse(request.body.read)
+    back_request = EspagoClient::BackRequest.new(request.raw_post)
 
-    ::BackRequestsProcessor.new(back_request).process
+    ::Processor::BackRequest::Create.new(back_request).process
+  rescue EspagoClient::ParseError
+    head :bad_request
   end
 
   #: -> bool

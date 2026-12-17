@@ -26,6 +26,7 @@ class Payment < ApplicationRecord
   enum :payment_method, %i[iframe secure_web_page iframe3 google_pay apple_pay cit]
   enum :cof, %i[storing unscheduled]
   enum :kind, %i[sale]
+  enum :espago_channel, %i[elavon_cc elavon_google_pay elavon_apple_pay]
 
   scope :successful, -> { where(state: SUCCESS_STATUSES) }
   scope :failed, -> { where(state: REJECTED_STATUSES) }

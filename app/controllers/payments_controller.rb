@@ -46,27 +46,24 @@ class PaymentsController < ApplicationController
 
     create_payment
 
-    @payment_response = charge_payment #: PaymentProcessor::Response?
+    response = charge_payment
+    return redirect_to iframe3_payment_path(@payment) if iframe3_started?(response)
 
-    handle_response('payment')
+    handle_response('payment', response)
   end
 
   #: -> void
   def reverse
     raise payment_error! unless @payment&.reversable?
 
-    @payment_response = ::PaymentProcessor::Reverse.new(@payment).process #: PaymentProcessor::Response?
-
-    handle_response('Cancellation')
+    handle_response('Cancellation', ::Processor::Charge::Reverse.new(@payment).process)
   end
 
   #: -> void
   def refund
     raise payment_error! unless @payment&.refundable?
 
-    @payment_response = ::PaymentProcessor::Refund.new(@payment).process #: PaymentProcessor::Response?
-
-    handle_response('Return')
+    handle_response('Return', ::Processor::Charge::Refund.new(@payment).process)
   end
 
   #: -> void
@@ -74,9 +71,7 @@ class PaymentsController < ApplicationController
     @payment = ::Payment.find_by(espago_payment_id: params[:espago_payment_id])
     raise payment_error! unless @payment
 
-    @payment_response = check_payment #: PaymentProcessor::Response?
-
-    handle_response('payment')
+    handle_response('payment', check_payment)
   end
 
   #: -> void

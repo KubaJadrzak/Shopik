@@ -19,7 +19,7 @@ Shopik is a demo shop whose real purpose is a complete and secure integration wi
 
 ### Google Pay and Apple Pay are simulated
 
-Real Google Pay and Apple Pay need merchant registration, and Apple Pay also needs a verified domain (in other words, a blood oath), even in a sandbox. So the buttons and payment sheets on the payment page are look-alikes. When you confirm, the server sends Espago a fixed sandbox test card instead of a real wallet token.
+Real Google Pay and Apple Pay need merchant registration, and Apple Pay also needs a verified domain (in other words, a blood oath), even in a sandbox. So the buttons and payment sheets on the payment page are look-alikes. When you confirm, the server stands in for the wallet: it asks Espago's sandbox payload generator to encrypt a test card into a real wallet token, Base64-encodes it, stores it on the payment and charges it, as a merchant without PCI DSS certification would. Shopik never sends Espago card data.
 
 ### Reversal, refund and settlement
 
@@ -31,17 +31,17 @@ While a payment is `executed`, the order can be cancelled, which reverses the pa
 - [Phlex](https://www.phlex.fun) views and components instead of ERB, with [phlex-stimulus](https://github.com/espago/phlex-stimulus) pairing each Stimulus controller with a typed Ruby component
 - Hotwire (Turbo 8 and Stimulus), with the Stimulus controllers written in TypeScript and bundled by esbuild
 - Bootstrap 5 through Sass
-- [Sofia](https://github.com/KubaJadrzak/sofia) as the HTTP client abstraction layer, with the [Soren](https://github.com/KubaJadrzak/soren) HTTP client underneath. I wrote both of them, which makes them very important :P
+- [espago_client](https://github.com/KubaJadrzak/espago_client), a typed Espago API client built on Shale and Faraday. I wrote it, which makes it very important :P
 - Devise for user accounts
 - Sidekiq and sidekiq-scheduler, on Redis
 - Sorbet with Tapioca, with signatures written as RBS comments
 - Minitest with VCR cassettes, and Playwright end-to-end tests against the real Espago sandbox
-- GitHub Actions running RuboCop, Sorbet, Minitest and Playwright
+- GitHub Actions running RuboCop and Sorbet, Minitest with SimpleCov coverage, Playwright, and vulnerability scans
 
 ## Requirements
 
 - Espago sandbox credentials: Shopik can't take payments without them.
-- Ruby 3.4.7 (see `.ruby-version`)
+- Ruby 4.0.10 (see `.ruby-version`)
 - Node.js 24 (see `.node-version`) and Yarn 1.x
 - Redis
 - SQLite 3
@@ -89,11 +89,10 @@ While a payment is `executed`, the order can be cancelled, which reverses the pa
      password: your_espago_api_password
      login_basic_auth: your_back_request_login
      password_basic_auth: your_back_request_password
-     checksum_key: your_espago_checksum_key
      public_key: your_espago_public_key
    ```
 
-   `app_id` and `password` authenticate API requests. `login_basic_auth` and `password_basic_auth` are the login and password Espago sends with webhooks. `checksum_key` signs Secure Web Page requests, and `public_key` loads Espago's card forms.
+   `app_id` and `password` authenticate API requests. `login_basic_auth` and `password_basic_auth` are the login and password Espago sends with webhooks. `public_key` loads Espago's card forms.
 
 4. Install gems and JavaScript packages, build the assets and create the database:
 
@@ -131,7 +130,7 @@ You don't need a tunnel to try the app. Without webhooks, Shopik asks Espago for
 bin/test
 ```
 
-Controller (integration) and job tests. Espago responses are replayed from VCR cassettes in `test/cassettes/`, and WebMock blocks any other HTTP request. Recording a new cassette needs real Espago sandbox credentials.
+Controller (integration) and job tests. Espago responses are replayed from VCR cassettes in `test/cassettes/`, and WebMock blocks any other HTTP request. Recording a new cassette needs real Espago sandbox credentials. SimpleCov writes a line and branch coverage report to `coverage/index.html`.
 
 ### Playwright
 
@@ -155,6 +154,14 @@ The end-to-end specs pay through the real Espago sandbox, so they need `.env.tes
 | `bin/types` | Regenerates RBI files with Tapioca, after you add gems or change models |
 | `npx tsc -p tsconfig.json` | Type-checks TypeScript |
 | `npx eslint .` | Lints TypeScript |
-| `bundle exec brakeman` | Scans for security issues |
+| `bundle exec brakeman` | Scans the code for security issues |
+| `bundle exec bundler-audit check --update` | Checks gems for known vulnerabilities |
+| `yarn audit` | Checks JS packages for known vulnerabilities |
 
-CI (GitHub Actions) runs RuboCop, Sorbet, Minitest and Playwright on every push and pull request. It needs a `RAILS_MASTER_KEY` secret to decrypt the credentials.
+CI (GitHub Actions) runs three jobs in parallel on every push and pull request:
+
+- `typecheck_and_lint`: RuboCop and Sorbet
+- `tests`: Minitest, then Playwright. The job summary shows the coverage, and the full report is uploaded as the `coverage` artifact.
+- `vulnerability_check`: Brakeman, bundler-audit and `yarn audit`, which fails only on high or critical advisories
+
+It needs a `RAILS_MASTER_KEY` secret, matching `config/master.key`, to decrypt the credentials.

@@ -14,7 +14,7 @@ class UpdatePaymentStatusJob < ApplicationJob
   #: -> void
   def handle_awaiting_payments
     ::Payment.should_be_checked.find_each do |payment|
-      ::PaymentProcessor::Check.new(payment).process
+      ::Processor::Charge::Check.new(payment).process
     end
   end
 end

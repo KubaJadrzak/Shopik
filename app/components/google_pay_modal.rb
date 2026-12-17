@@ -47,7 +47,7 @@ class Components::GooglePayModal < Components::Base
   def card_row
     div(class: 'google-pay-sheet-row') do
       i(class: 'bi bi-credit-card')
-      span { 'Visa •••• 1111' }
+      span { 'Visa •••• 0006' }
     end
   end
 
