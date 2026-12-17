@@ -25,7 +25,7 @@ class Components::OrderCard < Components::Base
   def details_grid
     order = @order
     render Components::DetailsGrid.new do |grid|
-      grid.item('Order Number') { order.uuid }
+      grid.item('Order Number') { order.public_id }
       grid.item('Status') do
         render Components::StatusBadge.new(state: order.last_payment_state, label: order.state)
       end

@@ -12,8 +12,8 @@ module Processor
             b.amount = @payment.amount
             b.currency = @payment.currency
             b.kind = @payment.kind
-            b.title = @payment.uuid
-            b.description = @payment.uuid
+            b.title = @payment.public_id
+            b.description = @payment.public_id
             b.positive_url = positive_url
             b.negative_url = negative_url
             b.cof = @payment.cof

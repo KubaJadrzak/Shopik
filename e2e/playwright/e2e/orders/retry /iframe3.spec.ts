@@ -13,7 +13,7 @@ test.describe('Order Retry with iFrame 3.0', () => {
   })
 
   test('success', async ({ page }) => {
-    const orderNumber = await appEval('Order.last.uuid')
+    const orderNumber = await appEval('Order.last.public_id')
 
     await page.goto(`/orders/${orderNumber}`)
     await page.getByText('Retry Payment').click()
@@ -25,7 +25,7 @@ test.describe('Order Retry with iFrame 3.0', () => {
   })
 
   test('fail', async ({ page }) => {
-    const orderNumber = await appEval('Order.last.uuid')
+    const orderNumber = await appEval('Order.last.public_id')
 
     await page.goto(`/orders/${orderNumber}`)
     await page.getByText('Retry Payment').click()

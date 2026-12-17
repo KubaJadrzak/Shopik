@@ -10,10 +10,10 @@ module GeneratedUrlHelpersModule
   include ::ActionDispatch::Routing::PolymorphicRoutes
 
   sig { params(args: T.untyped).returns(String) }
-  def account_orders_url(*args); end
+  def account_cards_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def account_saved_payment_methods_url(*args); end
+  def account_orders_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def account_url(*args); end
@@ -32,6 +32,9 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def cancel_user_registration_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def card_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def cart_url(*args); end
@@ -188,9 +191,6 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def root_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def saved_payment_method_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def sidekiq_web_url(*args); end

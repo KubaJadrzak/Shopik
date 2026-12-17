@@ -14,9 +14,9 @@ FactoryBot.define do
     end
   end
 
-  trait :with_saved_payment_method do
+  trait :with_card do
     after(:create) do |user|
-      create(:saved_payment_method, user: user)
+      create(:card, user: user)
     end
   end
 end

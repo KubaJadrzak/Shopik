@@ -1,13 +1,13 @@
 import { test, expect } from '../../../support/test'
 import { app, appFactories, appEval } from '../../../support/on-rails'
-import { login, iframeFail, iframeSuccess, withSavedPaymentMethod } from '../../../support/command'
+import { login, iframeFail, iframeSuccess, withCard } from '../../../support/command'
 
-test.describe('Order Purchase with Saved Payment Method', () => {
+test.describe('Order Purchase with Saved Card', () => {
   test.beforeEach(async ({ page }) => {
     await app('clean')
 
     await appFactories([
-      ['create', 'user', 'with_saved_payment_method'],
+      ['create', 'user', 'with_card'],
       ['create', 'product', { title: 'First Product' }],
       ['create', 'product', { title: 'Second Product' }],
     ])
@@ -26,11 +26,11 @@ test.describe('Order Purchase with Saved Payment Method', () => {
 
     await page.getByText('Place Order').click()
 
-    await withSavedPaymentMethod(page)
+    await withCard(page)
 
     await iframeSuccess(page)
 
-    const orderNumber = await appEval('Order.last.uuid')
+    const orderNumber = await appEval('Order.last.public_id')
     await expect(page.getByText('Payment successful!')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText(orderNumber)).toBeVisible()
   })
@@ -46,11 +46,11 @@ test.describe('Order Purchase with Saved Payment Method', () => {
 
     await page.getByText('Place Order').click()
 
-    await withSavedPaymentMethod(page)
+    await withCard(page)
 
     await iframeFail(page)
 
-    const orderNumber = await appEval('Order.last.uuid')
+    const orderNumber = await appEval('Order.last.public_id')
     await expect(page.getByText('Payment rejected!')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText(orderNumber)).toBeVisible()
   })

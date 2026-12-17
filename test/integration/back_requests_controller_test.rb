@@ -8,7 +8,7 @@ class BackRequestsControllerTest < ActionDispatch::IntegrationTest
     payment = f.payment(:create, state: 'new')
     charge = {
       id:          'pay_9d0vezjGTyA9iUYd',
-      description: payment.uuid,
+      description: payment.public_id,
       amount:      '10.00',
       currency:    'PLN',
       state:       'executed',

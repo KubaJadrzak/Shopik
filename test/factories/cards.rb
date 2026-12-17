@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 FactoryBot.define do
-  factory :saved_payment_method do
+  factory :card do
     association :user
     state { 'CIT Verified' }
     last4 { '0006' }

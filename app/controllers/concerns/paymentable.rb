@@ -9,7 +9,7 @@ module Paymentable
 
   #: -> void
   def set_payment
-    @payment = Payment.find_by(uuid: params[:uuid]) #: ::Payment?
+    @payment = Payment.find_by(public_id: params[:public_id]) #: ::Payment?
   end
 
   #: -> void
@@ -17,12 +17,12 @@ module Paymentable
     order_number = params[:order_number]
     raise payment_error! unless order_number.present?
 
-    @order = Order.includes(order_items: :product).find_by(uuid: order_number) #: ::Order?
+    @order = Order.includes(order_items: :product).find_by(public_id: order_number) #: ::Order?
   end
 
   #: -> void
-  def set_saved_payment_methods
-    @saved_payment_methods = current_user.saved_payment_methods #: ::ActiveRecord::Relation?
+  def set_cards
+    @cards = current_user.cards #: ::ActiveRecord::Relation?
   end
 
   #: -> void

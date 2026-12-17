@@ -3,11 +3,11 @@
 
 class Payment < ApplicationRecord
   belongs_to :order
-  belongs_to :saved_payment_method, optional: true, touch: true
+  belongs_to :card, optional: true, touch: true
 
   validate :prevent_duplicate_payment
 
-  before_create :generate_uuid
+  before_create :generate_public_id
 
   delegate :user, to: :order
 
@@ -36,7 +36,7 @@ class Payment < ApplicationRecord
 
   #: -> String
   def to_param
-    uuid
+    public_id
   end
 
   #: -> bool
@@ -116,7 +116,7 @@ class Payment < ApplicationRecord
   end
 
   #: -> void
-  def generate_uuid
-    self.uuid = "pay_#{SecureRandom.uuid}"
+  def generate_public_id
+    self.public_id = "pay_#{SecureRandom.uuid}"
   end
 end

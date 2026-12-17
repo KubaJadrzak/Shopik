@@ -11,16 +11,16 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     sign_in user
   end
 
-  test 'NEW should give every saved payment method radio its own id and label' do
-    f.saved_payment_method(:create, user: user)
+  test 'NEW should give every card radio its own id and label' do
+    f.card(:create, user: user)
 
-    get new_payment_path(order_number: order.uuid)
+    get new_payment_path(order_number: order.public_id)
 
     assert_response :success
-    assert_equal 2, user.saved_payment_methods.count
-    user.saved_payment_methods.each do |saved_method|
-      assert_select 'input[type=radio][id=?][value=?]', saved_method.uuid, saved_method.espago_client_id, count: 1
-      assert_select 'label[for=?]', saved_method.uuid, count: 1
+    assert_equal 2, user.cards.count
+    user.cards.each do |card|
+      assert_select 'input[type=radio][id=?][value=?]', card.public_id, card.espago_client_id, count: 1
+      assert_select 'label[for=?]', card.public_id, count: 1
     end
     assert_select 'label[for=iframe]', text: 'iFrame', count: 1
   end
@@ -30,7 +30,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     product = order_item.product #: as !nil
     product.update!(price: 15.00)
 
-    get new_payment_path(order_number: order.uuid)
+    get new_payment_path(order_number: order.public_id)
 
     assert_response :success
     rows = css_select('table tbody tr').map { |row| row.css('td').map(&:text) }
@@ -40,7 +40,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   test 'CREATE should charge apple pay with the encoded wallet token and store it on the payment' do
     VCR.use_cassette('CREATE should charge apple pay with the encoded wallet token and store it on the payment') do
       post payments_path, params: {
-        order_number:   order.uuid,
+        order_number:   order.public_id,
         payment_method: 'apple_pay',
       }
     end
@@ -59,14 +59,14 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       assert_not_includes req.body, EspagoClient::Sandbox::WalletToken::CARD_NUMBER
       assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
-      assert_equal payment.uuid, body['description']
+      assert_equal payment.public_id, body['description']
       assert_nil body['client']
       assert_nil body['cof']
       assert_equal 'elavon_apple_pay', body['channel']
     end
 
     assert_response :redirect
-    assert_includes response.location, 'http://www.example.com/orders/ord_'
+    assert_includes response.location, 'http://www.example.com/orders/order_'
 
     assert_equal 'executed', payment.state
     assert_equal order.total_price, payment.amount
@@ -82,7 +82,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   test 'CREATE should charge google pay with the encoded wallet token and store it on the payment' do
     VCR.use_cassette('CREATE should charge google pay with the encoded wallet token and store it on the payment') do
       post payments_path, params: {
-        order_number:   order.uuid,
+        order_number:   order.public_id,
         payment_method: 'google_pay',
       }
     end
@@ -104,7 +104,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       assert_not_includes req.body, EspagoClient::Sandbox::WalletToken::CARD_NUMBER
       assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
-      assert_equal payment.uuid, body['description']
+      assert_equal payment.public_id, body['description']
       assert_nil body['client']
       assert_nil body['cof']
       assert_equal 'elavon_google_pay', body['channel']
@@ -128,7 +128,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     stub_request(:post, 'https://start.espago.com/api/google_pay_token').to_return(status: 500)
 
     post payments_path, params: {
-      order_number:   order.uuid,
+      order_number:   order.public_id,
       payment_method: 'google_pay',
     }
 
@@ -142,7 +142,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     stub_request(:post, 'https://start.espago.com/api/apple_pay_token').to_timeout
 
     post payments_path, params: {
-      order_number:   order.uuid,
+      order_number:   order.public_id,
       payment_method: 'apple_pay',
     }
 
@@ -155,7 +155,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   test 'CREATE should initialize iframe3 payment when iframe3 payment method' do
     VCR.use_cassette('CREATE should initialize iframe3 payment when iframe3 payment method') do
       post payments_path, params: {
-        order_number:   order.uuid,
+        order_number:   order.public_id,
         payment_method: 'iframe3',
       }
     end
@@ -166,14 +166,14 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
 
       assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
-      assert_equal payment.uuid, body['description']
+      assert_equal payment.public_id, body['description']
       assert_nil body['client']
       assert_nil body['cof']
       assert_nil body['channel']
     end
 
     assert_response :redirect
-    assert_includes response.location, "http://www.example.com/payments/#{payment.uuid}/iframe3"
+    assert_includes response.location, "http://www.example.com/payments/#{payment.public_id}/iframe3"
 
     assert_equal 'new', payment.state
     assert_equal order.total_price, payment.amount
@@ -190,7 +190,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   test 'CREATE should create secure web page payment when secure web page payment method' do
     VCR.use_cassette('CREATE should create secure web page payment when secure web page payment method') do
       post payments_path, params: {
-        order_number:   order.uuid,
+        order_number:   order.public_id,
         payment_method: 'secure_web_page',
       }
     end
@@ -201,7 +201,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
 
       assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
-      assert_equal payment.uuid, body['description']
+      assert_equal payment.public_id, body['description']
       assert body['positive_url'].end_with?('/success')
       assert body['negative_url'].end_with?('/rejected')
       assert_nil body['client']
@@ -227,7 +227,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     espago_card_token = 'cc_a34spW543uXnlCFSO'
     VCR.use_cassette('CREATE should create iframe payment when iframe payment method') do
       post payments_path, params: {
-        order_number:   order.uuid,
+        order_number:   order.public_id,
         payment_method: 'iframe',
         card_token:     espago_card_token,
       }
@@ -239,7 +239,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
 
       assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
-      assert_equal payment.uuid, body['description']
+      assert_equal payment.public_id, body['description']
       assert body['positive_url'].end_with?('/success')
       assert body['negative_url'].end_with?('/rejected')
       assert_equal espago_card_token, body['card']
@@ -263,11 +263,11 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'CREATE should create cit payment when espago_client_id payment method' do
-    saved_payment_method = user.saved_payment_methods.first #: as !nil
+    card = user.cards.first #: as !nil
     VCR.use_cassette('CREATE should create cit payment when espago_client_id payment method') do
       post payments_path, params: {
-        order_number:   order.uuid,
-        payment_method: saved_payment_method.espago_client_id,
+        order_number:   order.public_id,
+        payment_method: card.espago_client_id,
       }
     end
     payment = ::Payment.first #: as !nil
@@ -277,10 +277,10 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
 
       assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
-      assert_equal payment.uuid, body['description']
+      assert_equal payment.public_id, body['description']
       assert body['positive_url'].end_with?('/success')
       assert body['negative_url'].end_with?('/rejected')
-      assert_equal saved_payment_method.espago_client_id, body['client']
+      assert_equal card.espago_client_id, body['client']
       assert_nil body['card']
       assert_nil body['cof']
       assert_equal 'elavon_cc', body['channel']
@@ -293,7 +293,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal order.total_price, payment.amount
     assert_equal 'cit', payment.payment_method
     assert_equal 'elavon_cc', payment.espago_channel
-    assert_equal saved_payment_method.espago_client_id, payment.payment_means
+    assert_equal card.espago_client_id, payment.payment_means
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert payment.response
@@ -303,7 +303,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   test 'CREATE should create storing payment when cof=storing' do
     VCR.use_cassette('CREATE should create storing payment when cof=storing') do
       post payments_path, params: {
-        order_number:   order.uuid,
+        order_number:   order.public_id,
         payment_method: 'secure_web_page',
         cof:            'storing',
       }
@@ -315,7 +315,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
 
       assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
-      assert_equal payment.uuid, body['description']
+      assert_equal payment.public_id, body['description']
       assert body['positive_url'].end_with?('/success')
       assert body['negative_url'].end_with?('/rejected')
       assert_nil body['client']
@@ -338,7 +338,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     stub_request(:post, 'https://sandbox.espago.com/api/charges').to_raise(Net::ReadTimeout)
 
     post payments_path, params: {
-      order_number:   order.uuid,
+      order_number:   order.public_id,
       payment_method: 'iframe',
       card_token:     'cc_a34spW543uXnlCFSO',
     }
@@ -352,7 +352,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
 
   test 'CREATE should raise redirect_to account_path and show alert when payment_method not provided' do
     post payments_path, params: {
-      order_number: order.uuid,
+      order_number: order.public_id,
     }
 
     assert_redirected_to account_path
@@ -374,7 +374,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       post reverse_payment_path(reversable_payment)
     end
     assert_response :redirect
-    assert_includes response.location, 'http://www.example.com/orders/ord_'
+    assert_includes response.location, 'http://www.example.com/orders/order_'
 
     assert_requested(:delete, 'https://sandbox.espago.com/api/charges/pay_a34umN5BSYK2nMN-', times: 1)
 
@@ -397,7 +397,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :redirect
-    assert_includes response.location, 'http://www.example.com/orders/ord_'
+    assert_includes response.location, 'http://www.example.com/orders/order_'
 
     assert_requested(:post, 'https://sandbox.espago.com/api/charges/pay_a29zMWhroJ8j9BZv/refund', times: 1)
 
@@ -417,7 +417,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
 
   #: -> User
   def user
-    @user ||= f.user(:create, :with_order, :with_saved_payment_method) #: User?
+    @user ||= f.user(:create, :with_order, :with_card) #: User?
   end
 
   #: -> Order

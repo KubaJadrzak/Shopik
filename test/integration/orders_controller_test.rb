@@ -16,7 +16,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     post orders_path
 
     order = ::Order.first #: as !nil
-    assert_redirected_to new_payment_path(order_number: order.uuid)
+    assert_redirected_to new_payment_path(order_number: order.public_id)
 
     assert_equal 10.00, order.total_price
     first_item = order.order_items.first #: as !nil
@@ -51,7 +51,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
 
     post retry_payment_order_path(order)
 
-    assert_redirected_to new_payment_path(order_number: order.uuid)
+    assert_redirected_to new_payment_path(order_number: order.public_id)
   end
 
   test 'RETRY_PAYMENT should raise redirect_to account_path and show alert if order cannot be retried' do

@@ -3,7 +3,7 @@
 
 module Processor
   module Charge
-    # Writes what Espago said about a charge onto the payment, its order and the user's saved payment methods.
+    # Writes what Espago said about a charge onto the payment, its order and the user's cards.
     class StateManager
       # The state for a 4xx answer, after which Espago processed nothing.
       CLIENT_ERROR_STATE = 'client_error'
@@ -76,10 +76,10 @@ module Processor
 
       #: -> void
       def attach_client
-        return unless @payment.saved_payment_method.nil? && success?
+        return unless @payment.card.nil? && success?
 
-        saved_payment_method = find_saved_payment_method
-        @payment.saved_payment_method = saved_payment_method if saved_payment_method
+        card = find_card
+        @payment.card = card if card
       end
 
       #: -> void
@@ -94,10 +94,10 @@ module Processor
       def create_client
         charge = @charge
         espago_client_id = charge&.client
-        return unless charge && espago_client_id && @payment.storing? && success? && find_saved_payment_method.nil?
+        return unless charge && espago_client_id && @payment.storing? && success? && find_card.nil?
 
         card = charge.card
-        @payment.user.saved_payment_methods.create(
+        @payment.user.cards.create(
           state:            'CIT Verified',
           espago_client_id:,
           card_identifier:  card&.card_identifier,
@@ -112,12 +112,12 @@ module Processor
         attach_client
       end
 
-      #: -> ::SavedPaymentMethod?
-      def find_saved_payment_method
+      #: -> ::Card?
+      def find_card
         espago_client_id = @charge&.client
         return unless espago_client_id
 
-        ::SavedPaymentMethod.find_by(espago_client_id:)
+        ::Card.find_by(espago_client_id:)
       end
     end
   end

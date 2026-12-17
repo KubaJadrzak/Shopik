@@ -1,23 +1,23 @@
 # frozen_string_literal: true
 # typed: strict
 
-class SavedPaymentMethod < ApplicationRecord
+class Card < ApplicationRecord
   belongs_to :user,  touch: true
   has_many :payments, -> { order(created_at: :desc) }, dependent: :nullify
 
-  before_create :generate_uuid
+  before_create :generate_public_id
 
   broadcasts_refreshes
 
   #: -> String
   def to_param
-    uuid
+    public_id
   end
 
   private
 
   #: -> void
-  def generate_uuid
-    self.uuid = "sav_#{SecureRandom.uuid}"
+  def generate_public_id
+    self.public_id = "card_#{SecureRandom.uuid}"
   end
 end

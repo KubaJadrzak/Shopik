@@ -11,7 +11,7 @@ module Processor
           EspagoClient::Request::CreateCharge.new(env: Shopik.espago_env) do |b|
             b.amount = @payment.amount
             b.currency = @payment.currency
-            b.description = @payment.uuid
+            b.description = @payment.public_id
             b.positive_url = positive_url
             b.negative_url = negative_url
             b.channel = @payment.espago_channel

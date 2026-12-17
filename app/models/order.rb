@@ -10,7 +10,7 @@ class Order < ApplicationRecord
   validates :state, presence: true
   validates :ordered_at, presence: true
 
-  before_create :generate_uuid
+  before_create :generate_public_id
 
   scope :should_be_resigned, -> {
     left_outer_joins(:payments)
@@ -22,7 +22,7 @@ class Order < ApplicationRecord
 
   #: -> String
   def to_param
-    uuid
+    public_id
   end
 
   #: -> String?
@@ -60,7 +60,7 @@ class Order < ApplicationRecord
   private
 
   #: -> void
-  def generate_uuid
-    self.uuid = "ord_#{SecureRandom.uuid}"
+  def generate_public_id
+    self.public_id = "order_#{SecureRandom.uuid}"
   end
 end

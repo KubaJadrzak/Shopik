@@ -32,7 +32,7 @@ test.describe('Order Purchase with iFrame', () => {
 
     await iframeSuccess(page)
 
-    const orderNumber = await appEval('Order.last.uuid')
+    const orderNumber = await appEval('Order.last.public_id')
     await expect(page.getByText('Payment successful!')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText(orderNumber)).toBeVisible()
   })
@@ -52,7 +52,7 @@ test.describe('Order Purchase with iFrame', () => {
 
     await iframeFail(page)
 
-    const orderNumber = await appEval('Order.last.uuid')
+    const orderNumber = await appEval('Order.last.public_id')
     await expect(page.getByText('Payment rejected!')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText(orderNumber)).toBeVisible()
   })

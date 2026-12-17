@@ -33,7 +33,7 @@ class Components::PaymentsTable < Components::Base
   #: (::Payment) -> void
   def payment_row(payment)
     tr do
-      td { a(href: payment_path(payment)) { payment.uuid } }
+      td { a(href: payment_path(payment)) { payment.public_id } }
       td { payment.state.humanize }
     end
   end

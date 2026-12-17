@@ -28,14 +28,14 @@ class OrdersController < ApplicationController
     raise order_error! unless @order.save
 
     current_user.cart_products.clear
-    redirect_to new_payment_path(order_number: @order.uuid)
+    redirect_to new_payment_path(order_number: @order.public_id)
   end
 
   #: -> void
   def retry_payment
     raise order_error! unless @order&.can_retry_payment?
 
-    redirect_to new_payment_path(order_number: @order.uuid)
+    redirect_to new_payment_path(order_number: @order.public_id)
   end
 
   #: -> void
@@ -60,7 +60,7 @@ class OrdersController < ApplicationController
 
   #: -> void
   def set_order
-    @order = Order.includes(order_items: :product).find_by(uuid: params[:uuid]) #: ::Order?
+    @order = Order.includes(order_items: :product).find_by(public_id: params[:public_id]) #: ::Order?
   end
 
   #: -> void

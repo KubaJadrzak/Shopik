@@ -19,12 +19,12 @@ module Processor
 
         #: -> String
         def positive_url
-          Rails.application.routes.url_helpers.success_payment_url(uuid: @payment.uuid)
+          Rails.application.routes.url_helpers.success_payment_url(public_id: @payment.public_id)
         end
 
         #: -> String
         def negative_url
-          Rails.application.routes.url_helpers.rejected_payment_url(uuid: @payment.uuid)
+          Rails.application.routes.url_helpers.rejected_payment_url(public_id: @payment.public_id)
         end
       end
     end

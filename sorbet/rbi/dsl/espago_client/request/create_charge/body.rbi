@@ -19,12 +19,16 @@ class EspagoClient::Request::CreateCharge::Body
     end
     def amount=(value); end
 
-    # Apple Pay payload, forwarded as received.
-    sig { returns(T.nilable(T::Hash[T.untyped, T.untyped])) }
+    # Apple Pay token, Base64-encoded, or its decrypted payload.
+    sig { returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))) }
     def apple_pay; end
 
-    # Apple Pay payload, forwarded as received.
-    sig { params(value: T.nilable(T::Hash[T.untyped, T.untyped])).returns(T.nilable(T::Hash[T.untyped, T.untyped])) }
+    # Apple Pay token, Base64-encoded, or its decrypted payload.
+    sig do
+      params(
+        value: T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))
+      ).returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped])))
+    end
     def apple_pay=(value); end
 
     # 3-D Secure authentication indicator, two digits.
@@ -121,12 +125,16 @@ class EspagoClient::Request::CreateCharge::Body
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def external_id=(value); end
 
-    # Google Pay payload, forwarded as received.
-    sig { returns(T.nilable(T::Hash[T.untyped, T.untyped])) }
+    # Google Pay token, Base64-encoded, or its decrypted payload.
+    sig { returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))) }
     def google_pay; end
 
-    # Google Pay payload, forwarded as received.
-    sig { params(value: T.nilable(T::Hash[T.untyped, T.untyped])).returns(T.nilable(T::Hash[T.untyped, T.untyped])) }
+    # Google Pay token, Base64-encoded, or its decrypted payload.
+    sig do
+      params(
+        value: T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped]))
+      ).returns(T.nilable(T.any(::String, T::Hash[T.untyped, T.untyped])))
+    end
     def google_pay=(value); end
 
     # ISO 639-1 language code.

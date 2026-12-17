@@ -11,7 +11,7 @@ module Processor
           EspagoClient::Request::InitCharge.new(env: Shopik.espago_env) do |b|
             b.amount = @payment.amount
             b.currency = @payment.currency
-            b.description = @payment.uuid
+            b.description = @payment.public_id
             b.cof = @payment.cof
           end
         end

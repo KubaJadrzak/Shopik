@@ -8,7 +8,7 @@ class PaymentsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_payment, only: %i[show reverse refund success rejected pending iframe3]
   before_action :set_order, only: %i[new create]
-  before_action :set_saved_payment_methods, only: %i[new]
+  before_action :set_cards, only: %i[new]
 
   #: -> void
   def new
@@ -17,8 +17,8 @@ class PaymentsController < ApplicationController
 
     render Views::Payments::New.new(
       order:,
-      saved_payment_methods: @saved_payment_methods || [],
-      public_key:            espago_public_key,
+      cards:      @cards || [],
+      public_key: espago_public_key,
     )
   end
 

@@ -1,25 +1,25 @@
 import { test, expect } from '../../../support/test'
 import { app, appFactories, appEval } from '../../../support/on-rails'
-import { login, iframeFail, iframeSuccess, withSavedPaymentMethod } from '../../../support/command'
+import { login, iframeFail, iframeSuccess, withCard } from '../../../support/command'
 
-test.describe('Order Retry with Saved Payment Method', () => {
+test.describe('Order Retry with Saved Card', () => {
   test.beforeEach(async ({ page }) => {
     await app('clean')
 
     await appFactories([
-      ['create', 'user', 'with_order', 'with_saved_payment_method'],
+      ['create', 'user', 'with_order', 'with_card'],
     ])
 
     await login(page)
   })
 
   test('success', async ({ page }) => {
-    const orderNumber = await appEval('Order.last.uuid')
+    const orderNumber = await appEval('Order.last.public_id')
 
     await page.goto(`/orders/${orderNumber}`)
     await page.getByText('Retry Payment').click()
 
-    await withSavedPaymentMethod(page)
+    await withCard(page)
 
     await iframeSuccess(page)
 
@@ -28,12 +28,12 @@ test.describe('Order Retry with Saved Payment Method', () => {
   })
 
   test('fail', async ({ page }) => {
-    const orderNumber = await appEval('Order.last.uuid')
+    const orderNumber = await appEval('Order.last.public_id')
 
     await page.goto(`/orders/${orderNumber}`)
     await page.getByText('Retry Payment').click()
 
-    await withSavedPaymentMethod(page)
+    await withCard(page)
 
     await iframeFail(page)
 

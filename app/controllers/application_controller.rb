@@ -8,7 +8,7 @@ class ApplicationController < ActionController::Base
   # Pages are Phlex views (app/views) that render Components::Layout themselves
   layout false
   rescue_from PaymentError, with: :handle_payment_error
-  rescue_from SavedPaymentMethodError, with: :handle_saved_payment_method_error
+  rescue_from CardError, with: :handle_card_error
   rescue_from OrderError, with: :handle_order_error
   rescue_from GenericError, with: :handle_generic_error
 
@@ -34,7 +34,7 @@ class ApplicationController < ActionController::Base
     end
   end
 
-  def handle_saved_payment_method_error(error)
+  def handle_card_error(error)
     redirect_to account_path, alert: error.message
   end
 

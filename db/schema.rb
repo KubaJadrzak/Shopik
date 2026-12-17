@@ -10,7 +10,26 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_220000) do
+  create_table "cards", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "company"
+    t.string "last4"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "public_id", null: false
+    t.string "first_name", null: false
+    t.string "last_name", null: false
+    t.string "state", default: "unverified", null: false
+    t.integer "month", null: false
+    t.integer "year", null: false
+    t.string "card_identifier"
+    t.string "espago_client_id", null: false
+    t.index ["card_identifier"], name: "index_cards_on_card_identifier"
+    t.index ["public_id"], name: "index_cards_on_public_id", unique: true
+    t.index ["user_id"], name: "index_cards_on_user_id"
+  end
+
   create_table "cart_products", id: false, force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "product_id", null: false
@@ -31,14 +50,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_200000) do
 
   create_table "orders", force: :cascade do |t|
     t.integer "user_id", null: false
-    t.string "uuid", null: false
+    t.string "public_id", null: false
     t.string "state", null: false
     t.decimal "total_price", precision: 10, scale: 2, null: false
     t.datetime "ordered_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["public_id"], name: "index_orders_on_public_id", unique: true
     t.index ["user_id"], name: "index_orders_on_user_id"
-    t.index ["uuid"], name: "index_orders_on_uuid", unique: true
   end
 
   create_table "payments", force: :cascade do |t|
@@ -49,8 +68,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_200000) do
     t.string "behaviour"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "uuid", null: false
-    t.integer "saved_payment_method_id"
+    t.string "public_id", null: false
+    t.integer "card_id"
     t.integer "payment_method", null: false
     t.integer "cof"
     t.string "currency", default: "USD", null: false
@@ -64,11 +83,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_200000) do
     t.integer "order_id", null: false
     t.integer "espago_channel"
     t.text "payment_means"
+    t.index ["card_id"], name: "index_payments_on_card_id"
     t.index ["card_identifier"], name: "index_payments_on_card_identifier"
     t.index ["order_id"], name: "index_payments_on_order_id"
-    t.index ["saved_payment_method_id"], name: "index_payments_on_saved_payment_method_id"
+    t.index ["public_id"], name: "index_payments_on_public_id", unique: true
     t.index ["state"], name: "index_payments_on_state"
-    t.index ["uuid"], name: "index_payments_on_uuid", unique: true
   end
 
   create_table "products", force: :cascade do |t|
@@ -78,25 +97,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_200000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "image_filename"
-  end
-
-  create_table "saved_payment_methods", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.string "company"
-    t.string "last4"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "uuid", null: false
-    t.string "first_name", null: false
-    t.string "last_name", null: false
-    t.string "state", default: "unverified", null: false
-    t.integer "month", null: false
-    t.integer "year", null: false
-    t.string "card_identifier"
-    t.string "espago_client_id", null: false
-    t.index ["card_identifier"], name: "index_saved_payment_methods_on_card_identifier"
-    t.index ["user_id"], name: "index_saved_payment_methods_on_user_id"
-    t.index ["uuid"], name: "index_saved_payment_methods_on_uuid", unique: true
   end
 
   create_table "users", force: :cascade do |t|
@@ -113,12 +113,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_200000) do
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
+  add_foreign_key "cards", "users"
   add_foreign_key "cart_products", "products", on_delete: :cascade
   add_foreign_key "cart_products", "users", on_delete: :cascade
   add_foreign_key "order_items", "orders"
   add_foreign_key "order_items", "products"
   add_foreign_key "orders", "users"
+  add_foreign_key "payments", "cards", on_delete: :nullify
   add_foreign_key "payments", "orders"
-  add_foreign_key "payments", "saved_payment_methods", on_delete: :nullify
-  add_foreign_key "saved_payment_methods", "users"
 end

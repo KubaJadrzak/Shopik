@@ -32,10 +32,10 @@ This is a hobby project with no production data. Breaking and destructive change
 ### Domain
 - There is no `Cart` model. The cart is `User has_and_belongs_to_many :cart_products` (class `Product`) through the `cart_products` join table, which has no model. Adding a product twice stores two rows: the quantity is the number of duplicate rows (`User#cart_quantities`). `CartsController`, `/cart` and `Views::Carts::Show` keep the cart name.
 - Clicking Place Order on the cart page (`OrdersController#create`) turns the cart into an `Order` with `OrderItem`s, whose `price` is frozen at that moment, and clears the cart. The payment page then shows these items. If the user abandons payment, the cart stays empty.
-- `User` has many `SavedPaymentMethod`s. These are Espago clients in state `CIT Verified`.
-- `Payment` belongs to an `Order` and optionally to a `SavedPaymentMethod`. The payment page is `/payments/new?order_number=ord_…`.
-- Public IDs are prefixed UUIDs (`ord_`, `pay_`, `sav_`) returned by `to_param` and used in routes (`param: :uuid`). Code dispatches on the prefix:
-  - `Processor::BackRequest::Create#find_subject` checks `pay`/`sav` in the Espago `description` field.
+- `User` has many `Card`s, shown to users as Saved Cards. These are Espago clients in state `CIT Verified`.
+- `Payment` belongs to an `Order` and optionally to a `Card`. The payment page is `/payments/new?order_number=order_…`.
+- Public IDs are UUIDs with a type prefix (`order_`, `pay_`, `card_`), stored in each model's `public_id` column, returned by `to_param` and used in routes (`param: :public_id`). Code dispatches on the prefix:
+  - `Processor::BackRequest::Create#find_subject` checks `pay`/`card` in the Espago `description` field.
   - A `payment_method` param that starts with `cli` is an Espago client ID, which means a CIT payment.
 
 ### States
@@ -54,12 +54,12 @@ Use these constants rather than writing literal state lists. The uncertain state
 4. `Processor::Charge::StateManager` takes that response, or a back request, and:
    - writes the payment state, Espago fields and `raw_body` (into `payments.response`),
    - maps the order's state,
-   - creates a `SavedPaymentMethod` after a successful `cof: storing` payment.
+   - creates a `Card` after a successful `cof: storing` payment.
 5. `Paymentable#handle_response` redirects to Espago's redirect URL, to the iframe3 page, or to the order's page with a flash message.
 
 Other operations use the same Service → `EspagoClient` request → StateManager pattern:
 - `Refund`, `Reverse` and `Check` in `app/services/processor/charge/`. They return nil without calling Espago when the payment has no `espago_payment_id`.
-- `Delete` for saved payment methods in `app/services/processor/client/`
+- `Delete` for cards in `app/services/processor/client/`
 
 Espago webhooks arrive at `POST /back_request`. `BackRequestsController` checks HTTP Basic auth and builds an `EspagoClient::BackRequest` from `request.raw_post`, answering 400 when the body isn't a charge. `Processor::BackRequest::Create` finds the payment by the charge's `description` and hands it to `Processor::Charge::StateManager`.
 
@@ -87,7 +87,7 @@ There are no ERB views apart from the Devise mailer templates. Controllers set `
 - **Styling:** Bootstrap 5 through Sass in [app/assets/stylesheets/application.bootstrap.scss](app/assets/stylesheets/application.bootstrap.scss). `yarn build` and `yarn build:css` output to `app/assets/builds/`.
 
 ### Errors
-Controllers raise domain errors through helpers from `app/controllers/concerns/errors/`, such as `raise payment_error!` and `raise order_error!`. `ApplicationController` rescues `PaymentError`, `OrderError` and `SavedPaymentMethodError` and redirects to the account page with a flash alert. `GenericError` redirects to the root page instead.
+Controllers raise domain errors through helpers from `app/controllers/concerns/errors/`, such as `raise payment_error!` and `raise order_error!`. `ApplicationController` rescues `PaymentError`, `OrderError` and `CardError` and redirects to the account page with a flash alert. `GenericError` redirects to the root page instead.
 
 ## Conventions
 
@@ -109,7 +109,7 @@ Controllers raise domain errors through helpers from `app/controllers/concerns/e
 - **Factories:** FactoryBot through factory_bot-sorbet. Call `f.user(:create, email: 'a@example.com')` rather than `create(:user)`.
 - **Espago HTTP:** WebMock blocks real requests. Wrap calls in `VCR.use_cassette('<test name>')`; the cassette file in `test/cassettes/` is named after the test. Check outgoing request bodies with `assert_requested`; amounts go out as strings with two decimals (`'10.00'`). A WebMock `stub_request` works inside a cassette, for a call it didn't record or for a transport error (`to_raise(Net::ReadTimeout)`). Recording a new cassette needs real Espago sandbox credentials. The Google Pay and Apple Pay cassettes also record the call to Espago's payload generator.
 - **Playwright E2E** (`e2e/playwright/e2e/`):
-  - Specs drive the app through the cypress-on-rails middleware at `/__e2e__/command`, for example `app('clean')`, `appFactories([['create', 'user']])` and `appEval('Order.last.uuid')`. The app commands live in `e2e/playwright/app_commands/`.
+  - Specs drive the app through the cypress-on-rails middleware at `/__e2e__/command`, for example `app('clean')`, `appFactories([['create', 'user']])` and `appEval('Order.last.public_id')`. The app commands live in `e2e/playwright/app_commands/`.
   - Specs call the real Espago sandbox (no VCR), so they need `.env.test` and valid credentials.
   - They run in parallel: 4 workers by default (`E2E_WORKERS`), 2 retries, `fullyParallel`. Each worker has its own Rails server, started by `webServer` in `e2e/playwright.config.js`: worker N uses port `3001 + N`, the database `storage/e2e-N.sqlite3` and a matching `APP_HOST_URL`, so Espago redirects back to the right server. `app('clean')` and `User.first` therefore only touch that worker's data, and nothing reaches the Minitest database.
   - Specs import `test` and `expect` from `e2e/playwright/support/test.ts`, not from `@playwright/test`: its fixture points `baseURL` at the worker's server. Port numbers live in `e2e/playwright/support/servers.ts`.

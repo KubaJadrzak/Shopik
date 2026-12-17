@@ -4,15 +4,15 @@
 module Processor
   module Client
     class StateManager
-      #: (::SavedPaymentMethod, EspagoClient::Response[NilClass]) -> void
-      def initialize(saved_payment_method, response)
-        @saved_payment_method = saved_payment_method
+      #: (::Card, EspagoClient::Response[NilClass]) -> void
+      def initialize(card, response)
+        @card = card
         @response = response
       end
 
       #: -> void
       def process
-        @saved_payment_method.destroy if @response.success?
+        @card.destroy if @response.success?
       end
     end
   end

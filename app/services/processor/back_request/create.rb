@@ -18,20 +18,20 @@ module Processor
         case subject
         when ::Payment
           Charge::StateManager.new(subject, @back_request).process
-        when ::SavedPaymentMethod
+        when ::Card
         end
       end
 
-      #: -> (::Payment | ::SavedPaymentMethod)?
+      #: -> (::Payment | ::Card)?
       def find_subject
-        uuid = @back_request.body.description
+        public_id = @back_request.body.description
 
-        return unless uuid.present?
+        return unless public_id.present?
 
-        if uuid.starts_with?('pay')
-          ::Payment.find_by(uuid: uuid)
-        elsif uuid.starts_with?('sav')
-          ::SavedPaymentMethod.find_by(uuid: uuid)
+        if public_id.starts_with?('pay')
+          ::Payment.find_by(public_id:)
+        elsif public_id.starts_with?('card')
+          ::Card.find_by(public_id:)
         end
       end
     end

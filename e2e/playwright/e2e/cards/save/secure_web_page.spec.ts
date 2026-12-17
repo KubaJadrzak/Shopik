@@ -1,8 +1,8 @@
 import { test, expect } from '../../../support/test'
 import { app, appFactories, appEval } from '../../../support/on-rails'
-import { fillCardIframe, login, placeOrder, iframeSuccess } from '../../../support/command'
+import { login, placeOrder, swpSuccess } from '../../../support/command'
 
-test.describe('Save Payment Method during iFrame payment', () => {
+test.describe('Save Card during Secure Web Payment', () => {
   test.beforeEach(async ({ page }) => {
     await app('clean')
     await appFactories([
@@ -16,18 +16,16 @@ test.describe('Save Payment Method during iFrame payment', () => {
     await placeOrder(page)
     await page.getByRole('switch', { name: 'Save card information for future payments' }).check()
 
-    await fillCardIframe(page)
+    await swpSuccess(page)
 
-    await iframeSuccess(page)
-
-    const orderNumber = await appEval('Order.last.uuid')
+    const orderNumber = await appEval('Order.last.public_id')
     await expect(page.getByText('Payment successful!')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText(orderNumber)).toBeVisible()
 
-    const espagoClientNumber = await appEval('SavedPaymentMethod.last.espago_client_id')
+    const espagoClientNumber = await appEval('Card.last.espago_client_id')
     await page.goto('/account')
-    await page.getByRole('link', { name: 'Saved Payment Methods' }).click()
-    await page.getByRole('link', { name: 'Saved Payment Method Details' }).click()
+    await page.getByRole('link', { name: 'Saved Cards' }).click()
+    await page.getByRole('link', { name: 'Saved Card Details' }).click()
     await expect(page.getByText(`Espago Client ID: ${espagoClientNumber}`)).toBeVisible()
   })
 })
