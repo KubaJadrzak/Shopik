@@ -5,12 +5,6 @@ module Processor
   module Charge
     module RequestBuilder
       class CreateCharge < Base
-        #: (::Payment, String?) -> void
-        def initialize(payment, payment_means)
-          super(payment)
-          @payment_means = payment_means
-        end
-
         # @override
         #: -> EspagoClient::Request::CreateCharge
         def build
@@ -29,17 +23,19 @@ module Processor
 
         #: (EspagoClient::Request::CreateCharge::Body) -> void
         def assign_payment_means(body)
+          payment_means = @payment.payment_means
+
           case @payment.payment_method
           when 'iframe'
-            body.card = @payment_means
+            body.card = payment_means
             body.cof = @payment.cof
           when 'cit'
-            body.client = @payment_means
+            body.client = payment_means
             body.cof = @payment.cof
           when 'google_pay'
-            body.google_pay = @payment.wallet_token
+            body.google_pay = payment_means
           when 'apple_pay'
-            body.apple_pay = @payment.wallet_token
+            body.apple_pay = payment_means
           end
         end
       end

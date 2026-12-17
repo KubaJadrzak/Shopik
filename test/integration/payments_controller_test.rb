@@ -55,7 +55,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       token = JSON.parse(Base64.strict_decode64(body['apple_pay']))
 
       assert_equal %w[data header signature version], token.keys.sort
-      assert_equal payment.wallet_token, body['apple_pay']
+      assert_equal payment.payment_means, body['apple_pay']
       assert_not_includes req.body, EspagoClient::Sandbox::WalletToken::CARD_NUMBER
       assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
@@ -100,7 +100,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       token = JSON.parse(Base64.strict_decode64(body['google_pay']))
 
       assert_equal %w[intermediateSigningKey protocolVersion signature signedMessage], token.keys.sort
-      assert_equal payment.wallet_token, body['google_pay']
+      assert_equal payment.payment_means, body['google_pay']
       assert_not_includes req.body, EspagoClient::Sandbox::WalletToken::CARD_NUMBER
       assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
@@ -179,6 +179,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal order.total_price, payment.amount
     assert_equal 'iframe3', payment.payment_method
     assert_nil payment.espago_channel
+    assert_nil payment.payment_means
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert payment.response
@@ -215,6 +216,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal order.total_price, payment.amount
     assert_equal 'secure_web_page', payment.payment_method
     assert_nil payment.espago_channel
+    assert_nil payment.payment_means
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert payment.response
@@ -222,8 +224,8 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'CREATE should create iframe payment when iframe payment method' do
+    espago_card_token = 'cc_a34spW543uXnlCFSO'
     VCR.use_cassette('CREATE should create iframe payment when iframe payment method') do
-      espago_card_token = 'cc_a34spW543uXnlCFSO'
       post payments_path, params: {
         order_number:   order.uuid,
         payment_method: 'iframe',
@@ -240,6 +242,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       assert_equal payment.uuid, body['description']
       assert body['positive_url'].end_with?('/success')
       assert body['negative_url'].end_with?('/rejected')
+      assert_equal espago_card_token, body['card']
       assert_nil body['client']
       assert_nil body['cof']
       assert_equal 'elavon_cc', body['channel']
@@ -252,6 +255,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal order.total_price, payment.amount
     assert_equal 'iframe', payment.payment_method
     assert_equal 'elavon_cc', payment.espago_channel
+    assert_equal espago_card_token, payment.payment_means
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert payment.response
@@ -277,6 +281,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       assert body['positive_url'].end_with?('/success')
       assert body['negative_url'].end_with?('/rejected')
       assert_equal saved_payment_method.espago_client_id, body['client']
+      assert_nil body['card']
       assert_nil body['cof']
       assert_equal 'elavon_cc', body['channel']
     end
@@ -288,6 +293,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal order.total_price, payment.amount
     assert_equal 'cit', payment.payment_method
     assert_equal 'elavon_cc', payment.espago_channel
+    assert_equal saved_payment_method.espago_client_id, payment.payment_means
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert payment.response

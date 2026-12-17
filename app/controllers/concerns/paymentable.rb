@@ -33,7 +33,7 @@ module Paymentable
     @cof = set_cof #: Symbol?
     @payment_method = set_payment_method #: Symbol?
     @espago_channel = set_espago_channel #: Symbol?
-    @wallet_token = set_wallet_token #: String?
+    @payment_means = set_payment_means #: String?
   end
 
   #: -> Symbol?
@@ -81,8 +81,12 @@ module Paymentable
   end
 
   #: -> String?
-  def set_wallet_token
+  def set_payment_means
     case @payment_method
+    when :iframe
+      params[:card_token]
+    when :cit
+      params[:payment_method]
     when :google_pay
       EspagoClient::Sandbox::GooglePayToken.new(env: Shopik.espago_env, scenario: :elavon_pan_only).to_s
     when :apple_pay
@@ -103,7 +107,7 @@ module Paymentable
       cof:            @cof,
       payment_method: @payment_method,
       espago_channel: @espago_channel,
-      wallet_token:   @wallet_token,
+      payment_means:  @payment_means,
       currency:       'PLN',
       kind:           :sale,
     ) #: ::Payment?
@@ -115,17 +119,7 @@ module Paymentable
   def charge_payment
     raise payment_error! unless @payment
 
-    ::Processor::Charge::Create.new(
-      payment:       @payment,
-      payment_means: set_payment_means,
-    ).process
-  end
-
-  #: -> String?
-  def set_payment_means
-    return params[:card_token] if params[:card_token]
-
-    params[:payment_method] if params[:payment_method].starts_with?('cli')
+    ::Processor::Charge::Create.new(payment: @payment).process
   end
 
   # An iFrame 3.0 charge starts in state new with a payment token, and the customer then pays on Shopik's iframe3 page.
