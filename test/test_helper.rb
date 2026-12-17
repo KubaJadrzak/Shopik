@@ -5,7 +5,6 @@ ENV['RAILS_ENV'] ||= 'test'
 require_relative '../config/environment'
 require 'rails/test_help'
 require 'webmock/minitest'
-require 'soren/webmock'
 
 class Minitest::Test
   # Provides `f`, the typed factory entry point: `f.user(:create)`
@@ -15,4 +14,8 @@ end
 VCR.configure do |config|
   config.cassette_library_dir = 'test/cassettes'
   config.hook_into :webmock
+  config.filter_sensitive_data('<ESPAGO_APP_ID>') { Rails.application.credentials.dig(:espago, :app_id) }
+  config.before_record do |interaction|
+    interaction.request.headers.delete('Authorization')
+  end
 end

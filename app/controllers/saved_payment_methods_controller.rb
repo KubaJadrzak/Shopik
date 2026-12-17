@@ -21,7 +21,7 @@ class SavedPaymentMethodsController < ApplicationController
 
     response = ::ClientProcessor::Delete.new(@saved_payment_method).process
 
-    raise saved_payment_method_error! unless response.communication_success?
+    raise saved_payment_method_error! unless response.success?
 
     flash[:notice] = 'We have successfully deleted your Saved Payment Method!'
     respond_to do |format|

@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 class BackRequestsProcessor
-  #: (Hash[String, untyped]) -> void
+  #: (EspagoClient::BackRequest) -> void
   def initialize(back_request)
     @back_request = back_request
   end
@@ -15,17 +15,14 @@ class BackRequestsProcessor
 
     case subject
     when ::Payment
-      response = ::PaymentProcessor::Response.new(connected: true, status: 200, body: @back_request)
-      response.payment = subject
-      response.type = :charge
-      ::PaymentProcessor::StateManager.new(response).process
+      ::PaymentProcessor::StateManager.new(subject, @back_request).process
     when ::SavedPaymentMethod
     end
   end
 
   #: -> (::Payment | ::SavedPaymentMethod)?
   def find_subject
-    uuid = @back_request['description']
+    uuid = @back_request.body.description
 
     return unless uuid.present?
 

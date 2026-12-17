@@ -4,17 +4,18 @@
 module ClientProcessor
   class Delete
     #: (::SavedPaymentMethod) -> void
-    def initialize(saved_payment_methods)
-      @saved_payment_methods = saved_payment_methods
+    def initialize(saved_payment_method)
+      @saved_payment_method = saved_payment_method
     end
 
-    #: -> ::ClientProcessor::Response
+    #: -> EspagoClient::Response[NilClass]
     def process
-      request = Request::Delete.new(@saved_payment_methods)
+      response = EspagoClient::Request::DeleteClient.new(
+        env:       Shopik.espago_env,
+        client_id: @saved_payment_method.espago_client_id,
+      ).call
 
-      response = request.process
-
-      StateManager.new(response).process
+      StateManager.new(@saved_payment_method, response).process
 
       response
     end

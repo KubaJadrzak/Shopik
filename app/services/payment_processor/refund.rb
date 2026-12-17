@@ -8,13 +8,15 @@ module PaymentProcessor
       @payment = payment
     end
 
-    #: -> PaymentProcessor::Response?
+    # Refunds the whole amount. Returns nil without asking Espago when the payment has no Espago charge.
+    #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
     def process
-      request = Request::Refund.new(payment: @payment)
+      charge_id = @payment.espago_payment_id
+      return unless charge_id
 
-      response = request.process
+      response = EspagoClient::Request::RefundCharge.new(env: Shopik.espago_env, charge_id:).call
 
-      StateManager.new(response).process
+      StateManager.new(@payment, response, charge_details: false).process
 
       response
     end

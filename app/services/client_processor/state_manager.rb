@@ -3,23 +3,15 @@
 
 module ClientProcessor
   class StateManager
-    #: (::ClientProcessor::Response) -> void
-    def initialize(response)
+    #: (::SavedPaymentMethod, EspagoClient::Response[NilClass]) -> void
+    def initialize(saved_payment_method, response)
+      @saved_payment_method = saved_payment_method
       @response = response
-      @type = response.type #: Symbol?
-      @saved_payment_method = response.saved_payment_method #: ::SavedPaymentMethod?
     end
 
     #: -> void
     def process
-      delete_client if @type == :delete
-    end
-
-    #: -> void
-    def delete_client
-      return unless @saved_payment_method && @response.communication_success?
-
-      @saved_payment_method.destroy
+      @saved_payment_method.destroy if @response.success?
     end
   end
 end

@@ -5,9 +5,6 @@
 module Paymentable
   include Errors::PaymentErrors
 
-  #: PaymentProcessor::Response?
-  attr_accessor :payment_response
-
   private
 
   #: -> void
@@ -85,7 +82,7 @@ module Paymentable
     raise payment_error! unless @payment&.persisted?
   end
 
-  #: -> PaymentProcessor::Response?
+  #: -> EspagoClient::Response[EspagoClient::Model::Charge]
   def charge_payment
     raise payment_error! unless @payment
 
@@ -95,7 +92,7 @@ module Paymentable
     ).process
   end
 
-  #: -> (String | Hash[Symbol, String])?
+  #: -> (String | Hash[Symbol, untyped])?
   def set_payment_means
     return params[:card_token] if params[:card_token]
 
@@ -106,21 +103,31 @@ module Paymentable
     apple_pay_payload if params[:payment_method] == 'apple_pay'
   end
 
-  #: (String) -> void
-  def handle_response(subject)
-    raise payment_error! unless @payment_response.present?
+  # An iFrame 3.0 charge starts in state new with a payment token, and the customer then pays on Shopik's iframe3 page.
+  #: (EspagoClient::Response[EspagoClient::Model::Charge]) -> bool
+  def iframe3_started?(response)
+    charge = response.body
+    return false unless @payment&.iframe3? && charge
 
-    return redirect_to iframe3_payment_path(@payment) if @payment_response.iframe3?
+    charge.new? && charge.payment_token.present?
+  end
 
-    return redirect_to @payment_response.redirect_url, allow_other_host: true if @payment_response.redirect?
+  #: (String subject, EspagoClient::Response[EspagoClient::Model::Charge]? response) -> void
+  def handle_response(subject, response)
+    raise payment_error! unless response
 
-    if @payment_response.success?
+    charge = response.body
+    redirect_url = charge&.redirect_url || charge&.dcc_decision_information&.redirect_url
+    return redirect_to redirect_url, allow_other_host: true if redirect_url.present?
+
+    state = charge&.state
+    if SUCCESS_STATUSES.include?(state)
       handle_final_redirect(message: "#{subject.capitalize} successful!")
-    elsif @payment_response.pending?
+    elsif PENDING_STATUSES.include?(state)
       handle_final_redirect(message: "#{subject.capitalize} is being processed!", alert: true)
-    elsif @payment_response.rejected? || @payment_response.failure?
+    elsif REJECTED_STATUSES.include?(state) || response.failure?
       handle_final_redirect(message: "#{subject.capitalize} rejected!", alert: true)
-    elsif @payment_response.uncertain?
+    elsif response.uncertain?
       handle_final_redirect(message: "We are experiencing an issue with your #{subject}!", alert: true)
     else
       raise payment_error!
@@ -138,7 +145,7 @@ module Paymentable
     redirect_to order_path(@payment.order), flash_type => message
   end
 
-  #: -> PaymentProcessor::Response
+  #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
   def check_payment
     raise payment_error! unless @payment
 
@@ -162,7 +169,7 @@ module Paymentable
 
   #: -> Hash[Symbol, String]
   def apple_pay_payload
-    expiration_date = 1.year.from_now.strftime('%y%m%d')
+    expiration_date = Date.new(Date.current.year + 1, 1, 31).strftime('%y%m%d')
 
     {
       applicationPrimaryAccountNumber: '4012000000020006',

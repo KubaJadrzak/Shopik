@@ -31,7 +31,7 @@ While a payment is `executed`, the order can be cancelled, which reverses the pa
 - [Phlex](https://www.phlex.fun) views and components instead of ERB, with [phlex-stimulus](https://github.com/espago/phlex-stimulus) pairing each Stimulus controller with a typed Ruby component
 - Hotwire (Turbo 8 and Stimulus), with the Stimulus controllers written in TypeScript and bundled by esbuild
 - Bootstrap 5 through Sass
-- [Sofia](https://github.com/KubaJadrzak/sofia) as the HTTP client abstraction layer, with the [Soren](https://github.com/KubaJadrzak/soren) HTTP client underneath. I wrote both of them, which makes them very important :P
+- [espago_client](https://github.com/KubaJadrzak/espago_client), a typed Espago API client built on Shale and Faraday. I wrote it, which makes it very important :P
 - Devise for user accounts
 - Sidekiq and sidekiq-scheduler, on Redis
 - Sorbet with Tapioca, with signatures written as RBS comments
@@ -89,11 +89,10 @@ While a payment is `executed`, the order can be cancelled, which reverses the pa
      password: your_espago_api_password
      login_basic_auth: your_back_request_login
      password_basic_auth: your_back_request_password
-     checksum_key: your_espago_checksum_key
      public_key: your_espago_public_key
    ```
 
-   `app_id` and `password` authenticate API requests. `login_basic_auth` and `password_basic_auth` are the login and password Espago sends with webhooks. `checksum_key` signs Secure Web Page requests, and `public_key` loads Espago's card forms.
+   `app_id` and `password` authenticate API requests. `login_basic_auth` and `password_basic_auth` are the login and password Espago sends with webhooks. `public_key` loads Espago's card forms.
 
 4. Install gems and JavaScript packages, build the assets and create the database:
 

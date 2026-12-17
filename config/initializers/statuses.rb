@@ -15,12 +15,11 @@ STATUS_MAP = {
   'new'                 => 'Payment in Progress',
   'refunded'            => 'Returned',
   'server_error'        => 'Payment Error',
+  'unexpected_status'   => 'Payment Error',
+  'parse_error'         => 'Payment Error',
   'timeout'             => 'Payment Error',
   'connection_failed'   => 'Payment Error',
   'ssl_error'           => 'Payment Error',
-  'parsing_error'       => 'Payment Error',
-  'invalid_uri'         => 'Payment Error',
-  'unexpected_error'    => 'Payment Error',
   'client_error'        => 'Payment Error',
 }.freeze #: Hash[String, String]
 
@@ -51,14 +50,14 @@ PENDING_STATUSES = %w[
   New
 ].freeze #: Array[String]
 
+# The names of EspagoClient::Response#error, for a request whose outcome Shopik can't know.
 UNCERTAIN_STATUSES = %w[
   server_error
+  unexpected_status
+  parse_error
   timeout
   connection_failed
   ssl_error
-  parsing_error
-  invalid_uri
-  unexpected_error
 ].freeze #: Array[String]
 
 FAILURE_STATUSES = %w[
