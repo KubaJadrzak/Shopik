@@ -23,6 +23,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       assert_select 'label[for=?]', card.public_id, count: 1
     end
     assert_select 'label[for=iframe]', text: 'iFrame', count: 1
+    assert_select '#espago_form input[type=checkbox][name=cof][value=storing]', count: 1
   end
 
   test 'NEW should list the order items at the price they were ordered at' do
@@ -411,6 +412,21 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert payment.espago_client_id
     assert_equal %w[register_web_page], payment.requests.map(&:action)
     assert_equal 'storing', payment.cof
+  end
+
+  test 'CREATE should not save a card from a wallet or a saved card' do
+    stub_request(:post, 'https://start.espago.com/api/apple_pay_token').to_return(status: 201, body: { json: 'token' }.to_json)
+    stub_request(:post, 'https://sandbox.espago.com/api/charges')
+      .to_return(status: 201, body: { id: 'pay_1', state: 'tds_redirected', redirect_url: 'https://sandbox.espago.com/3ds' }.to_json)
+    card = user.cards.first #: as !nil
+
+    ['apple_pay', card.espago_client_id].each do |payment_method|
+      order = f.order(:create, user:)
+      post payments_path, params: { order_number: order.public_id, payment_method:, cof: 'storing' }
+
+      assert_nil order.payments.sole.cof
+    end
+    assert_requested(:post, 'https://sandbox.espago.com/api/charges', times: 2) { |req| !JSON.parse(req.body).key?('cof') }
   end
 
   test 'CREATE should mark the payment uncertain when Espago does not answer in time' do

@@ -58,12 +58,12 @@ class Views::Payments::New < Views::Base
     payment_method_radio(id: 'secure_web_page', value: 'secure_web_page', checked: true) { 'Secure Web Page' }
     payment_method_radio(id: 'iframe', value: 'iframe') { 'iFrame' }
     payment_method_radio(id: 'iframe3', value: 'iframe3') { 'iFrame 3.0' }
-    div(class: 'd-grid gap-2 mt-4') do
+    save_card_switch
+    hr
+    div(class: 'd-grid gap-2') do
       render Components::GooglePayButton.new
       render Components::ApplePayButton.new
     end
-    hr
-    save_card_switch
     wallet_radio('google_pay')
     wallet_radio('apple_pay')
   end
@@ -87,13 +87,15 @@ class Views::Payments::New < Views::Base
 
   #: -> void
   def save_card_switch
-    div(class: 'form-check form-switch') do
+    div(class: 'form-check form-switch mt-3') do
       input(
         class: 'form-check-input',
         type:  'checkbox',
         role:  'switch',
         id:    'save_payment_method',
-        data:  merge(PaymentController.save_card_target_anchor, PaymentController.update_save_card_on('change')),
+        name:  'cof',
+        value: 'storing',
+        data:  PaymentController.save_card_target_anchor,
       )
       whitespace
       label(class: 'form-check-label', for: 'save_payment_method') { 'Save card information for future payments' }

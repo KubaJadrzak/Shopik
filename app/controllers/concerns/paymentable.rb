@@ -30,15 +30,15 @@ module Paymentable
     raise payment_error! unless @order
 
     @amount = @order.total_price #: BigDecimal?
-    @cof = set_cof #: Symbol?
     @payment_method = set_payment_method #: Symbol?
+    @cof = set_cof #: Symbol?
     @espago_channel = set_espago_channel #: Symbol?
     @payment_means = set_payment_means #: String?
   end
 
   #: -> Symbol?
   def set_cof
-    :storing if params[:cof] == 'storing'
+    :storing if params[:cof] == 'storing' && ::Payment::CARD_SAVING_METHODS.include?(@payment_method)
   end
 
   #: -> Symbol

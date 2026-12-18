@@ -2,6 +2,8 @@
 # frozen_string_literal: true
 
 class Payment < ApplicationRecord
+  CARD_SAVING_METHODS = %i[iframe secure_web_page iframe3].freeze #: Array[Symbol]
+
   belongs_to :order
   belongs_to :card, optional: true, touch: true
   has_many :requests
