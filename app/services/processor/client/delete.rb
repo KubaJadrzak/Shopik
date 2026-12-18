@@ -9,6 +9,7 @@ module Processor
         @card = card
       end
 
+      # A client that Espago no longer has is as good as deleted.
       #: -> void
       def process
         response = EspagoClient::Request::Client::Delete.new(
@@ -16,7 +17,7 @@ module Processor
           client_id: @card.espago_client_id,
         ).call.response
 
-        StateManager.new(@card, response).process
+        @card.destroy if response.client_deleted? || response.client_not_found?
       end
     end
   end

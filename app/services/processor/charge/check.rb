@@ -31,7 +31,7 @@ module Processor
         request = EspagoClient::Request::Charge::Get.new(env: Shopik.espago_env, charge_id:)
         response = RequestSender.new(@payment, request, action: :check_charge).process
 
-        StateManager.new(@payment, response).process
+        RequestManager.new(@payment, response).process
       end
 
       #: -> void
@@ -39,7 +39,7 @@ module Processor
         response = look_up if @payment.direct_charge?
 
         if response&.request_succeeded?
-          StateManager.new(@payment, response).process
+          RequestManager.new(@payment, response).process
         elsif no_charge?(response) && @payment.created_at <= LOOKUP_PERIOD.ago
           @payment.update!(state: 'refused')
         end

@@ -15,7 +15,7 @@ module Processor
         response = RequestSender.new(@payment, builder.build, action: builder.action).process
 
         if response.request_succeeded?
-          StateManager.new(@payment, response).process
+          RequestManager.new(@payment, response).process
         else
           @payment.update!(state: state_without_charge(response))
         end

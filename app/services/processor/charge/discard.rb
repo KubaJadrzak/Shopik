@@ -19,7 +19,7 @@ module Processor
 
         request = EspagoClient::Request::Charge::Discard.new(env: Shopik.espago_env, charge_id:)
         response = RequestSender.new(@payment, request, action: :discard_charge).process
-        StateManager.new(@payment, response, charge_details: false).process
+        RequestManager.new(@payment, response, charge_details: false).process
 
         Check.new(@payment).process unless response.request_succeeded?
       end
