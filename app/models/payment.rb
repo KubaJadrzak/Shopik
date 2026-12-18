@@ -1,30 +1,35 @@
-# typed: strict
 # frozen_string_literal: true
+# typed: strict
 
 class Payment < ApplicationRecord
   CARD_SAVING_METHODS = %i[iframe secure_web_page iframe3].freeze #: Array[Symbol]
+  DIRECT_CHARGE_METHODS = %w[iframe cit google_pay apple_pay].freeze #: Array[String]
 
-  belongs_to :order
+  SUCCESSFUL_STATES = %w[executed reversed refunded].freeze #: Array[String]
+  FAILED_STATES = [*EspagoClient::Model::Charge::DECLINED_STATES, 'refused'].freeze #: Array[String]
+
+  SETTLEMENT_DELAY = 1.hour #: ActiveSupport::Duration
+
+  belongs_to :order, touch: true
   belongs_to :card, optional: true, touch: true
   has_many :requests
   has_many :responses
 
-  validate :prevent_duplicate_payment
+  validate :prevent_duplicate_payment, on: :create
 
   before_create :generate_public_id
 
   delegate :user, to: :order
 
-  scope :should_be_finalized, -> {
-    where(state: 'executed').where('updated_at < ?', 1.hour.ago)
-  }
+  # Any state Shopik doesn't know counts as unfinished, so that it never allows a second payment.
+  scope :unfinished, -> { where.not(state: SUCCESSFUL_STATES + FAILED_STATES) }
 
   scope :should_be_checked, -> {
-    awaiting.where.not(espago_charge_id: nil)
+    unfinished.where.not(espago_charge_id: nil)
   }
 
   scope :should_be_resigned, -> {
-    awaiting.where('updated_at < ?', 1.hour.ago)
+    unfinished.where('updated_at < ?', 1.hour.ago)
   }
 
   enum :payment_method, %i[iframe secure_web_page iframe3 google_pay apple_pay cit]
@@ -32,72 +37,76 @@ class Payment < ApplicationRecord
   enum :kind, %i[sale]
   enum :espago_channel, %i[elavon_cc elavon_google_pay elavon_apple_pay]
 
-  scope :successful, -> { where(state: SUCCESS_STATUSES) }
-  scope :failed, -> { where(state: REJECTED_STATUSES) }
-  scope :pending, -> { where(state: PENDING_STATUSES) }
-  scope :awaiting, -> { where(state: AWAITING_STATUSES) }
-  scope :uncertain, -> { where(state: UNCERTAIN_STATUSES) }
+  class << self
+    #: (String? state) -> Symbol
+    def outcome_of(state)
+      if SUCCESSFUL_STATES.include?(state)
+        :success
+      elsif FAILED_STATES.include?(state)
+        :failure
+      else
+        :unfinished
+      end
+    end
+  end
 
   #: -> String
   def to_param
     public_id
   end
 
+  #: -> Symbol
+  def outcome = self.class.outcome_of(state)
+
   #: -> bool
-  def pending?
-    PENDING_STATUSES.include?(state)
+  def successful? = outcome == :success
+
+  #: -> bool
+  def failed? = outcome == :failure
+
+  #: -> bool
+  def unfinished? = outcome == :unfinished
+
+  #: -> bool
+  def executed? = state == 'executed'
+
+  #: -> bool
+  def reversed? = state == 'reversed'
+
+  #: -> bool
+  def refunded? = state == 'refunded'
+
+  #: -> bool
+  def unconfirmed? = state == 'unconfirmed'
+
+  #: -> bool
+  def refused? = state == 'refused'
+
+  # Sent to Espago as a finished charge, rather than as a page where the customer still has to pay.
+  #: -> bool
+  def direct_charge? = DIRECT_CHARGE_METHODS.include?(payment_method)
+
+  #: -> bool
+  def settled?
+    executed_at = self.executed_at
+    return false if executed_at.nil? || reversed?
+
+    executed_at <= SETTLEMENT_DELAY.ago
   end
 
   #: -> bool
-  def uncertain?
-    UNCERTAIN_STATUSES.include?(state)
-  end
+  def reversable? = executed? && !settled?
 
   #: -> bool
-  def awaiting?
-    AWAITING_STATUSES.include?(state)
-  end
-
-  #: -> bool
-  def successful?
-    SUCCESS_STATUSES.include?(state)
-  end
-
-  #: -> bool
-  def retryable?
-    !successful? && !awaiting? && !refunded?
-  end
-
-  #: -> bool
-  def reversable?
-    state == 'executed'
-  end
-
-  #: -> bool
-  def refundable?
-    state == 'finalized'
-  end
-
-  #: -> bool
-  def reversed?
-    state == 'reversed'
-  end
-
-  #: -> bool
-  def refunded?
-    state == 'refunded'
-  end
+  def refundable? = executed? && settled?
 
   private
 
   #: -> void
   def prevent_duplicate_payment
-    return unless order_id?
+    return unless Payment.where(order:).where.not(state: FAILED_STATES).exists?
 
-    return unless Payment.where(order:).awaiting.exists? ||
-                  Payment.where(order:).successful.exists?
-
-    errors.add(:base, 'Cannot create new payment: order already has an awaiting or successful payment')
+    errors.add(:base, 'Cannot create new payment: order already has an unfinished or successful payment')
   end
 
   #: -> void

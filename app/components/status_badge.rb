@@ -1,34 +1,20 @@
 # typed: strict
 # frozen_string_literal: true
 
-# A badge colored by how a payment-like state turned out.
+# A badge colored by how something turned out.
 class Components::StatusBadge < Components::Base
-  # @param state is matched against the status lists to pick a color
+  COLORS = { success: 'bg-success', failure: 'bg-danger', unfinished: 'bg-warning', neutral: 'bg-secondary' }.freeze #: Hash[Symbol, String]
+
+  # @param outcome is one of the keys of COLORS
   # @param label is the text shown in the badge
-  #: (state: String?, label: String) -> void
-  def initialize(state:, label:)
-    @state = state
+  #: (outcome: Symbol, label: String) -> void
+  def initialize(outcome:, label:)
+    @outcome = outcome
     @label = label
   end
 
   #: -> void
   def view_template
-    span(class: "badge #{color} w-50") { @label }
-  end
-
-  private
-
-  #: -> String
-  def color
-    state = @state
-    if SUCCESS_STATUSES.include?(state)
-      'bg-success'
-    elsif REJECTED_STATUSES.include?(state)
-      'bg-danger'
-    elsif AWAITING_STATUSES.include?(state)
-      'bg-warning'
-    else
-      'bg-secondary'
-    end
+    span(class: "badge #{COLORS[@outcome]} w-50") { @label }
   end
 end

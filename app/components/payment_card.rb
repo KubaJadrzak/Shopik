@@ -26,8 +26,9 @@ class Components::PaymentCard < Components::Base
     render Components::DetailsGrid.new do |grid|
       grid.item('Payment Number') { payment.public_id }
       grid.item('Status') do
-        render Components::StatusBadge.new(state: payment.state, label: payment.state.humanize)
+        render Components::StatusBadge.new(outcome: payment.outcome, label: payment.state.humanize)
       end
+      grid.item('Settled') { payment.settled? ? 'Yes' : 'No' }
       grid.item('Payment Method') { payment.payment_method.humanize }
       grid.item('Amount') { payment.amount.to_s }
       grid.item('Currency') { payment.currency }

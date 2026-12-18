@@ -49,43 +49,44 @@ class PaymentsController < ApplicationController
     response = charge_payment
     return redirect_to iframe3_payment_path(@payment) if iframe3_started?(response)
 
-    handle_response('payment', response)
+    continue_payment(response)
   end
 
   #: -> void
   def reverse
     raise payment_error! unless @payment&.reversable?
 
-    handle_response('Cancellation', ::Processor::Charge::Reverse.new(@payment).process)
+    response = ::Processor::Charge::Reverse.new(@payment).process
+    finish_giving_back('Cancellation', response, &:reversed?)
   end
 
   #: -> void
   def refund
     raise payment_error! unless @payment&.refundable?
 
-    handle_response('Return', ::Processor::Charge::Refund.new(@payment).process)
+    response = ::Processor::Charge::Refund.new(@payment).process
+    finish_giving_back('Return', response, &:refunded?)
   end
 
   #: -> void
   def iframe3_callback
     @payment = current_user.payments.find_by(espago_charge_id: params[:espago_charge_id]) #: ::Payment?
-    raise payment_error! unless @payment
 
-    handle_response('payment', check_payment)
+    finish_payment
   end
 
   #: -> void
   def success
-    handle_final_redirect(message: 'Payment successful!')
+    finish_payment
   end
 
   #: -> void
   def pending
-    handle_final_redirect(message: 'Payment is being processed!', alert: true)
+    finish_payment
   end
 
   #: -> void
   def rejected
-    handle_final_redirect(message: 'Payment rejected!', alert: true)
+    finish_payment
   end
 end

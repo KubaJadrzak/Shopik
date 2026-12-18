@@ -133,44 +133,59 @@ module Paymentable
     charge.new? && charge.payment_token.present?
   end
 
-  #: (String subject, EspagoClient::Response[EspagoClient::Model::Charge]? response) -> void
-  def handle_response(subject, response)
-    raise payment_error! unless response
-
+  #: (EspagoClient::Response[EspagoClient::Model::Charge]) -> void
+  def continue_payment(response)
     charge = response.body
     redirect_url = charge&.redirect_url || charge&.dcc_decision_information&.redirect_url
     return redirect_to redirect_url, allow_other_host: true if redirect_url.present?
 
-    state = charge&.state
-    if SUCCESS_STATUSES.include?(state)
-      handle_final_redirect(message: "#{subject.capitalize} successful!")
-    elsif PENDING_STATUSES.include?(state)
-      handle_final_redirect(message: "#{subject.capitalize} is being processed!", alert: true)
-    elsif REJECTED_STATUSES.include?(state) || response.request_failed?
-      handle_final_redirect(message: "#{subject.capitalize} rejected!", alert: true)
-    elsif response.request_uncertain?
-      handle_final_redirect(message: "We are experiencing an issue with your #{subject}!", alert: true)
-    else
-      raise payment_error!
-    end
+    finish_payment
   end
 
-  #: (message: String, ?alert: bool) -> void
-  def handle_final_redirect(message:, alert: false)
-    raise payment_error! unless @payment
+  #: -> void
+  def finish_payment
+    payment = check_payment
 
-    check_payment
-
-    flash_type = alert ? :alert : :notice
-
-    redirect_to order_path(@payment.order), flash_type => message
+    redirect_to order_path(payment.order), payment_flash(payment)
   end
 
-  #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
+  #: (String subject, EspagoClient::Response[EspagoClient::Model::Charge]? response) { (::Payment) -> bool } -> void
+  def finish_giving_back(subject, response, &given_back)
+    payment = check_payment
+
+    flash_message =
+      if given_back.call(payment)
+        { notice: "#{subject} successful!" }
+      elsif response&.request_uncertain?
+        { alert: "We are experiencing an issue with your #{subject.downcase}!" }
+      else
+        { alert: "#{subject} rejected!" }
+      end
+    redirect_to order_path(payment.order), flash_message
+  end
+
+  #: -> ::Payment
   def check_payment
-    raise payment_error! unless @payment
+    payment = @payment
+    raise payment_error! unless payment
 
-    ::Processor::Charge::Check.new(@payment).process
+    ::Processor::Charge::Check.new(payment).process
+    payment
+  end
+
+  #: (::Payment) -> Hash[Symbol, String]
+  def payment_flash(payment)
+    if payment.successful?
+      { notice: 'Payment successful!' }
+    elsif payment.refused?
+      { alert: "We couldn't start your payment. Please try again!" }
+    elsif payment.failed?
+      { alert: 'Payment rejected!' }
+    elsif payment.unconfirmed?
+      { alert: 'We are experiencing an issue with your payment!' }
+    else
+      { alert: 'Payment is being processed!' }
+    end
   end
 
   #: -> String

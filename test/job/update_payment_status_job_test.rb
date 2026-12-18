@@ -16,6 +16,6 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     order.reload
 
     assert_equal 'executed', payment.state
-    assert_equal 'Preparing for Shipment', order.state
+    assert_equal 'Paid', order.state
   end
 end

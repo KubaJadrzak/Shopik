@@ -7,9 +7,7 @@ class UsersController < ApplicationController
   #: -> void
   def account
     ::Processor::Charge::CheckUnfinished.new(current_user.payments).process
-    FinalizePaymentJob.perform_now
     ResignPaymentJob.perform_now
-    ResignOrderJob.perform_now
 
     render account_view(params[:section])
   end
@@ -23,7 +21,7 @@ class UsersController < ApplicationController
     when 'cards'
       Views::Users::Account.new(user:, section: 'cards', cards: user.cards.order(created_at: :desc))
     else
-      Views::Users::Account.new(user:, section: 'orders', orders: user.orders.includes(order_items: :product).order(created_at: :desc))
+      Views::Users::Account.new(user:, section: 'orders', orders: user.orders.includes(:payments, order_items: :product).order(created_at: :desc))
     end
   end
 end

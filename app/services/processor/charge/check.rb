@@ -9,7 +9,7 @@ module Processor
         @payment = payment
       end
 
-      #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
+      #: -> void
       def process
         charge_id = @payment.espago_charge_id
         return unless charge_id
@@ -18,8 +18,6 @@ module Processor
         response = RequestSender.new(@payment, request, action: :check_charge).process
 
         StateManager.new(@payment, response).process
-
-        response
       end
     end
   end

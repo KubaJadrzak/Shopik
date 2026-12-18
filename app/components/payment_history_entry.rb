@@ -41,7 +41,10 @@ class Components::PaymentHistoryEntry < Components::Base
   #: -> void
   def state_badge
     state = @response&.state
-    render Components::StatusBadge.new(state:, label: state.humanize) if state
+    return unless state
+
+    outcome = @response.http_error ? :neutral : ::Payment.outcome_of(state)
+    render Components::StatusBadge.new(outcome:, label: state.humanize)
   end
 
   #: -> String?

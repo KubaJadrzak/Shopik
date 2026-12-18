@@ -14,7 +14,6 @@ class OrdersController < ApplicationController
     raise order_error! unless order
 
     ::Processor::Charge::CheckUnfinished.new(order.payments).process
-    order.reload
 
     render Views::Orders::Show.new(order:)
   end
@@ -23,7 +22,6 @@ class OrdersController < ApplicationController
   def create
     @order = current_user.orders.new(
       total_price: current_user.cart_total_price,
-      state:       'New',
       ordered_at:  Time.current,
     )
     @order.build_order_items(current_user.cart_quantities)
@@ -36,7 +34,7 @@ class OrdersController < ApplicationController
 
   #: -> void
   def retry_payment
-    raise order_error! unless @order&.can_retry_payment?
+    raise order_error! unless @order&.payable?
 
     redirect_to new_payment_path(order_number: @order.public_id)
   end
@@ -44,8 +42,8 @@ class OrdersController < ApplicationController
   #: -> void
   def cancel
     order = @order
-    payment = order&.last_payment
-    raise order_error! unless order && payment && order.can_reverse_payment?
+    payment = order&.executed_payment
+    raise order_error! unless order && payment && order.cancellable?
 
     render Views::Orders::Cancel.new(order:, payment:)
   end
@@ -53,8 +51,8 @@ class OrdersController < ApplicationController
   #: -> void
   def return
     order = @order
-    payment = order&.last_payment
-    raise order_error! unless order && payment && order.can_refund_payment?
+    payment = order&.executed_payment
+    raise order_error! unless order && payment && order.returnable?
 
     render Views::Orders::Return.new(order:, payment:)
   end

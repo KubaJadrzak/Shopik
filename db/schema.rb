@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_132000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_133000) do
   create_table "cards", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "company"
@@ -50,7 +50,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_132000) do
   create_table "orders", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "public_id", null: false
-    t.string "state", null: false
     t.decimal "total_price", precision: 10, scale: 2, null: false
     t.datetime "ordered_at", null: false
     t.datetime "created_at", null: false
@@ -81,6 +80,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_132000) do
     t.integer "order_id", null: false
     t.integer "espago_channel"
     t.text "payment_means"
+    t.datetime "executed_at"
     t.index ["card_id"], name: "index_payments_on_card_id"
     t.index ["card_identifier"], name: "index_payments_on_card_identifier"
     t.index ["order_id"], name: "index_payments_on_order_id"

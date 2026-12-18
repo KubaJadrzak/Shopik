@@ -14,19 +14,29 @@ module Processor
         builder = request_builder
         response = RequestSender.new(@payment, builder.build, action: builder.action).process
 
-        StateManager.new(@payment, response).process
+        if response.request_succeeded?
+          StateManager.new(@payment, response).process
+        else
+          @payment.update!(state: state_without_charge(response))
+        end
 
         response
       end
 
       private
 
+      # A direct charge may have gone through without Shopik hearing of it.
+      # Nobody can pay on a page whose address the customer never received.
+      #: (EspagoClient::Response[EspagoClient::Model::Charge]) -> String
+      def state_without_charge(response)
+        response.request_uncertain? && @payment.direct_charge? ? 'unconfirmed' : 'refused'
+      end
+
       #: -> RequestBuilder::Base
       def request_builder
-        case @payment.payment_method
-        when 'iframe', 'cit', 'google_pay', 'apple_pay'
+        if @payment.direct_charge?
           RequestBuilder::CreateCharge.new(@payment)
-        when 'iframe3'
+        elsif @payment.iframe3?
           RequestBuilder::InitCharge.new(@payment)
         else
           RequestBuilder::RegisterSecureWebPage.new(@payment)

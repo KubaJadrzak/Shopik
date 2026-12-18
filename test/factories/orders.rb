@@ -3,7 +3,6 @@
 FactoryBot.define do
   factory :order do
     association :user
-    state { 'New' }
     total_price { 10.00 }
     ordered_at { Time.current }
 

@@ -10,5 +10,15 @@ FactoryBot.define do
     kind { 'sale' }
     created_at { Time.current }
     updated_at { Time.current }
+
+    trait :executed do
+      state { 'executed' }
+      executed_at { Time.current }
+    end
+
+    trait :settled do
+      state { 'executed' }
+      executed_at { 2.hours.ago }
+    end
   end
 end

@@ -46,7 +46,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'RETRY_PAYMENT should redirect_to new_payment_path' do
-    order = f.order(:create, user: user, state: 'Payment Resigned')
+    order = f.order(:create, user: user)
     f.payment(:create, order:, state: 'resigned')
 
     post retry_payment_order_path(order)
@@ -61,6 +61,28 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to account_path
     assert_equal 'We are experiencing an issue with your Order!', flash[:alert]
+  end
+
+  test 'CANCEL should show the cancellation of a paid order' do
+    order = f.order(:create, user: user)
+    f.payment(:create, :executed, order:)
+
+    get cancel_order_path(order)
+
+    assert_response :success
+    get return_order_path(order)
+    assert_redirected_to account_path
+  end
+
+  test 'RETURN should show the return of an order whose payment is settled' do
+    order = f.order(:create, user: user)
+    f.payment(:create, :settled, order:)
+
+    get return_order_path(order)
+
+    assert_response :success
+    get cancel_order_path(order)
+    assert_redirected_to account_path
   end
 
   test 'CANCEL should raise redirect_to account_path and show alert if order cannot be cancelled' do
@@ -106,7 +128,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'RETRY_PAYMENT should not retry an order of another user' do
-    order = f.order(:create, state: 'Payment Resigned')
+    order = f.order(:create)
     f.payment(:create, order:, state: 'resigned')
 
     post retry_payment_order_path(order)
@@ -117,7 +139,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
 
   test 'CANCEL should not show the cancellation of an order of another user' do
     order = f.order(:create)
-    f.payment(:create, order:, state: 'executed')
+    f.payment(:create, :executed, order:)
 
     get cancel_order_path(order)
 
@@ -127,7 +149,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
 
   test 'RETURN should not show the return of an order of another user' do
     order = f.order(:create)
-    f.payment(:create, order:, state: 'finalized')
+    f.payment(:create, :settled, order:)
 
     get return_order_path(order)
 

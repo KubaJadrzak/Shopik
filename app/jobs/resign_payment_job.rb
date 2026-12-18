@@ -14,11 +14,7 @@ class ResignPaymentJob < ApplicationJob
   #: -> void
   def handle_resigned_payments
     ::Payment.should_be_resigned.find_each do |payment|
-      payment.state = 'resigned'
-      order = payment.order #: as !nil
-      order.state = 'Payment Resigned'
-
-      order.save(validate: false) && payment.save(validate: false)
+      payment.update!(state: 'resigned')
     end
   end
 end
