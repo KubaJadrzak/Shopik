@@ -4,7 +4,7 @@ Espago sends `reversable: true` with an executed charge until it settles it, and
 
 ## Considered Options
 
-- **Simulate settlement with a one-hour timer.** We did this, and dropped it: the sandbox settles charges on its own schedule, in well under an hour, so Shopik offered to cancel orders whose charge Espago would no longer reverse.
+- **Simulate settlement with a one-hour timer.** We did this, and dropped it: Espago settles charges on its own schedule, so Shopik could offer a cancellation or a return that Espago would refuse.
 
 ## Consequences
 

@@ -23,7 +23,7 @@ Real Google Pay and Apple Pay need merchant registration, and Apple Pay also nee
 
 ### Reversal, refund and settlement
 
-Once a payment is `executed`, its order is paid. Until Espago settles the charge, the order can be cancelled, which reverses the payment. After that it can only be returned, which refunds it. Espago decides when a charge is settled (on the sandbox it takes less than an hour), and Shopik notices at its next status check.
+Once a payment is `executed`, its order is paid. Until Espago settles the charge, the order can be cancelled, which reverses the payment. After that it can only be returned, which refunds it. Espago decides when a charge is settled, and Shopik notices at its next status check.
 
 ## Built with
 
