@@ -70,7 +70,45 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [remaining], user.reload.cards.to_a
   end
 
+  test 'DESTROY should discard the charges of unfinished payments before the account' do
+    user = f.user(:create)
+    payment = f.payment(:create, order: f.order(:create, user:), espago_charge_id: 'pay_1')
+    f.payment(:create, :executed, order: f.order(:create, user:), espago_charge_id: 'pay_2')
+    discard = stub_discard('pay_1').to_return(status: 200, body: { id: 'pay_1', state: 'discarded' }.to_json)
+    sign_in user
+
+    delete user_registration_path
+
+    assert_requested discard
+    assert_not User.exists?(user.id)
+    assert_not Payment.exists?(payment.id)
+  end
+
+  test 'DESTROY should keep the account and its cards when Espago cannot discard a charge' do
+    user = f.user(:create)
+    f.card(:create, user:, espago_client_id: 'cli_1')
+    payment = f.payment(:create, order: f.order(:create, user:), state: 'tds2_challenge', espago_charge_id: 'pay_1')
+    stub_discard('pay_1').to_return(status: 422)
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+      .to_return(status: 200, body: { id: 'pay_1', state: 'tds2_challenge' }.to_json)
+    delete_client = stub_delete_client('cli_1')
+    sign_in user
+
+    delete user_registration_path
+
+    assert_redirected_to account_path
+    assert_equal 'One of your payments is still being processed, so your account is still here. Please try again in a few minutes!', flash[:alert]
+    assert_not_requested delete_client
+    assert_equal 'tds2_challenge', payment.reload.state
+    assert_equal 1, user.reload.cards.count
+  end
+
   private
+
+  #: (String) -> WebMock::RequestStub
+  def stub_discard(id)
+    stub_request(:post, "https://sandbox.espago.com/api/charges/#{id}/discard")
+  end
 
   #: (String) -> WebMock::RequestStub
   def stub_delete_client(id)
