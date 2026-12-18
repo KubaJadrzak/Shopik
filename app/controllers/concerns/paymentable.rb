@@ -144,9 +144,9 @@ module Paymentable
       handle_final_redirect(message: "#{subject.capitalize} successful!")
     elsif PENDING_STATUSES.include?(state)
       handle_final_redirect(message: "#{subject.capitalize} is being processed!", alert: true)
-    elsif REJECTED_STATUSES.include?(state) || response.failure?
+    elsif REJECTED_STATUSES.include?(state) || response.request_failed?
       handle_final_redirect(message: "#{subject.capitalize} rejected!", alert: true)
-    elsif response.uncertain?
+    elsif response.request_uncertain?
       handle_final_redirect(message: "We are experiencing an issue with your #{subject}!", alert: true)
     else
       raise payment_error!

@@ -5,9 +5,6 @@ module Processor
   module Charge
     # Writes what Espago said about a charge onto the payment, its order and the user's cards.
     class StateManager
-      # The state for a 4xx answer, after which Espago processed nothing.
-      CLIENT_ERROR_STATE = 'client_error'
-
       # Takes either an EspagoClient response or a back request: both carry the charge as body and Espago's JSON as raw_body.
       # Refunds and reversals pass charge_details: false, because their charge carries the refund's transaction id.
       #: (::Payment payment, (EspagoClient::Response[EspagoClient::Model::Charge] | EspagoClient::BackRequest) source, ?charge_details: bool) -> void
@@ -40,14 +37,12 @@ module Processor
 
       private
 
-      # Espago's charge state, CLIENT_ERROR_STATE for a 4xx, or one of UNCERTAIN_STATUSES when Shopik can't know what Espago did.
+      # Espago's charge state, or the response's http_error when there is none: client_error for a 4xx, otherwise one of UNCERTAIN_STATUSES.
       #: ((EspagoClient::Response[EspagoClient::Model::Charge] | EspagoClient::BackRequest) source) -> String?
       def state_of(source)
         return source.body.state if source.is_a?(EspagoClient::BackRequest)
-        return source.body&.state if source.success?
-        return CLIENT_ERROR_STATE if source.failure?
 
-        source.error.to_s
+        source.http_error&.to_s || source.body&.state
       end
 
       #: -> bool

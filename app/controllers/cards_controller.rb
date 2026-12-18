@@ -21,7 +21,7 @@ class CardsController < ApplicationController
 
     response = ::Processor::Client::Delete.new(@card).process
 
-    raise card_error! unless response.success?
+    raise card_error! unless response.client_deleted?
 
     flash[:notice] = 'We have successfully deleted your Saved Card!'
     respond_to do |format|

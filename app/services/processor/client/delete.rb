@@ -9,7 +9,7 @@ module Processor
         @card = card
       end
 
-      #: -> EspagoClient::Response[NilClass]
+      #: -> EspagoClient::Request::Client::Delete::Response
       def process
         response = EspagoClient::Request::Client::Delete.new(
           env:       Shopik.espago_env,

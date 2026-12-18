@@ -350,6 +350,23 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'Payment Error', order.reload.state
   end
 
+  test 'CREATE should mark the payment as a client error when Espago refuses the request' do
+    stub_request(:post, 'https://sandbox.espago.com/api/charges')
+      .to_return(status: 422, body: '{"errors":[{"code":"card:blank","message":"Card can\'t be blank","param":"card","type":"card_error"}]}')
+
+    post payments_path, params: {
+      order_number:   order.public_id,
+      payment_method: 'iframe',
+      card_token:     'cc_a34spW543uXnlCFSO',
+    }
+    payment = ::Payment.first #: as !nil
+
+    assert_redirected_to order_path(order)
+    assert_equal 'Payment rejected!', flash[:alert]
+    assert_equal 'client_error', payment.state
+    assert_equal 'Payment Error', order.reload.state
+  end
+
   test 'CREATE should raise redirect_to account_path and show alert when payment_method not provided' do
     post payments_path, params: {
       order_number: order.public_id,

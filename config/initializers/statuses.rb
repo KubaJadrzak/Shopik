@@ -50,7 +50,7 @@ PENDING_STATUSES = %w[
   New
 ].freeze #: Array[String]
 
-# The names of EspagoClient::Response#error, for a request whose outcome Shopik can't know.
+# The names of EspagoClient::Response#http_error, for a request whose outcome Shopik can't know.
 UNCERTAIN_STATUSES = %w[
   server_error
   unexpected_status

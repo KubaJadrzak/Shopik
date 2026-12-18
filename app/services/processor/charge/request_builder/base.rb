@@ -12,7 +12,7 @@ module Processor
         end
 
         # @abstract
-        #: -> EspagoClient::Request::Base[untyped, EspagoClient::Model::Charge]
+        #: -> EspagoClient::Request::Base[untyped, EspagoClient::Response::Charge]
         def build = super
 
         private
