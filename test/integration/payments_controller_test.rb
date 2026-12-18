@@ -37,8 +37,8 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [[product.title, '$10.00', '1', '$10.00'], ['Total', '', '', '$10.00']], rows
   end
 
-  test 'CREATE should charge apple pay with the encoded wallet token and store it on the payment' do
-    VCR.use_cassette('CREATE should charge apple pay with the encoded wallet token and store it on the payment') do
+  test 'CREATE should charge apple pay with the encoded wallet token' do
+    VCR.use_cassette('CREATE should charge apple pay with the encoded wallet token') do
       post payments_path, params: {
         order_number:   order.public_id,
         payment_method: 'apple_pay',
@@ -55,7 +55,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       token = JSON.parse(Base64.strict_decode64(body['apple_pay']))
 
       assert_equal %w[data header signature version], token.keys.sort
-      assert_equal payment.payment_means, body['apple_pay']
+      assert_equal payment.requests.create_charge.sole.raw_body, req.body
       assert_not_includes req.body, EspagoClient::Sandbox::WalletToken::CARD_NUMBER
       assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
@@ -79,8 +79,8 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_nil payment.espago_payment_token
   end
 
-  test 'CREATE should charge google pay with the encoded wallet token and store it on the payment' do
-    VCR.use_cassette('CREATE should charge google pay with the encoded wallet token and store it on the payment') do
+  test 'CREATE should charge google pay with the encoded wallet token' do
+    VCR.use_cassette('CREATE should charge google pay with the encoded wallet token') do
       post payments_path, params: {
         order_number:   order.public_id,
         payment_method: 'google_pay',
@@ -100,7 +100,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       token = JSON.parse(Base64.strict_decode64(body['google_pay']))
 
       assert_equal %w[intermediateSigningKey protocolVersion signature signedMessage], token.keys.sort
-      assert_equal payment.payment_means, body['google_pay']
+      assert_equal payment.requests.create_charge.sole.raw_body, req.body
       assert_not_includes req.body, EspagoClient::Sandbox::WalletToken::CARD_NUMBER
       assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
@@ -179,7 +179,6 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal order.total_price, payment.amount
     assert_equal 'iframe3', payment.payment_method
     assert_nil payment.espago_channel
-    assert_nil payment.payment_means
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert_equal %w[start_iframe3], payment.requests.map(&:action)
@@ -216,7 +215,6 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal order.total_price, payment.amount
     assert_equal 'secure_web_page', payment.payment_method
     assert_nil payment.espago_channel
-    assert_nil payment.payment_means
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert_equal %w[register_web_page], payment.requests.map(&:action)
@@ -255,7 +253,6 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal order.total_price, payment.amount
     assert_equal 'iframe', payment.payment_method
     assert_equal 'elavon_cc', payment.espago_channel
-    assert_equal espago_card_token, payment.payment_means
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert_equal %w[create_charge], payment.requests.map(&:action)
@@ -336,7 +333,6 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal order.total_price, payment.amount
     assert_equal 'cit', payment.payment_method
     assert_equal 'elavon_cc', payment.espago_channel
-    assert_equal card.espago_client_id, payment.payment_means
     assert payment.espago_payment_id
     assert payment.espago_client_id
     assert_equal %w[create_charge], payment.requests.map(&:action)
