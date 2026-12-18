@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
   create_table "cards", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "company"
@@ -81,6 +81,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.string "espago_payment_token"
     t.integer "order_id", null: false
     t.integer "espago_channel"
+    t.text "payment_means"
     t.index ["card_id"], name: "index_payments_on_card_id"
     t.index ["card_identifier"], name: "index_payments_on_card_identifier"
     t.index ["order_id"], name: "index_payments_on_order_id"

@@ -115,6 +115,7 @@ module Paymentable
       cof:            @cof,
       payment_method: @payment_method,
       espago_channel: @espago_channel,
+      payment_means:  @payment_means,
       currency:       'PLN',
       kind:           :sale,
     ) #: ::Payment?
@@ -126,7 +127,7 @@ module Paymentable
   def charge_payment
     raise payment_error! unless @payment
 
-    ::Processor::Charge::Create.new(payment: @payment, payment_means: @payment_means).process
+    ::Processor::Charge::Create.new(payment: @payment).process
   end
 
   # An iFrame 3.0 charge starts in state new with a payment token, and the customer then pays on Shopik's iframe3 page.

@@ -4,10 +4,9 @@
 module Processor
   module Charge
     class Create
-      #: (payment: ::Payment, payment_means: String?) -> void
-      def initialize(payment:, payment_means:)
+      #: (payment: ::Payment) -> void
+      def initialize(payment:)
         @payment = payment
-        @payment_means = payment_means
       end
 
       #: -> EspagoClient::Response[EspagoClient::Model::Charge]
@@ -26,7 +25,7 @@ module Processor
       def request_builder
         case @payment.payment_method
         when 'iframe', 'cit', 'google_pay', 'apple_pay'
-          RequestBuilder::CreateCharge.new(@payment, @payment_means)
+          RequestBuilder::CreateCharge.new(@payment)
         when 'iframe3'
           RequestBuilder::InitCharge.new(@payment)
         else
