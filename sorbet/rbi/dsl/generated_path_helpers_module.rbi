@@ -22,9 +22,6 @@ module GeneratedPathHelpersModule
   def add_to_cart_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def apple_pay_payment_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def back_request_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }

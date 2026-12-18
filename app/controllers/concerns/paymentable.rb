@@ -38,12 +38,7 @@ module Paymentable
 
   #: -> Symbol?
   def set_cof
-    case params[:cof]
-    when 'storing'
-      :storing
-    when 'unscheduled'
-      :unscheduled
-    end
+    :storing if params[:cof] == 'storing'
   end
 
   #: -> Symbol

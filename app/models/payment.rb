@@ -26,7 +26,7 @@ class Payment < ApplicationRecord
   }
 
   enum :payment_method, %i[iframe secure_web_page iframe3 google_pay apple_pay cit]
-  enum :cof, %i[storing unscheduled]
+  enum :cof, %i[storing]
   enum :kind, %i[sale]
   enum :espago_channel, %i[elavon_cc elavon_google_pay elavon_apple_pay]
 
@@ -84,17 +84,6 @@ class Payment < ApplicationRecord
   #: -> bool
   def refunded?
     state == 'refunded'
-  end
-
-  #: -> Symbol
-  def simplified_state
-    return :success if SUCCESS_STATUSES.include?(state)
-    return :rejected if REJECTED_STATUSES.include?(state)
-    return :uncertain if UNCERTAIN_STATUSES.include?(state)
-    return :pending if PENDING_STATUSES.include?(state)
-    return :awaiting if AWAITING_STATUSES.include?(state)
-
-    :failed
   end
 
   private

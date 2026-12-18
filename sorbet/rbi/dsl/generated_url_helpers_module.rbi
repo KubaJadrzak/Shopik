@@ -22,9 +22,6 @@ module GeneratedUrlHelpersModule
   def add_to_cart_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def apple_pay_payment_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def back_request_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }

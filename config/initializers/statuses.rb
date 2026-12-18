@@ -60,8 +60,4 @@ UNCERTAIN_STATUSES = %w[
   ssl_error
 ].freeze #: Array[String]
 
-FAILURE_STATUSES = %w[
-  client_error
-].freeze
-
 AWAITING_STATUSES = (PENDING_STATUSES + UNCERTAIN_STATUSES).freeze #: Array[String]
