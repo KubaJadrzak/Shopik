@@ -111,7 +111,6 @@ module Paymentable
       payment_method: @payment_method,
       espago_channel: @espago_channel,
       payment_means:  @payment_means,
-      currency:       'PLN',
       kind:           :sale,
     ) #: ::Payment?
 

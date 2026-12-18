@@ -34,7 +34,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     rows = css_select('table tbody tr').map { |row| row.css('td').map(&:text) }
-    assert_equal [[product.title, '$10.00', '1', '$10.00'], ['Total', '', '', '$10.00']], rows
+    assert_equal [[product.title, '10.00 zł', '1', '10.00 zł'], ['Total', '', '', '10.00 zł']], rows
   end
 
   test 'NEW should not show the payment page for an order of another user' do
@@ -76,6 +76,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal 'executed', payment.state
     assert_equal order.total_price, payment.amount
+    assert_equal 'PLN', payment.currency
     assert_equal 'apple_pay', payment.payment_method
     assert_equal 'elavon_apple_pay', payment.espago_channel
     assert payment.espago_payment_id
