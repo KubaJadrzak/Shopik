@@ -3,7 +3,6 @@
 FactoryBot.define do
   factory :card do
     association :user
-    state { 'CIT Verified' }
     last4 { '0006' }
     first_name { 'John ' }
     last_name { 'Doe' }

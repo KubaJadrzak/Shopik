@@ -49,7 +49,20 @@ class Users::RegistrationsController < Devise::RegistrationsController
     end
   end
 
+  def destroy
+    return super if delete_saved_cards
+
+    redirect_to account_path, alert: 'We could not delete your Saved Cards, so your account is still here. Please try again!'
+  end
+
   private
+
+  def delete_saved_cards
+    resource.cards.find_each.all? do |card|
+      ::Processor::Client::Delete.new(card).process
+      card.destroyed?
+    end
+  end
 
   def configure_sign_up_params
     devise_parameter_sanitizer.permit(:sign_up, keys: [:username])

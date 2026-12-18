@@ -4,6 +4,8 @@
 require 'test_helper'
 
 class RegistrationsControllerTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
   test 'CREATE should let the new user add products to the cart' do
     product = f.product(:create)
 
@@ -37,5 +39,41 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'input#user_email[value=?]', 'new.user@example.com'
     assert_select 'input#user_username[value=?]', 'new_user'
     assert_nil flash[:alert]
+  end
+
+  test 'DESTROY should delete the Espago clients of the saved cards before the account' do
+    user = f.user(:create, :with_order)
+    f.card(:create, user:, espago_client_id: 'cli_1')
+    f.card(:create, user:, espago_client_id: 'cli_2')
+    deletions = %w[cli_1 cli_2].map { |id| stub_delete_client(id).to_return(status: 204) }
+    sign_in user
+
+    delete user_registration_path
+
+    deletions.each { |deletion| assert_requested deletion }
+    assert_not User.exists?(user.id)
+    assert_equal 0, Card.count
+  end
+
+  test 'DESTROY should keep the account and the remaining cards when Espago does not delete a client' do
+    user = f.user(:create)
+    f.card(:create, user:, espago_client_id: 'cli_1')
+    remaining = f.card(:create, user:, espago_client_id: 'cli_2')
+    stub_delete_client('cli_1').to_return(status: 204)
+    stub_delete_client('cli_2').to_timeout
+    sign_in user
+
+    delete user_registration_path
+
+    assert_redirected_to account_path
+    assert_equal 'We could not delete your Saved Cards, so your account is still here. Please try again!', flash[:alert]
+    assert_equal [remaining], user.reload.cards.to_a
+  end
+
+  private
+
+  #: (String) -> WebMock::RequestStub
+  def stub_delete_client(id)
+    stub_request(:delete, "https://sandbox.espago.com/api/clients/#{id}")
   end
 end

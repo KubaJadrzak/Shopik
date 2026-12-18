@@ -17,11 +17,12 @@ class CardsController < ApplicationController
 
   #: -> void
   def destroy
-    raise card_error! unless @card
+    card = @card
+    raise card_error! unless card
 
-    response = ::Processor::Client::Delete.new(@card).process
+    ::Processor::Client::Delete.new(card).process
 
-    raise card_error! unless response.client_deleted?
+    raise card_error!('We could not delete your Saved Card. Please try again!') unless card.destroyed?
 
     flash[:notice] = 'We have successfully deleted your Saved Card!'
     respond_to do |format|

@@ -25,7 +25,6 @@ class Components::CardDetails < Components::Base
     card = @card
     render Components::DetailsGrid.new do |grid|
       grid.item('Saved Card Number') { card.public_id }
-      grid.item('Status') { render Components::StatusBadge.new(state: card.state, label: card.state) }
       grid.item('Last4') { card.last4 }
       grid.item('First Name') { card.first_name }
       grid.item('Last Name') { card.last_name }

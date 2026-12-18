@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_131000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_132000) do
   create_table "cards", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "company"
@@ -20,7 +20,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_131000) do
     t.string "public_id", null: false
     t.string "first_name", null: false
     t.string "last_name", null: false
-    t.string "state", default: "unverified", null: false
     t.integer "month", null: false
     t.integer "year", null: false
     t.string "card_identifier"

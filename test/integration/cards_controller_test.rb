@@ -24,6 +24,30 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_requested(:delete, 'https://sandbox.espago.com/api/clients/cli_a34pqoBJZ1WAhoCB', times: 1)
   end
 
+  test 'DELETE should delete the card when Espago no longer has its client' do
+    card = f.card(:create, user: user, espago_client_id: 'cli_1')
+    stub_request(:delete, 'https://sandbox.espago.com/api/clients/cli_1').to_return(status: 404)
+
+    assert_difference -> { Card.count }, -1 do
+      delete card_path(card), as: :turbo_stream
+    end
+
+    assert_redirected_to account_path
+    assert_equal 'We have successfully deleted your Saved Card!', flash[:notice]
+  end
+
+  test 'DELETE should keep the card when Espago does not answer' do
+    card = f.card(:create, user: user, espago_client_id: 'cli_1')
+    stub_request(:delete, 'https://sandbox.espago.com/api/clients/cli_1').to_timeout
+
+    assert_no_difference -> { Card.count } do
+      delete card_path(card), as: :turbo_stream
+    end
+
+    assert_redirected_to account_path
+    assert_equal 'We could not delete your Saved Card. Please try again!', flash[:alert]
+  end
+
   test 'DELETE should not delete a card of another user' do
     card = f.card(:create)
 

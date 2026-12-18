@@ -91,7 +91,6 @@ module Processor
 
         card = charge.card
         @payment.user.cards.create(
-          state:            'CIT Verified',
           espago_client_id:,
           card_identifier:  card&.card_identifier,
           company:          card&.company,

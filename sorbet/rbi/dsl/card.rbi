@@ -1082,9 +1082,6 @@ class Card
     def restore_public_id!; end
 
     sig { void }
-    def restore_state!; end
-
-    sig { void }
     def restore_updated_at!; end
 
     sig { void }
@@ -1159,12 +1156,6 @@ class Card
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def saved_change_to_public_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
-    sig { returns(T.nilable([::String, ::String])) }
-    def saved_change_to_state; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def saved_change_to_state?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
     sig { returns(T.nilable([::ActiveSupport::TimeWithZone, ::ActiveSupport::TimeWithZone])) }
     def saved_change_to_updated_at; end
 
@@ -1182,51 +1173,6 @@ class Card
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def saved_change_to_year?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(::String) }
-    def state; end
-
-    sig { params(value: ::String).returns(::String) }
-    def state=(value); end
-
-    sig { returns(T::Boolean) }
-    def state?; end
-
-    sig { returns(T.nilable(::String)) }
-    def state_before_last_save; end
-
-    sig { returns(T.untyped) }
-    def state_before_type_cast; end
-
-    sig { returns(T::Boolean) }
-    def state_came_from_user?; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def state_change; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def state_change_to_be_saved; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def state_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def state_in_database; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def state_previous_change; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def state_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def state_previously_was; end
-
-    sig { returns(T.nilable(::String)) }
-    def state_was; end
-
-    sig { void }
-    def state_will_change!; end
 
     sig { returns(::ActiveSupport::TimeWithZone) }
     def updated_at; end
@@ -1350,9 +1296,6 @@ class Card
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_public_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def will_save_change_to_state?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_updated_at?(from: T.unsafe(nil), to: T.unsafe(nil)); end
