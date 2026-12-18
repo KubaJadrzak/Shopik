@@ -17,11 +17,35 @@ class EspagoClient::Model::Card
     sig { params(value: Object).returns(Object) }
     def authorized=(value); end
 
+    # Result of the first authorization with the CVV, with double authorization.
+    sig { returns(T.nilable(T::Boolean)) }
+    def authorized_cvv_cvc; end
+
+    # Result of the first authorization with the CVV, with double authorization.
+    sig { params(value: Object).returns(Object) }
+    def authorized_cvv_cvc=(value); end
+
+    # Issuer bank name, Polish banks only, U when unknown. Set by a card type check.
+    sig { returns(T.nilable(String)) }
+    def bank; end
+
+    # Issuer bank name, Polish banks only, U when unknown. Set by a card type check.
+    sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
+    def bank=(value); end
+
     sig { returns(T.nilable(String)) }
     def card_identifier; end
 
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def card_identifier=(value); end
+
+    # C for credit, D for debit, U when unknown. Set by a card type check.
+    sig { returns(T.nilable(String)) }
+    def card_type; end
+
+    # C for credit, D for debit, U when unknown. Set by a card type check.
+    sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
+    def card_type=(value); end
 
     # Card brand: VI, MC, MD, AX, DC, JC, SW, SO or LA.
     sig { returns(T.nilable(String)) }
@@ -31,17 +55,47 @@ class EspagoClient::Model::Card
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def company=(value); end
 
+    # ISO 3166-1 alpha-3 code of the issuer country, U when unknown. Set by a card type check.
+    sig { returns(T.nilable(String)) }
+    def country; end
+
+    # ISO 3166-1 alpha-3 code of the issuer country, U when unknown. Set by a card type check.
+    sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
+    def country=(value); end
+
     sig { returns(T.nilable(::Time)) }
     def created_at; end
 
     sig { params(value: T.nilable(T.any(::Integer, ::Time))).returns(T.nilable(T.any(::Integer, ::Time))) }
     def created_at=(value); end
 
+    # ISO 4217 code of the card currency, U when unknown. Set by a card type check.
+    sig { returns(T.nilable(String)) }
+    def currency; end
+
+    # ISO 4217 code of the card currency, U when unknown. Set by a card type check.
+    sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
+    def currency=(value); end
+
+    sig { returns(T.nilable(String)) }
+    def description; end
+
+    sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
+    def description=(value); end
+
     sig { returns(T.nilable(String)) }
     def first_name; end
 
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def first_name=(value); end
+
+    # Why the last authorization failed, when authorized is false.
+    sig { returns(T.nilable(String)) }
+    def issuer_response_code; end
+
+    # Why the last authorization failed, when authorized is false.
+    sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
+    def issuer_response_code=(value); end
 
     sig { returns(T.nilable(String)) }
     def last4; end
