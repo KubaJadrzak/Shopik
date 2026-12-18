@@ -11,10 +11,10 @@ Shopik is a demo shop whose real purpose is a complete and secure integration wi
   - iFrame (Espago's card form embedded in the page),
   - iFrame 3.0,
   - Google Pay and Apple Pay, both simulated (see below).
-- Saving a card while paying, paying with it later (CIT payments), and deleting saved cards.
+- Saving a card while paying through Secure Web Page, iFrame or iFrame 3.0, paying with it later (CIT payments), and deleting saved cards.
 - Cancelling an order (payment reversal) and returning it (refund).
-- Retrying a payment that was rejected or abandoned.
-- Payment status updates from Espago webhooks (back requests), with jobs that catch up when webhooks can't reach the app.
+- Retrying a payment that was rejected or abandoned. An abandoned charge is discarded at Espago first, so nobody can pay twice for one order.
+- Payment status checks every five minutes and whenever a page needs them, plus an endpoint for Espago's webhooks (back requests).
 - Live page updates through Turbo 8 `broadcasts_refreshes`.
 
 ### Google Pay and Apple Pay are simulated
@@ -27,7 +27,7 @@ While a payment is `executed`, the order can be cancelled, which reverses the pa
 
 ## Built with
 
-- Ruby 3.4 and Rails 8.1, with SQLite
+- Ruby 4.0 and Rails 8.1, with SQLite
 - [Phlex](https://www.phlex.fun) views and components instead of ERB, with [phlex-stimulus](https://github.com/espago/phlex-stimulus) pairing each Stimulus controller with a typed Ruby component
 - Hotwire (Turbo 8 and Stimulus), with the Stimulus controllers written in TypeScript and bundled by esbuild
 - Bootstrap 5 through Sass
@@ -116,7 +116,7 @@ The seeds create 12 products and three users, `user1@example.com`, `user2@exampl
 
 Espago reports payment status changes by sending back requests (webhooks) to `POST /back_request`, authenticated with `login_basic_auth` and `password_basic_auth`. Espago can only reach a public HTTPS address and Shopik is only ever run locally, so in practice no back request arrives. The endpoint is there because a complete integration needs one, and the tests cover it.
 
-Without webhooks, Shopik asks Espago for the state of unfinished payments each time you sign in and each time you open the account page.
+Instead, Shopik asks Espago for the state of unfinished payments: a Sidekiq job checks all of them every five minutes, the account page checks yours, and an order's page checks that order's.
 
 ## Tests
 
@@ -126,7 +126,7 @@ Without webhooks, Shopik asks Espago for the state of unfinished payments each t
 bin/test
 ```
 
-Controller (integration) and job tests. Espago responses are replayed from VCR cassettes in `test/cassettes/`, and WebMock blocks any other HTTP request. Recording a new cassette needs real Espago sandbox credentials. SimpleCov writes a line and branch coverage report to `coverage/index.html`.
+Controller (integration), model and job tests. Espago responses are replayed from VCR cassettes in `test/cassettes/`, and WebMock blocks any other HTTP request. Recording a new cassette needs real Espago sandbox credentials. SimpleCov writes a line and branch coverage report to `coverage/index.html`.
 
 ### Playwright
 
