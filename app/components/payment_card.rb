@@ -35,7 +35,7 @@ class Components::PaymentCard < Components::Base
       grid.item('Issuer Response Code') { payment.issuer_response_code || 'N/A' }
       grid.item('Behaviour') { payment.behaviour || 'N/A' }
       grid.item('Card on File') { payment.cof || 'N/A' }
-      grid.item('Espago Payment ID') { payment.espago_payment_id || 'N/A' }
+      grid.item('Espago Charge ID') { payment.espago_charge_id || 'N/A' }
       grid.item('Espago Client ID') { payment.espago_client_id || 'N/A' }
       grid.item('Card Identifier') { payment.card_identifier || 'N/A' }
       grid.item('Transaction ID') { payment.transaction_id }

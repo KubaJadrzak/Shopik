@@ -61,7 +61,7 @@ Use these constants rather than writing literal state lists. The uncertain state
 5. `Paymentable#handle_response` redirects to Espago's redirect URL, to the iframe3 page, or to the order's page with a flash message.
 
 Other operations use the same Service → `EspagoClient` request → StateManager pattern. Send every charge request through `RequestSender`, so that it is logged:
-- `Refund`, `Reverse` and `Check` in `app/services/processor/charge/`. They return nil without calling Espago when the payment has no `espago_payment_id`.
+- `Refund`, `Reverse` and `Check` in `app/services/processor/charge/`. They return nil without calling Espago when the payment has no `espago_charge_id`.
 - `Delete` for cards in `app/services/processor/client/`, which isn't logged
 
 Espago webhooks arrive at `POST /back_request`. `BackRequestsController` checks HTTP Basic auth and builds an `EspagoClient::BackRequest` from `request.raw_post`, answering 400 when the body isn't a charge. `Processor::BackRequest::Create` finds the payment by the charge's `description`, logs the body as a `Response` without a `Request` and hands it to `Processor::Charge::StateManager`.

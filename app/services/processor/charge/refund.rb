@@ -12,7 +12,7 @@ module Processor
       # Refunds the whole amount. Returns nil without asking Espago when the payment has no Espago charge.
       #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
       def process
-        charge_id = @payment.espago_payment_id
+        charge_id = @payment.espago_charge_id
         return unless charge_id
 
         request = EspagoClient::Request::Charge::Refund.new(env: Shopik.espago_env, charge_id:)

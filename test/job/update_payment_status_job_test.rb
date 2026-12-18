@@ -5,7 +5,7 @@ require 'test_helper'
 
 class UpdatePaymentStatusJobTest < ActiveJob::TestCase
   test 'update payment status of payment with awaiting state' do
-    payment = f.payment(:create, state: 'new', espago_payment_id: 'pay_9d0vezjGTyA9iUYd')
+    payment = f.payment(:create, state: 'new', espago_charge_id: 'pay_9d0vezjGTyA9iUYd')
     order = payment.order #: as !nil
 
     VCR.use_cassette('update payment status of payment with awaiting state') do

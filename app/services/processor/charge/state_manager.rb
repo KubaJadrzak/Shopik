@@ -58,7 +58,7 @@ module Processor
           issuer_response_code: charge.issuer_response_code,
           behaviour:            charge.behaviour,
           **{
-            espago_payment_id:    charge.id,
+            espago_charge_id:     charge.id,
             espago_client_id:     charge.client,
             card_identifier:      charge.card&.card_identifier,
             transaction_id:       charge.transaction_id,

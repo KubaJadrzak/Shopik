@@ -1134,6 +1134,51 @@ class Payment
     def espago_channel_will_change!; end
 
     sig { returns(T.nilable(::String)) }
+    def espago_charge_id; end
+
+    sig { params(value: T.nilable(::String)).returns(T.nilable(::String)) }
+    def espago_charge_id=(value); end
+
+    sig { returns(T::Boolean) }
+    def espago_charge_id?; end
+
+    sig { returns(T.nilable(::String)) }
+    def espago_charge_id_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def espago_charge_id_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def espago_charge_id_came_from_user?; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def espago_charge_id_change; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def espago_charge_id_change_to_be_saved; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def espago_charge_id_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def espago_charge_id_in_database; end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def espago_charge_id_previous_change; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def espago_charge_id_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def espago_charge_id_previously_was; end
+
+    sig { returns(T.nilable(::String)) }
+    def espago_charge_id_was; end
+
+    sig { void }
+    def espago_charge_id_will_change!; end
+
+    sig { returns(T.nilable(::String)) }
     def espago_client_id; end
 
     sig { params(value: T.nilable(::String)).returns(T.nilable(::String)) }
@@ -1177,51 +1222,6 @@ class Payment
 
     sig { void }
     def espago_client_id_will_change!; end
-
-    sig { returns(T.nilable(::String)) }
-    def espago_payment_id; end
-
-    sig { params(value: T.nilable(::String)).returns(T.nilable(::String)) }
-    def espago_payment_id=(value); end
-
-    sig { returns(T::Boolean) }
-    def espago_payment_id?; end
-
-    sig { returns(T.nilable(::String)) }
-    def espago_payment_id_before_last_save; end
-
-    sig { returns(T.untyped) }
-    def espago_payment_id_before_type_cast; end
-
-    sig { returns(T::Boolean) }
-    def espago_payment_id_came_from_user?; end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def espago_payment_id_change; end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def espago_payment_id_change_to_be_saved; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def espago_payment_id_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def espago_payment_id_in_database; end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def espago_payment_id_previous_change; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def espago_payment_id_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def espago_payment_id_previously_was; end
-
-    sig { returns(T.nilable(::String)) }
-    def espago_payment_id_was; end
-
-    sig { void }
-    def espago_payment_id_will_change!; end
 
     sig { returns(T.nilable(::String)) }
     def espago_payment_token; end
@@ -1698,10 +1698,10 @@ class Payment
     def restore_espago_channel!; end
 
     sig { void }
-    def restore_espago_client_id!; end
+    def restore_espago_charge_id!; end
 
     sig { void }
-    def restore_espago_payment_id!; end
+    def restore_espago_client_id!; end
 
     sig { void }
     def restore_espago_payment_token!; end
@@ -1791,16 +1791,16 @@ class Payment
     def saved_change_to_espago_channel?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
+    def saved_change_to_espago_charge_id; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def saved_change_to_espago_charge_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
     def saved_change_to_espago_client_id; end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def saved_change_to_espago_client_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def saved_change_to_espago_payment_id; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def saved_change_to_espago_payment_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
     def saved_change_to_espago_payment_token; end
@@ -2040,10 +2040,10 @@ class Payment
     def will_save_change_to_espago_channel?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def will_save_change_to_espago_client_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+    def will_save_change_to_espago_charge_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def will_save_change_to_espago_payment_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+    def will_save_change_to_espago_client_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_espago_payment_token?(from: T.unsafe(nil), to: T.unsafe(nil)); end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_131000) do
   create_table "cards", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "company"
@@ -74,7 +74,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
     t.integer "cof"
     t.string "currency", default: "PLN", null: false
     t.integer "kind", null: false
-    t.string "espago_payment_id"
+    t.string "espago_charge_id"
     t.string "espago_client_id"
     t.string "card_identifier"
     t.string "transaction_id"

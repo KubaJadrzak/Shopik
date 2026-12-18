@@ -18,7 +18,7 @@ class Payment < ApplicationRecord
   }
 
   scope :should_be_checked, -> {
-    awaiting.where.not(espago_payment_id: nil)
+    awaiting.where.not(espago_charge_id: nil)
   }
 
   scope :should_be_resigned, -> {

@@ -68,7 +68,7 @@ class PaymentsController < ApplicationController
 
   #: -> void
   def iframe3_callback
-    @payment = current_user.payments.find_by(espago_payment_id: params[:espago_payment_id]) #: ::Payment?
+    @payment = current_user.payments.find_by(espago_charge_id: params[:espago_charge_id]) #: ::Payment?
     raise payment_error! unless @payment
 
     handle_response('payment', check_payment)

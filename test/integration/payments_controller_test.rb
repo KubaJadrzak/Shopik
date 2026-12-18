@@ -79,7 +79,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'PLN', payment.currency
     assert_equal 'apple_pay', payment.payment_method
     assert_equal 'elavon_apple_pay', payment.espago_channel
-    assert payment.espago_payment_id
+    assert payment.espago_charge_id
     assert payment.espago_client_id
     assert_equal %w[create_charge check_charge], payment.requests.map(&:action)
     assert_nil payment.cof
@@ -124,7 +124,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal order.total_price, payment.amount
     assert_equal 'google_pay', payment.payment_method
     assert_equal 'elavon_google_pay', payment.espago_channel
-    assert payment.espago_payment_id
+    assert payment.espago_charge_id
     assert payment.espago_client_id
     assert_equal %w[create_charge], payment.requests.map(&:action)
     assert_nil payment.cof
@@ -187,7 +187,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'iframe3', payment.payment_method
     assert_nil payment.espago_channel
     assert_nil payment.payment_means
-    assert payment.espago_payment_id
+    assert payment.espago_charge_id
     assert payment.espago_client_id
     assert_equal %w[start_iframe3], payment.requests.map(&:action)
     assert_nil payment.cof
@@ -224,7 +224,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'secure_web_page', payment.payment_method
     assert_nil payment.espago_channel
     assert_nil payment.payment_means
-    assert payment.espago_payment_id
+    assert payment.espago_charge_id
     assert payment.espago_client_id
     assert_equal %w[register_web_page], payment.requests.map(&:action)
     assert_nil payment.cof
@@ -263,7 +263,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'iframe', payment.payment_method
     assert_equal 'elavon_cc', payment.espago_channel
     assert_equal espago_card_token, payment.payment_means
-    assert payment.espago_payment_id
+    assert payment.espago_charge_id
     assert payment.espago_client_id
     assert_equal %w[create_charge], payment.requests.map(&:action)
     assert_nil payment.cof
@@ -344,7 +344,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'cit', payment.payment_method
     assert_equal 'elavon_cc', payment.espago_channel
     assert_equal card.espago_client_id, payment.payment_means
-    assert payment.espago_payment_id
+    assert payment.espago_charge_id
     assert payment.espago_client_id
     assert_equal %w[create_charge], payment.requests.map(&:action)
     assert_nil payment.cof
@@ -407,7 +407,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'new', payment.state
     assert_equal order.total_price, payment.amount
     assert_equal 'secure_web_page', payment.payment_method
-    assert payment.espago_payment_id
+    assert payment.espago_charge_id
     assert payment.espago_client_id
     assert_equal %w[register_web_page], payment.requests.map(&:action)
     assert_equal 'storing', payment.cof
@@ -537,23 +537,23 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'IFRAME3 should show the iframe3 page to the owner of the payment' do
-    get iframe3_payment_path(f.payment(:create, order:, espago_payment_id: 'pay_1'))
+    get iframe3_payment_path(f.payment(:create, order:, espago_charge_id: 'pay_1'))
 
     assert_response :success
     assert_select '.iframe3'
   end
 
   test 'IFRAME3 should not show the iframe3 page of a payment of another user' do
-    get iframe3_payment_path(f.payment(:create, espago_payment_id: 'pay_1'))
+    get iframe3_payment_path(f.payment(:create, espago_charge_id: 'pay_1'))
 
     assert_payment_error
   end
 
   test 'IFRAME3_CALLBACK should check the payment and redirect its owner to the order' do
-    payment = f.payment(:create, order:, espago_payment_id: 'pay_1')
+    payment = f.payment(:create, order:, espago_charge_id: 'pay_1')
     stub_check(state: 'executed')
 
-    post iframe3_callback_payments_path, params: { espago_payment_id: 'pay_1' }
+    post iframe3_callback_payments_path, params: { espago_charge_id: 'pay_1' }
 
     assert_redirected_to order_path(order)
     assert_equal 'Payment successful!', flash[:notice]
@@ -561,17 +561,17 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'IFRAME3_CALLBACK should not check a payment of another user' do
-    f.payment(:create, espago_payment_id: 'pay_1')
+    f.payment(:create, espago_charge_id: 'pay_1')
     check = stub_check(state: 'executed')
 
-    post iframe3_callback_payments_path, params: { espago_payment_id: 'pay_1' }
+    post iframe3_callback_payments_path, params: { espago_charge_id: 'pay_1' }
 
     assert_payment_error
     assert_not_requested check
   end
 
   test 'SUCCESS should check the payment and redirect its owner to the order' do
-    payment = f.payment(:create, order:, espago_payment_id: 'pay_1')
+    payment = f.payment(:create, order:, espago_charge_id: 'pay_1')
     stub_check(state: 'executed')
 
     get success_payment_path(payment)
@@ -582,7 +582,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'PENDING should check the payment and redirect its owner to the order' do
-    payment = f.payment(:create, order:, espago_payment_id: 'pay_1')
+    payment = f.payment(:create, order:, espago_charge_id: 'pay_1')
     stub_check(state: 'tds_redirected')
 
     get pending_payment_path(payment)
@@ -593,7 +593,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'REJECTED should check the payment and redirect its owner to the order' do
-    payment = f.payment(:create, order:, espago_payment_id: 'pay_1')
+    payment = f.payment(:create, order:, espago_charge_id: 'pay_1')
     stub_check(state: 'rejected')
 
     get rejected_payment_path(payment)
@@ -604,7 +604,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'SUCCESS, PENDING and REJECTED should not check a payment of another user' do
-    payment = f.payment(:create, espago_payment_id: 'pay_1')
+    payment = f.payment(:create, espago_charge_id: 'pay_1')
     check = stub_check(state: 'executed')
 
     [success_payment_path(payment), pending_payment_path(payment), rejected_payment_path(payment)].each do |path|
@@ -616,7 +616,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'REVERSE should reverse payment' do
-    reversable_payment = f.payment(:create, state: 'executed', espago_payment_id: 'pay_a34umN5BSYK2nMN-', order:)
+    reversable_payment = f.payment(:create, state: 'executed', espago_charge_id: 'pay_a34umN5BSYK2nMN-', order:)
     VCR.use_cassette('REVERSE should reverse payment') do
       post reverse_payment_path(reversable_payment)
     end
@@ -645,7 +645,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'REVERSE should not reverse a payment of another user' do
-    payment = f.payment(:create, state: 'executed', espago_payment_id: 'pay_1')
+    payment = f.payment(:create, state: 'executed', espago_charge_id: 'pay_1')
     reverse = stub_request(:delete, 'https://sandbox.espago.com/api/charges/pay_1')
 
     post reverse_payment_path(payment)
@@ -656,7 +656,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'REFUND should refund payment' do
-    refundable_payment = f.payment(:create, state: 'finalized', espago_payment_id: 'pay_a29zMWhroJ8j9BZv', order:)
+    refundable_payment = f.payment(:create, state: 'finalized', espago_charge_id: 'pay_a29zMWhroJ8j9BZv', order:)
     VCR.use_cassette('REFUND should refund payment') do
       post refund_payment_path(refundable_payment)
     end
@@ -690,7 +690,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'REFUND should not refund a payment of another user' do
-    payment = f.payment(:create, state: 'finalized', espago_payment_id: 'pay_1')
+    payment = f.payment(:create, state: 'finalized', espago_charge_id: 'pay_1')
     refund = stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund')
 
     post refund_payment_path(payment)

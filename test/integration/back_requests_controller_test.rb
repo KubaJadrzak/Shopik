@@ -20,7 +20,7 @@ class BackRequestsControllerTest < ActionDispatch::IntegrationTest
     assert_response :no_content
     payment.reload
     assert_equal 'executed', payment.state
-    assert_equal 'pay_9d0vezjGTyA9iUYd', payment.espago_payment_id
+    assert_equal 'pay_9d0vezjGTyA9iUYd', payment.espago_charge_id
     assert_equal 'Preparing for Shipment', payment.order&.state
 
     response = payment.responses.sole
