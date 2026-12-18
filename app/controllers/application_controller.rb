@@ -11,14 +11,6 @@ class ApplicationController < ActionController::Base
   rescue_from CardError, with: :handle_card_error
   rescue_from OrderError, with: :handle_order_error
 
-  def after_sign_in_path_for(resource)
-    UpdatePaymentStatusJob.perform_now
-    FinalizePaymentJob.perform_now
-    ResignPaymentJob.perform_now
-    ResignOrderJob.perform_now
-    super
-  end
-
   private
 
   def handle_payment_error(error)

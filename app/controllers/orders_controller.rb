@@ -13,6 +13,9 @@ class OrdersController < ApplicationController
     order = @order
     raise order_error! unless order
 
+    ::Processor::Charge::CheckUnfinished.new(order.payments).process
+    order.reload
+
     render Views::Orders::Show.new(order:)
   end
 

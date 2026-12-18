@@ -1,5 +1,9 @@
 :scheduler:
   :schedule:
+    update_payment_status_job:
+      cron: "0 */5 * * * *"
+      class: UpdatePaymentStatusJob
+      queue: default
     finalize_payments_job:
       cron: "0 0 * * * *"
       class: FinalizePaymentJob

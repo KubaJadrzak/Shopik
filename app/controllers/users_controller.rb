@@ -6,7 +6,7 @@ class UsersController < ApplicationController
 
   #: -> void
   def account
-    UpdatePaymentStatusJob.perform_now
+    ::Processor::Charge::CheckUnfinished.new(current_user.payments).process
     FinalizePaymentJob.perform_now
     ResignPaymentJob.perform_now
     ResignOrderJob.perform_now

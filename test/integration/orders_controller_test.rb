@@ -87,6 +87,17 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test 'SHOW should check the unfinished payment of the order' do
+    order = f.order(:create, user: user)
+    payment = f.payment(:create, order:, state: 'tds_redirected', espago_charge_id: 'pay_1')
+    stub_check('pay_1', state: 'executed')
+
+    get order_path(order)
+
+    assert_response :success
+    assert_equal 'executed', payment.reload.state
+  end
+
   test 'SHOW should not show an order of another user' do
     get order_path(f.order(:create))
 
@@ -125,6 +136,12 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  #: (String espago_charge_id, state: String) -> WebMock::RequestStub
+  def stub_check(espago_charge_id, state:)
+    stub_request(:get, "https://sandbox.espago.com/api/charges/#{espago_charge_id}")
+      .to_return(status: 200, body: { id: espago_charge_id, state: }.to_json)
+  end
 
   #: -> User
   def user
