@@ -15,6 +15,10 @@ module Processor
             b.cof = @payment.cof
           end
         end
+
+        # @override
+        #: -> Symbol
+        def action = :start_iframe3
       end
     end
   end

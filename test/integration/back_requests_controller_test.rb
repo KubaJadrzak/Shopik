@@ -21,8 +21,25 @@ class BackRequestsControllerTest < ActionDispatch::IntegrationTest
     payment.reload
     assert_equal 'executed', payment.state
     assert_equal 'pay_9d0vezjGTyA9iUYd', payment.espago_payment_id
-    assert_equal charge, payment.response
     assert_equal 'Preparing for Shipment', payment.order&.state
+
+    response = payment.responses.sole
+    assert_nil response.request
+    assert_nil response.http_status
+    assert_equal charge, response.raw_body
+    assert_equal 'executed', response.state
+  end
+
+  test 'RECEIVE should log a body with non-ASCII characters' do
+    payment = f.payment(:create, state: 'new')
+    charge = { id: 'pay_1', description: payment.public_id, state: 'executed', card: { first_name: 'Łukasz' } }.to_json
+
+    post back_request_path, params: charge.dup, headers: headers
+
+    assert_response :no_content
+    response = payment.responses.sole
+    assert_equal charge, response.raw_body
+    assert_equal 'Łukasz', response.body&.card&.first_name
   end
 
   test 'RECEIVE should answer 400 when the body is not a charge' do

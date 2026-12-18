@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
   create_table "cards", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "company"
@@ -75,7 +75,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_220000) do
     t.string "currency", default: "USD", null: false
     t.integer "kind", null: false
     t.string "espago_payment_id"
-    t.string "response"
     t.string "espago_client_id"
     t.string "card_identifier"
     t.string "transaction_id"
@@ -97,6 +96,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_220000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "image_filename"
+  end
+
+  create_table "requests", force: :cascade do |t|
+    t.integer "payment_id", null: false
+    t.integer "action", null: false
+    t.string "http_method", null: false
+    t.string "path", null: false
+    t.text "raw_body"
+    t.datetime "created_at", null: false
+    t.index ["payment_id"], name: "index_requests_on_payment_id"
+  end
+
+  create_table "responses", force: :cascade do |t|
+    t.integer "payment_id", null: false
+    t.integer "request_id"
+    t.integer "http_status"
+    t.string "http_error"
+    t.text "raw_body"
+    t.datetime "created_at", null: false
+    t.index ["payment_id"], name: "index_responses_on_payment_id"
+    t.index ["request_id"], name: "index_responses_on_request_id", unique: true
   end
 
   create_table "users", force: :cascade do |t|
@@ -121,4 +141,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_220000) do
   add_foreign_key "orders", "users"
   add_foreign_key "payments", "cards", on_delete: :nullify
   add_foreign_key "payments", "orders"
+  add_foreign_key "requests", "payments", on_delete: :cascade
+  add_foreign_key "responses", "payments", on_delete: :cascade
+  add_foreign_key "responses", "requests", on_delete: :cascade
 end

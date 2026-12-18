@@ -15,6 +15,10 @@ module Processor
         #: -> EspagoClient::Request::Base[untyped, EspagoClient::Response::Charge]
         def build = super
 
+        # @abstract
+        #: -> Symbol
+        def action = super
+
         private
 
         #: -> String

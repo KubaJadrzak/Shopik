@@ -34,6 +34,9 @@ This is a hobby project with no production data. Breaking and destructive change
 - Clicking Place Order on the cart page (`OrdersController#create`) turns the cart into an `Order` with `OrderItem`s, whose `price` is frozen at that moment, and clears the cart. The payment page then shows these items. If the user abandons payment, the cart stays empty.
 - `User` has many `Card`s, shown to users as Saved Cards. These are Espago clients in state `CIT Verified`.
 - `Payment` belongs to an `Order` and optionally to a `Card`. The payment page is `/payments/new?order_number=order_…`.
+- `Payment` has many `Request`s and `Response`s: a read-only log of its traffic with Espago, shown as "Espago History" on the payment page. The payment's own columns stay the source of truth for its current state.
+  - A `Request` is one call Shopik sent: an `action` enum with Shopik's own names (`create_charge`, `start_iframe3`, `register_web_page`, `check_charge`, `refund_charge`, `reverse_charge`), `http_method`, `path` and the JSON `raw_body` as sent.
+  - A `Response` is Espago's answer: `http_status`, `http_error` and `raw_body` as received. `Response#body` parses `raw_body` into an `EspagoClient::Model::Charge`, and `Response#state` is `http_error` or the charge's state. A `Response` without a `Request` is a back request.
 - Public IDs are UUIDs with a type prefix (`order_`, `pay_`, `card_`), stored in each model's `public_id` column, returned by `to_param` and used in routes (`param: :public_id`). Code dispatches on the prefix:
   - `Processor::BackRequest::Create#find_subject` checks `pay`/`card` in the Espago `description` field.
   - A `payment_method` param that starts with `cli` is an Espago client ID, which means a CIT payment.
@@ -50,18 +53,18 @@ Use these constants rather than writing literal state lists. The uncertain state
    - The payment also stores what Espago charges in `payments.payment_means`, set by `Paymentable#set_payment_means`: the one-time Espago card token (`params[:card_token]`) for `iframe`, the `cli_` client ID for `cit`, and the wallet token for `google_pay` and `apple_pay`. It stays nil for `iframe3` and Secure Web Page.
    - For `google_pay` and `apple_pay`, `set_payment_means` first gets a Base64-encoded encrypted wallet token from the gem's `EspagoClient::Sandbox::ApplePayToken` or `GooglePayToken`, before the payment is created. These call Espago's sandbox payload generator (`start.espago.com/api/{apple,google}_pay_token`), so the tokens work only against Espago's sandbox. Their required `scenario:` is one of the generator's presets. Shopik uses `:elavon_success` for Apple Pay, which executes, and `:elavon_pan_only` for Google Pay, which goes through 3-D Secure. `GooglePayToken` takes `Shopik.espago_env`, because the token must carry the account's `app_id` or Espago rejects the charge. A `WalletTokenError` becomes a payment error. Shopik never sends Espago decrypted wallet data or card numbers.
 2. `Create` maps `payment_method` to a builder in `Processor::Charge::RequestBuilder`, which builds the `EspagoClient` request of the same name from the payment: `CreateCharge` for `iframe`, `cit`, `google_pay` and `apple_pay`, which sends `payments.payment_means` as `card`, `client`, `google_pay` or `apple_pay`; `InitCharge` for `iframe3`; `RegisterSecureWebPage` for Secure Web Page. Builders subclass the abstract `RequestBuilder::Base` and implement `#build`.
-3. `#call` sends it with `Shopik.espago_env`, the `EspagoClient::Env` built in [config/initializers/espago_client.rb](config/initializers/espago_client.rb) from `ESPAGO_BASE_URL` and the `espago:` credentials. The gem never raises for what happens on the wire: the `EspagoClient::Response` is exactly one of `request_succeeded?` (2xx, `body` is an `EspagoClient::Model::Charge`, which may still be rejected), `request_failed?` (4xx, Espago processed nothing, details in `api_errors`) or `request_uncertain?` (timeout, 5xx and so on, named by `http_error`).
+3. `Processor::Charge::RequestSender` sends it with `#call` and logs it: it saves a `Request` before the call and a `Response` after it, then returns the gem's response. Each builder names its `Request` through `#action`. The request goes out with `Shopik.espago_env`, the `EspagoClient::Env` built in [config/initializers/espago_client.rb](config/initializers/espago_client.rb) from `ESPAGO_BASE_URL` and the `espago:` credentials. The gem never raises for what happens on the wire: the `EspagoClient::Response` is exactly one of `request_succeeded?` (2xx, `body` is an `EspagoClient::Model::Charge`, which may still be rejected), `request_failed?` (4xx, Espago processed nothing, details in `api_errors`) or `request_uncertain?` (timeout, 5xx and so on, named by `http_error`).
 4. `Processor::Charge::StateManager` takes that response, or a back request, and:
-   - writes the payment state, Espago fields and `raw_body` (into `payments.response`),
+   - writes the payment state and Espago fields,
    - maps the order's state,
    - creates a `Card` after a successful `cof: storing` payment.
 5. `Paymentable#handle_response` redirects to Espago's redirect URL, to the iframe3 page, or to the order's page with a flash message.
 
-Other operations use the same Service → `EspagoClient` request → StateManager pattern:
+Other operations use the same Service → `EspagoClient` request → StateManager pattern. Send every charge request through `RequestSender`, so that it is logged:
 - `Refund`, `Reverse` and `Check` in `app/services/processor/charge/`. They return nil without calling Espago when the payment has no `espago_payment_id`.
-- `Delete` for cards in `app/services/processor/client/`
+- `Delete` for cards in `app/services/processor/client/`, which isn't logged
 
-Espago webhooks arrive at `POST /back_request`. `BackRequestsController` checks HTTP Basic auth and builds an `EspagoClient::BackRequest` from `request.raw_post`, answering 400 when the body isn't a charge. `Processor::BackRequest::Create` finds the payment by the charge's `description` and hands it to `Processor::Charge::StateManager`.
+Espago webhooks arrive at `POST /back_request`. `BackRequestsController` checks HTTP Basic auth and builds an `EspagoClient::BackRequest` from `request.raw_post`, answering 400 when the body isn't a charge. `Processor::BackRequest::Create` finds the payment by the charge's `description`, logs the body as a `Response` without a `Request` and hands it to `Processor::Charge::StateManager`.
 
 ### Jobs
 Jobs run on Sidekiq through ActiveJob.

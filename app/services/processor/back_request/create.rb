@@ -17,6 +17,7 @@ module Processor
 
         case subject
         when ::Payment
+          subject.responses.create!(raw_body: @back_request.raw_body)
           Charge::StateManager.new(subject, @back_request).process
         when ::Card
         end

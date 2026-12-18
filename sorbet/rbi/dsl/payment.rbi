@@ -496,11 +496,39 @@ class Payment
     sig { returns(T.nilable(::Order)) }
     def reload_order; end
 
+    sig { returns(T::Array[T.untyped]) }
+    def request_ids; end
+
+    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
+    def request_ids=(ids); end
+
+    # This method is created by ActiveRecord on the `Payment` class because it declared `has_many :requests`.
+    # 🔗 [Rails guide for `has_many` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-association)
+    sig { returns(::Request::PrivateCollectionProxy) }
+    def requests; end
+
+    sig { params(value: T::Enumerable[::Request]).void }
+    def requests=(value); end
+
     sig { void }
     def reset_card; end
 
     sig { void }
     def reset_order; end
+
+    sig { returns(T::Array[T.untyped]) }
+    def response_ids; end
+
+    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
+    def response_ids=(ids); end
+
+    # This method is created by ActiveRecord on the `Payment` class because it declared `has_many :responses`.
+    # 🔗 [Rails guide for `has_many` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-association)
+    sig { returns(::Response::PrivateCollectionProxy) }
+    def responses; end
+
+    sig { params(value: T::Enumerable[::Response]).void }
+    def responses=(value); end
   end
 
   module GeneratedAssociationRelationMethods
@@ -1657,51 +1685,6 @@ class Payment
     sig { void }
     def reject_reason_will_change!; end
 
-    sig { returns(T.nilable(::String)) }
-    def response; end
-
-    sig { params(value: T.nilable(::String)).returns(T.nilable(::String)) }
-    def response=(value); end
-
-    sig { returns(T::Boolean) }
-    def response?; end
-
-    sig { returns(T.nilable(::String)) }
-    def response_before_last_save; end
-
-    sig { returns(T.untyped) }
-    def response_before_type_cast; end
-
-    sig { returns(T::Boolean) }
-    def response_came_from_user?; end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def response_change; end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def response_change_to_be_saved; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def response_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def response_in_database; end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def response_previous_change; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def response_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def response_previously_was; end
-
-    sig { returns(T.nilable(::String)) }
-    def response_was; end
-
-    sig { void }
-    def response_will_change!; end
-
     sig { void }
     def restore_amount!; end
 
@@ -1761,9 +1744,6 @@ class Payment
 
     sig { void }
     def restore_reject_reason!; end
-
-    sig { void }
-    def restore_response!; end
 
     sig { void }
     def restore_state!; end
@@ -1893,12 +1873,6 @@ class Payment
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def saved_change_to_reject_reason?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def saved_change_to_response; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def saved_change_to_response?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { returns(T.nilable([::String, ::String])) }
     def saved_change_to_state; end
@@ -2112,9 +2086,6 @@ class Payment
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_reject_reason?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def will_save_change_to_response?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_state?(from: T.unsafe(nil), to: T.unsafe(nil)); end

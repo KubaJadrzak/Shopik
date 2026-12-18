@@ -19,6 +19,10 @@ module Processor
             b.cof = @payment.cof
           end
         end
+
+        # @override
+        #: -> Symbol
+        def action = :register_web_page
       end
     end
   end

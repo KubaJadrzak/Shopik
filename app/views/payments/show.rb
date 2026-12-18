@@ -1,7 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-# A payment with the last response received from Espago.
+# A payment with its history of Espago requests and responses.
 class Views::Payments::Show < Views::Base
   #: (payment: ::Payment) -> void
   def initialize(payment:)
@@ -14,12 +14,6 @@ class Views::Payments::Show < Views::Base
       a(class: 'btn btn-primary me-2', href: order_path(@payment.order)) { 'Back to Order' }
     end
     render Components::PaymentCard.new(payment: @payment)
-    div(class: 'card shadow mt-4 mb-4') do
-      div(class: 'card-body') do
-        h5 { 'Last Response' }
-        hr
-        pre { JSON.pretty_generate(@payment.json_response) }
-      end
-    end
+    render Components::PaymentHistory.new(payment: @payment)
   end
 end

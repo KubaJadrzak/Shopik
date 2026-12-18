@@ -5,14 +5,13 @@ module Processor
   module Charge
     # Writes what Espago said about a charge onto the payment, its order and the user's cards.
     class StateManager
-      # Takes either an EspagoClient response or a back request: both carry the charge as body and Espago's JSON as raw_body.
+      # Takes either an EspagoClient response or a back request: both carry the charge as body.
       # Refunds and reversals pass charge_details: false, because their charge carries the refund's transaction id.
       #: (::Payment payment, (EspagoClient::Response[EspagoClient::Model::Charge] | EspagoClient::BackRequest) source, ?charge_details: bool) -> void
       def initialize(payment, source, charge_details: true)
         @payment = payment
         @order = payment.order #: ::Order?
         @charge = source.body #: EspagoClient::Model::Charge?
-        @raw_body = source.raw_body #: String?
         @state = state_of(source) #: String?
         @charge_details = charge_details
       end
@@ -25,7 +24,6 @@ module Processor
         update_order
 
         @payment.state = @state if @state
-        @payment.response = @raw_body if @raw_body
 
         if @charge_details
           update_charge_details

@@ -4,6 +4,8 @@
 class Payment < ApplicationRecord
   belongs_to :order
   belongs_to :card, optional: true, touch: true
+  has_many :requests
+  has_many :responses
 
   validate :prevent_duplicate_payment
 
@@ -93,14 +95,6 @@ class Payment < ApplicationRecord
     return :awaiting if AWAITING_STATUSES.include?(state)
 
     :failed
-  end
-
-  #: -> String?
-  def json_response
-    raw_response = response
-    return unless raw_response
-
-    ::JSON.parse(raw_response)
   end
 
   private

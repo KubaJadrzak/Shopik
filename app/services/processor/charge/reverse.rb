@@ -15,7 +15,8 @@ module Processor
         charge_id = @payment.espago_payment_id
         return unless charge_id
 
-        response = EspagoClient::Request::Charge::Reverse.new(env: Shopik.espago_env, charge_id:).call.response
+        request = EspagoClient::Request::Charge::Reverse.new(env: Shopik.espago_env, charge_id:)
+        response = RequestSender.new(@payment, request, action: :reverse_charge).process
 
         StateManager.new(@payment, response, charge_details: false).process
 

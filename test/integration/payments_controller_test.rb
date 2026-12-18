@@ -74,7 +74,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'elavon_apple_pay', payment.espago_channel
     assert payment.espago_payment_id
     assert payment.espago_client_id
-    assert payment.response
+    assert_equal %w[create_charge check_charge], payment.requests.map(&:action)
     assert_nil payment.cof
     assert_nil payment.espago_payment_token
   end
@@ -119,7 +119,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'elavon_google_pay', payment.espago_channel
     assert payment.espago_payment_id
     assert payment.espago_client_id
-    assert payment.response
+    assert_equal %w[create_charge], payment.requests.map(&:action)
     assert_nil payment.cof
     assert_nil payment.espago_payment_token
   end
@@ -182,7 +182,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_nil payment.payment_means
     assert payment.espago_payment_id
     assert payment.espago_client_id
-    assert payment.response
+    assert_equal %w[start_iframe3], payment.requests.map(&:action)
     assert_nil payment.cof
     assert_equal '5ca0438f-1669-4e11-beb1-037521a52f1e', payment.espago_payment_token
   end
@@ -219,7 +219,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_nil payment.payment_means
     assert payment.espago_payment_id
     assert payment.espago_client_id
-    assert payment.response
+    assert_equal %w[register_web_page], payment.requests.map(&:action)
     assert_nil payment.cof
   end
 
@@ -258,8 +258,51 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal espago_card_token, payment.payment_means
     assert payment.espago_payment_id
     assert payment.espago_client_id
-    assert payment.response
+    assert_equal %w[create_charge], payment.requests.map(&:action)
     assert_nil payment.cof
+  end
+
+  test 'CREATE should log the request as it was sent and the response as it was received' do
+    charge = { id: 'pay_1', state: 'tds_redirected', redirect_url: 'https://sandbox.espago.com/3ds', acquirer: 'elavon' }.to_json
+    stub_request(:post, 'https://sandbox.espago.com/api/charges').to_return(status: 201, body: charge)
+
+    post payments_path, params: {
+      order_number:   order.public_id,
+      payment_method: 'iframe',
+      card_token:     'cc_a34spW543uXnlCFSO',
+    }
+    payment = ::Payment.first #: as !nil
+
+    request = payment.requests.sole
+    assert_equal 'create_charge', request.action
+    assert_equal 'post', request.http_method
+    assert_equal 'api/charges', request.path
+    assert_requested(:post, 'https://sandbox.espago.com/api/charges', body: request.raw_body, times: 1)
+
+    response = request.response #: as !nil
+    assert_equal payment, response.payment
+    assert_equal 201, response.http_status
+    assert_nil response.http_error
+    assert_equal charge, response.raw_body
+    assert_instance_of EspagoClient::Model::Charge, response.body
+    assert_equal 'tds_redirected', response.state
+  end
+
+  test 'CREATE should not charge when the request cannot be logged' do
+    charge = stub_request(:post, 'https://sandbox.espago.com/api/charges')
+    failure = -> { raise ActiveRecord::StatementInvalid, 'database is locked' }
+    ::Request.set_callback(:create, :before, failure)
+
+    assert_raises(ActiveRecord::StatementInvalid) do
+      post payments_path, params: {
+        order_number:   order.public_id,
+        payment_method: 'iframe',
+        card_token:     'cc_a34spW543uXnlCFSO',
+      }
+    end
+    assert_not_requested charge
+  ensure
+    ::Request.skip_callback(:create, :before, failure)
   end
 
   test 'CREATE should create cit payment when espago_client_id payment method' do
@@ -296,7 +339,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal card.espago_client_id, payment.payment_means
     assert payment.espago_payment_id
     assert payment.espago_client_id
-    assert payment.response
+    assert_equal %w[create_charge], payment.requests.map(&:action)
     assert_nil payment.cof
   end
 
@@ -330,7 +373,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'secure_web_page', payment.payment_method
     assert payment.espago_payment_id
     assert payment.espago_client_id
-    assert payment.response
+    assert_equal %w[register_web_page], payment.requests.map(&:action)
     assert_equal 'storing', payment.cof
   end
 
@@ -348,11 +391,21 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
     assert_equal 'timeout', payment.state
     assert_equal 'Payment Error', order.reload.state
+
+    request = payment.requests.sole
+    assert_equal 'create_charge', request.action
+
+    response = request.response #: as !nil
+    assert_nil response.http_status
+    assert_equal 'timeout', response.http_error
+    assert_nil response.raw_body
+    assert_nil response.body
+    assert_equal 'timeout', response.state
   end
 
   test 'CREATE should mark the payment as a client error when Espago refuses the request' do
-    stub_request(:post, 'https://sandbox.espago.com/api/charges')
-      .to_return(status: 422, body: '{"errors":[{"code":"card:blank","message":"Card can\'t be blank","param":"card","type":"card_error"}]}')
+    errors = '{"errors":[{"code":"card:blank","message":"Card can\'t be blank","param":"card","type":"card_error"}]}'
+    stub_request(:post, 'https://sandbox.espago.com/api/charges').to_return(status: 422, body: errors)
 
     post payments_path, params: {
       order_number:   order.public_id,
@@ -365,6 +418,13 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'Payment rejected!', flash[:alert]
     assert_equal 'client_error', payment.state
     assert_equal 'Payment Error', order.reload.state
+
+    response = payment.responses.sole
+    assert_equal 422, response.http_status
+    assert_equal 'client_error', response.http_error
+    assert_equal errors, response.raw_body
+    assert_nil response.body
+    assert_equal 'client_error', response.state
   end
 
   test 'CREATE should raise redirect_to account_path and show alert when payment_method not provided' do
@@ -385,6 +445,55 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
   end
 
+  test 'SHOW should list requests and back requests in the order they happened' do
+    payment = f.payment(:create, state: 'refunded', order:)
+    log(payment, :register_web_page, 5.minutes.ago, body: { state: 'new' }, http_status: 201)
+    payment.responses.create!(raw_body: { state: 'executed' }.to_json, created_at: 4.minutes.ago)
+    log(payment, :check_charge, 3.minutes.ago, http_error: 'timeout')
+    log(
+      payment,
+      :refund_charge,
+      2.minutes.ago,
+      body:        { state: 'executed', currency: 'PLN', last_refund: { amount: '10.00', state: 'rejected' } },
+      http_status: 201,
+    )
+    payment.requests.create!(action: :check_charge, http_method: 'get', path: 'api/charges/pay_1', created_at: 1.minute.ago)
+
+    get payment_path(payment)
+
+    assert_response :success
+    rows = css_select('.payment-history-entry summary').map { |row| row.css('> span').drop(1).map { |cell| cell.text.strip } }
+    assert_equal(
+      [
+        ['Register web page', '201', 'New', ''],
+        ['Back request', '', 'Executed', ''],
+        ['Check charge', 'No response', 'Timeout', ''],
+        ['Refund charge', '201', 'Executed', 'Refund 10.00 PLN: rejected'],
+        ['Check charge', 'No response', '', ''],
+      ], rows,
+    )
+    assert_select '.payment-history-entry summary.text-body-secondary', count: 2
+  end
+
+  test 'SHOW should pretty-print JSON bodies and show other bodies as they are' do
+    payment = f.payment(:create, order:)
+    request = payment.requests.create!(action: :create_charge, http_method: 'post', path: 'api/charges', raw_body: '{"amount":"10.00"}')
+    payment.responses.create!(request:, http_status: 502, http_error: 'server_error', raw_body: '<h1>Bad Gateway</h1>')
+
+    get payment_path(payment)
+
+    assert_response :success
+    assert_select '.payment-history-entry code', text: 'POST api/charges'
+    assert_equal ["{\n  \"amount\": \"10.00\"\n}", '<h1>Bad Gateway</h1>'], css_select('.payment-history-entry pre').map(&:text)
+  end
+
+  test 'SHOW should say when nothing was sent yet' do
+    get payment_path(f.payment(:create, order:))
+
+    assert_response :success
+    assert_select 'p', text: 'No requests yet'
+  end
+
   test 'REVERSE should reverse payment' do
     reversable_payment = f.payment(:create, state: 'executed', espago_payment_id: 'pay_a34umN5BSYK2nMN-', order:)
     VCR.use_cassette('REVERSE should reverse payment') do
@@ -397,6 +506,13 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
 
     reversable_payment.reload
     assert_equal 'reversed', reversable_payment.state
+
+    request = reversable_payment.requests.reverse_charge.sole
+    assert_equal 'delete', request.http_method
+    assert_equal 'api/charges/pay_a34umN5BSYK2nMN-', request.path
+    assert_nil request.raw_body
+    assert_equal 'reversed', request.response&.state
+    assert_equal %w[reverse_charge check_charge], reversable_payment.requests.map(&:action)
   end
 
   test 'REVERSE should redirect_to account_path and show alert when payment is not reversable' do
@@ -420,6 +536,17 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
 
     refundable_payment.reload
     assert_equal 'refunded', refundable_payment.state
+
+    request = refundable_payment.requests.refund_charge.sole
+    assert_equal 'post', request.http_method
+    assert_equal 'api/charges/pay_a29zMWhroJ8j9BZv/refund', request.path
+    assert_nil request.raw_body
+
+    response = request.response #: as !nil
+    assert_equal 201, response.http_status
+    assert_equal 'refunded', response.state
+    assert_equal 'executed', response.body&.last_refund&.state
+    assert_equal %w[refund_charge check_charge], refundable_payment.requests.map(&:action)
   end
 
   test 'REFUND should redirect_to account_path and show alert when payment is not refundable' do
@@ -431,6 +558,12 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  #: (::Payment payment, Symbol action, ActiveSupport::TimeWithZone created_at, ?body: Hash[Symbol, untyped]?, ?http_status: Integer?, ?http_error: String?) -> void
+  def log(payment, action, created_at, body: nil, http_status: nil, http_error: nil)
+    request = payment.requests.create!(action:, http_method: 'post', path: 'api/charges', created_at:)
+    payment.responses.create!(request:, http_status:, http_error:, raw_body: body&.to_json, created_at:)
+  end
 
   #: -> User
   def user

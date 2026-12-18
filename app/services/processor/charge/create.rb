@@ -11,7 +11,8 @@ module Processor
 
       #: -> EspagoClient::Response[EspagoClient::Model::Charge]
       def process
-        response = request_builder.build.call.response
+        builder = request_builder
+        response = RequestSender.new(@payment, builder.build, action: builder.action).process
 
         StateManager.new(@payment, response).process
 

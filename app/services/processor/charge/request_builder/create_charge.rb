@@ -19,6 +19,10 @@ module Processor
           end
         end
 
+        # @override
+        #: -> Symbol
+        def action = :create_charge
+
         private
 
         #: (EspagoClient::Request::Charge::Create::Body) -> void
