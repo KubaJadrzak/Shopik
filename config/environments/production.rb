@@ -55,7 +55,7 @@ Rails.application.configure do
   # config.action_mailer.raise_delivery_errors = false
 
   # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: 'shopik.kubajadrzak.com', protocol: 'https' }
+  config.action_mailer.default_url_options = { host: 'localhost', port: 3000 }
 
   # Specify outgoing SMTP server. Remember to add smtp/* credentials via rails credentials:edit.
   # config.action_mailer.smtp_settings = {
@@ -87,16 +87,5 @@ Rails.application.configure do
 
   config.public_file_server.enabled = true
 
-  config.action_controller.asset_host = 'https://shopik.kubajadrzak.com'
-
-  config.hosts << 'shopik.kubajadrzak.com'
-  config.hosts << 'localhost'
-
-  Rails.application.routes.default_url_options[:host] = ENV.fetch('HOST', 'shopik.kubajadrzak.com')
-  Rails.application.routes.default_url_options[:protocol] = 'https'
-
-  config.action_dispatch.trusted_proxies = [
-    IPAddr.new('172.16.0.0/12'),
-    IPAddr.new('127.0.0.1'), # rubocop:disable Style/IpAddresses
-  ]
+  Rails.application.routes.default_url_options[:host] = ENV.fetch('APP_HOST_URL')
 end

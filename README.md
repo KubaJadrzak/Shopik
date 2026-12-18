@@ -112,15 +112,11 @@ This starts Rails on http://localhost:3000, the esbuild and Sass watchers, and S
 
 The seeds create 12 products and three users, `user1@example.com`, `user2@example.com` and `user3@example.com`, all with the password `password`. The **Sign in as Example User** button on the sign-in page signs you in as `user1@example.com`.
 
-## Webhooks and a public URL
+## Webhooks
 
-Espago reports payment status changes by sending back requests (webhooks) to `POST /back_request`, authenticated with `login_basic_auth` and `password_basic_auth`. Espago can only reach a public HTTPS address. To receive webhooks locally, expose the app through a tunnel such as ngrok, then:
+Espago reports payment status changes by sending back requests (webhooks) to `POST /back_request`, authenticated with `login_basic_auth` and `password_basic_auth`. Espago can only reach a public HTTPS address and Shopik is only ever run locally, so in practice no back request arrives. The endpoint is there because a complete integration needs one, and the tests cover it.
 
-- set the back request URL in the Espago panel to `https://<your-tunnel-host>/back_request`, with the same login and password as in your credentials,
-- set `APP_HOST_URL` in `.env` to the tunnel's URL,
-- add the tunnel's host to `config.hosts` in `config/environments/development.rb`.
-
-You don't need a tunnel to try the app. Without webhooks, Shopik asks Espago for the state of unfinished payments each time you sign in and each time you open the account page.
+Without webhooks, Shopik asks Espago for the state of unfinished payments each time you sign in and each time you open the account page.
 
 ## Tests
 

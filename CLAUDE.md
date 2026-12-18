@@ -126,5 +126,4 @@ Controllers raise domain errors through helpers from `app/controllers/concerns/e
   - `app_id` and `password`: API Basic Auth
   - `login_basic_auth` and `password_basic_auth`: webhook auth
   - `public_key`: Espago public key, rendered into the payment pages
-- **Public URL:** Espago webhooks and the real Apple Pay button need a public HTTPS address, for example through ngrok.
 - **CI:** needs the `RAILS_MASTER_KEY` secret, matching `config/master.key`. After re-keying the credentials, update it with `gh secret set RAILS_MASTER_KEY < config/master.key`.
