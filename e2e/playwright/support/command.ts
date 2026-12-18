@@ -82,6 +82,16 @@ export async function fillCardIframe(page: Page) {
   await iframe.getByRole('button', { name: 'Pay' }).click()
 }
 
+export async function payWithGooglePay(page: Page) {
+  await page.getByRole('button', { name: 'Buy with Google Pay' }).click()
+  await page.getByRole('button', { name: 'Continue' }).click()
+}
+
+export async function payWithApplePay(page: Page) {
+  await page.getByRole('button', { name: 'Buy with Apple Pay' }).click()
+  await page.getByRole('dialog', { name: 'Apple Pay' }).getByRole('button', { name: 'Pay', exact: true }).click()
+}
+
 export async function withCard(page: Page) {
   await expect(page.getByText('Choose Payment Method')).toBeVisible()
   await page.getByRole('radio', { name: /^\*{4} \*{4} \*{4} \d{4}/ }).check()
