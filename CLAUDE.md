@@ -72,7 +72,7 @@ Espago webhooks arrive at `POST /back_request`. `BackRequestsController` checks 
 ### Jobs
 Jobs run on Sidekiq through ActiveJob. The only one is `UpdatePaymentStatusJob`, which every five minutes checks the payments in `Payment.should_be_checked`: the unfinished ones, and the paid ones that Espago hasn't settled yet (sidekiq-scheduler, [config/sidekiq.yml](config/sidekiq.yml)).
 
-The order page also checks that order's payments from the same scope, and the account page the signed-in user's unfinished ones, through `Processor::Charge::CheckPayments`. This is how state stays correct, because Shopik only runs locally, where Espago's back requests cannot reach it.
+The order page also checks that order's payments from the same scope, and the account page the signed-in user's unfinished ones, through `Processor::Charge::CheckPayments`, which skips payments whose last check Espago answered less than ten seconds ago. Anything that must know the current state calls `Check` directly instead. This is how state stays correct, because Shopik only runs locally, where Espago's back requests cannot reach it.
 
 ### Real-time updates
 Models call `broadcasts_refreshes`, and child records `touch` their parents so the parent's page refreshes too. [config/initializers/turbo_broadcasts.rb](config/initializers/turbo_broadcasts.rb) runs Turbo's broadcast job on the `:async` adapter because it did not work under Sidekiq.

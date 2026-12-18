@@ -66,8 +66,12 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     UpdatePaymentStatusJob.perform_now
     assert_not_predicate payment.reload, :settled?
 
+    travel 5.minutes
     check = stub_check('pay_1')
-    2.times { UpdatePaymentStatusJob.perform_now }
+    2.times do
+      UpdatePaymentStatusJob.perform_now
+      travel 5.minutes
+    end
     assert_predicate payment.reload, :settled?
     assert_requested check, times: 2
   end

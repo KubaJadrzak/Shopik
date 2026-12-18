@@ -192,11 +192,39 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_select 'a', text: 'Cancel Order', count: 1
     assert_select 'a', text: 'Return Order', count: 0
 
+    travel 11.seconds
     check = stub_check('pay_1', state: 'executed')
     2.times { get order_path(order) }
     assert_select 'a', text: 'Cancel Order', count: 0
     assert_select 'a', text: 'Return Order', count: 1
     assert_requested check, times: 2
+  end
+
+  test 'SHOW should not check a payment again within ten seconds of the last check' do
+    order = f.order(:create, user: user)
+    f.payment(:create, :executed, order:, espago_charge_id: 'pay_1')
+    check = stub_check('pay_1', state: 'executed', reversable: true)
+
+    2.times { get order_path(order) }
+    assert_response :success
+    assert_requested check, times: 1
+
+    travel 11.seconds
+    get order_path(order)
+    assert_requested check, times: 2
+  end
+
+  test 'SHOW should check a payment again when Espago did not answer the last check' do
+    order = f.order(:create, user: user)
+    payment = f.payment(:create, order:, state: 'tds_redirected', espago_charge_id: 'pay_1')
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1').to_timeout
+    get order_path(order)
+    assert_equal 'tds_redirected', payment.reload.state
+
+    stub_check('pay_1', state: 'executed')
+    get order_path(order)
+
+    assert_equal 'executed', payment.reload.state
   end
 
   test 'SHOW should not show an order of another user' do
