@@ -22,14 +22,14 @@ class Views::Orders::Show < Views::Base
   def buttons
     div(class: 'd-flex flex justify-content-end mb-4') do
       a(class: 'btn btn-primary me-2', href: account_orders_path) { 'Back to Orders' }
-      if @order.can_retry_payment?
+      if @order.retryable?
         button_to 'Retry Payment', retry_payment_order_path(@order),
                   method: :post, class: 'btn btn-success', data: { turbo: false }
       end
-      if @order.can_reverse_payment?
+      if @order.cancellable?
         a(class: 'btn btn-success', href: cancel_order_path(@order)) { 'Cancel Order' }
       end
-      if @order.can_refund_payment?
+      if @order.returnable?
         a(class: 'btn btn-success', href: return_order_path(@order), data: { turbo: 'false' }) { 'Return Order' }
       end
     end

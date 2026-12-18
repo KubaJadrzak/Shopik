@@ -10,19 +10,16 @@ module GeneratedPathHelpersModule
   include ::ActionDispatch::Routing::PolymorphicRoutes
 
   sig { params(args: T.untyped).returns(String) }
+  def account_cards_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def account_orders_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def account_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def account_saved_payment_methods_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def add_to_cart_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def apple_pay_payment_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def back_request_path(*args); end
@@ -32,6 +29,9 @@ module GeneratedPathHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def cancel_user_registration_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def card_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def cart_path(*args); end
@@ -188,9 +188,6 @@ module GeneratedPathHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def root_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def saved_payment_method_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def sidekiq_web_path(*args); end

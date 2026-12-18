@@ -6,7 +6,7 @@ Shopik is a Rails 8.1 demo shop. Its real purpose is a complete integration with
 
 Espago's API is called through the [`espago_client`](https://rubygems.org/gems/espago_client) gem. Its README documents requests, responses and models; a change Shopik needs from Espago's API usually belongs in the gem.
 
-This is a hobby project with no production data. Breaking and destructive changes are fine: schema changes that break existing records, dropped columns or tables, renamed states, and changed public IDs or routes. Don't add backwards-compatibility shims, data backfills or deprecation paths.
+This is a hobby project that only runs locally and will never be deployed, so there is no production data. Breaking and destructive changes are fine: schema changes that break existing records, dropped columns or tables, renamed states, and changed public IDs or routes. Don't add backwards-compatibility shims, data backfills or deprecation paths.
 
 ## Commands
 
@@ -29,47 +29,50 @@ This is a hobby project with no production data. Breaking and destructive change
 
 ## Architecture
 
+[GLOSSARY.md](GLOSSARY.md) defines the domain terms; use them in code and in the UI. [docs/adr/](docs/adr/) explains the decisions behind settlement, payment states and retries.
+
 ### Domain
 - There is no `Cart` model. The cart is `User has_and_belongs_to_many :cart_products` (class `Product`) through the `cart_products` join table, which has no model. Adding a product twice stores two rows: the quantity is the number of duplicate rows (`User#cart_quantities`). `CartsController`, `/cart` and `Views::Carts::Show` keep the cart name.
-- Clicking Place Order on the cart page (`OrdersController#create`) turns the cart into an `Order` with `OrderItem`s, whose `price` is frozen at that moment, and clears the cart. The payment page then shows these items. If the user abandons payment, the cart stays empty.
-- `User` has many `SavedPaymentMethod`s. These are Espago clients in state `CIT Verified`.
-- `Payment` belongs to an `Order` and optionally to a `SavedPaymentMethod`. The payment page is `/payments/new?order_number=ord_…`.
-- Public IDs are prefixed UUIDs (`ord_`, `pay_`, `sav_`) returned by `to_param` and used in routes (`param: :uuid`). Code dispatches on the prefix:
-  - `Processor::BackRequest::Create#find_subject` checks `pay`/`sav` in the Espago `description` field.
-  - A `payment_method` param that starts with `cli` is an Espago client ID, which means a CIT payment.
+- Clicking Place Order on the cart page (`OrdersController#create`) turns the cart into an `Order` with `OrderItem`s, whose `price` is frozen at that moment, and clears the cart. The payment page then shows these items. If the user abandons payment, the cart stays empty and the order stays payable.
+- `User` has many `Card`s, shown to users as Saved Cards. Each is one Espago client and exists exactly as long as that client: `Processor::Client::Delete` removes the client first, and deleting an account does so for every card (`Users::RegistrationsController#destroy`). A client Espago no longer has counts as deleted.
+- `Payment` belongs to an `Order` and optionally to a `Card`. The payment page is `/payments/new?order_number=order_…`.
+- `Payment` has many `Request`s and `Response`s: a read-only log of its traffic with Espago, shown as "Espago History" on the payment page. The payment's own columns stay the source of truth for its current state.
+  - A `Request` is one call Shopik sent: an `action` enum with Shopik's own names (`create_charge`, `start_iframe3`, `register_web_page`, `check_charge`, `find_charge`, `discard_charge`, `refund_charge`, `reverse_charge`), `http_method`, `path` and the JSON `raw_body` as sent.
+  - A `Response` is Espago's answer: `http_status`, `http_error` and `raw_body` as received. `Response#body` parses `raw_body` into an `EspagoClient::Model::Charge`, and `Response#state` is `http_error` or the charge's state. A `Response` without a `Request` is a back request.
+- Public IDs are UUIDs with a type prefix (`order_`, `pay_`, `card_`), stored in each model's `public_id` column, returned by `to_param` and used in routes (`param: :public_id`). Espago's charge IDs (`payments.espago_charge_id`) also start with `pay_`, but they are a different thing.
+- A `payment_method` param that starts with `cli` is an Espago client ID, which means a CIT payment.
+- Everything is priced in PLN, the database default of `payments.currency`. `number_to_currency` shows zł, set in `config/locales/en.yml`.
 
 ### States
-States are plain strings, not enums. [config/initializers/statuses.rb](config/initializers/statuses.rb) defines global constants:
-- Espago payment states are lowercase (`executed`, `rejected`, `tds_redirected` and so on). They are grouped into `SUCCESS_STATUSES`, `REJECTED_STATUSES`, `PENDING_STATUSES`, `UNCERTAIN_STATUSES` (transport errors) and `AWAITING_STATUSES` (pending + uncertain).
-- `ORDER_STATUS_MAP` translates a payment state into the order's human-readable state (`'Preparing for Shipment'`, `'Delivered'`, `'Payment Rejected'` and so on).
-
-Use these constants rather than writing literal state lists. The uncertain state names (`timeout`, `connection_failed`, `server_error` and so on) are the names of `EspagoClient::Response#error`, which `Processor::Charge::StateManager` writes as the payment's state. A 4xx answer becomes `client_error`.
+- A payment's `state` is a plain string: the state of its charge at Espago, or one of Shopik's own while there is no charge to report on.
+  - Shopik's own states are `new` (Espago uses it too), `unconfirmed` (a direct charge request got no answer) and `refused` (Espago has no charge for the payment).
+  - `Payment.outcome_of(state)` sorts a state into `:success`, `:failure` or `:unfinished`, from `SUCCESSFUL_STATES` and `FAILED_STATES`, which builds on the gem's `DECLINED_STATES`. A state Shopik doesn't know counts as unfinished, so it never allows a second payment. Use `successful?`, `failed?`, `unfinished?` and the `unfinished` scope rather than literal state lists.
+  - Only an answer that carries a charge changes the state. A failed check, refund or reversal shows up only in the Espago History.
+- An order has no state column. `Order#state` works it out from all its payments: `'Unpaid'`, `'Payment in Progress'`, `'Paid'`, `'Cancelled'` or `'Returned'`.
+- `payments.settled_at` is when Shopik first saw an executed charge without Espago's `reversable: true`, which means Espago has settled it. It decides between `reversable?` (Cancel Order) and `refundable?` (Return Order), and Espago refuses the other one.
 
 ### Payment flow (synchronous, inside the request)
-1. `PaymentsController` (using the `Paymentable` concern) creates a `Payment` in state `new` and calls `Processor::Charge::Create`. The payment stores its Espago channel in the `espago_channel` enum: `elavon_cc` for `iframe` and `cit`, `elavon_google_pay` and `elavon_apple_pay` for the wallets, none for `iframe3` and Secure Web Page, where the customer picks the method on Espago's page.
-   - For `google_pay` and `apple_pay`, `Paymentable#set_wallet_token` first gets a Base64-encoded encrypted wallet token from the gem's `EspagoClient::Sandbox::ApplePayToken` or `GooglePayToken` and stores it in `payments.wallet_token`, before the payment is created. These call Espago's sandbox payload generator (`start.espago.com/api/{apple,google}_pay_token`), so the tokens work only against Espago's sandbox. Their required `scenario:` is one of the generator's presets. Shopik uses `:elavon_success` for Apple Pay, which executes, and `:elavon_pan_only` for Google Pay, which goes through 3-D Secure. `GooglePayToken` takes `Shopik.espago_env`, because the token must carry the account's `app_id` or Espago rejects the charge. A `WalletTokenError` becomes a payment error. Shopik never sends Espago decrypted wallet data or card numbers.
-2. `Create` maps `payment_method` to a builder in `Processor::Charge::RequestBuilder`, which builds the `EspagoClient` request of the same name from the payment: `CreateCharge` for `iframe` (card token), `cit` (client id), `google_pay` and `apple_pay` (`payments.wallet_token`); `InitCharge` for `iframe3`; `RegisterSecureWebPage` for Secure Web Page. Builders subclass the abstract `RequestBuilder::Base` and implement `#build`.
-3. `#call` sends it with `Shopik.espago_env`, the `EspagoClient::Env` built in [config/initializers/espago_client.rb](config/initializers/espago_client.rb) from `ESPAGO_BASE_URL` and the `espago:` credentials. The gem never raises for what happens on the wire: the `EspagoClient::Response` is exactly one of `success?` (2xx, `body` is an `EspagoClient::Model::Charge`), `failure?` (4xx, Espago processed nothing) or `uncertain?` (timeout, 5xx and so on, named by `error`).
-4. `Processor::Charge::StateManager` takes that response, or a back request, and:
-   - writes the payment state, Espago fields and `raw_body` (into `payments.response`),
-   - maps the order's state,
-   - creates a `SavedPaymentMethod` after a successful `cof: storing` payment.
-5. `Paymentable#handle_response` redirects to Espago's redirect URL, to the iframe3 page, or to the order's page with a flash message.
+1. `PaymentsController` (using the `Paymentable` concern) creates a `Payment` in state `new` through `Order#start_payment`, which locks the order and starts nothing unless every earlier payment failed, and calls `Processor::Charge::Create`. The payment stores its Espago channel in the `espago_channel` enum: `elavon_cc` for `iframe` and `cit`, `elavon_google_pay` and `elavon_apple_pay` for the wallets, none for `iframe3` and Secure Web Page, where the customer picks the method on Espago's page.
+   - The payment also stores what Espago charges in `payments.payment_means`, set by `Paymentable#set_payment_means`: the one-time Espago card token (`params[:card_token]`) for `iframe`, the `cli_` client ID for `cit`, and the wallet token for `google_pay` and `apple_pay`. It stays nil for `iframe3` and Secure Web Page.
+   - For `google_pay` and `apple_pay`, `set_payment_means` first gets a Base64-encoded encrypted wallet token from the gem's `EspagoClient::Sandbox::ApplePayToken` or `GooglePayToken`, before the payment is created. These call Espago's sandbox payload generator (`start.espago.com/api/{apple,google}_pay_token`), so the tokens work only against Espago's sandbox. Their required `scenario:` is one of the generator's presets. Shopik uses `:elavon_success` for Apple Pay, which executes, and `:elavon_pan_only` for Google Pay, which goes through 3-D Secure. `GooglePayToken` takes `Shopik.espago_env`, because the token must carry the account's `app_id` or Espago rejects the charge. A `WalletTokenError` becomes a payment error. Shopik never sends Espago decrypted wallet data or card numbers.
+   - `cof: storing` is kept only for `Payment::CARD_SAVING_METHODS`: Secure Web Page, `iframe` and `iframe3`.
+2. `Create` maps `payment_method` to a builder in `Processor::Charge::RequestBuilder`, which builds the matching `EspagoClient::Request::Charge` request from the payment: `CreateCharge` (the gem's `Create`) for the direct charges (`Payment::DIRECT_CHARGE_METHODS`: `iframe`, `cit`, `google_pay` and `apple_pay`), which sends `payments.payment_means` as `card`, `client`, `google_pay` or `apple_pay`, and the payment's `public_id` as `external_id`; `InitCharge` (`Init`) for `iframe3`; `RegisterSecureWebPage` for Secure Web Page. Builders subclass the abstract `RequestBuilder::Base` and implement `#build` and `#action`.
+3. `Processor::Charge::RequestSender` sends it with `#call` and logs it: it saves a `Request` before the call and a `Response` after it, then returns the gem's response. Each builder names its `Request` through `#action`. The request goes out with `Shopik.espago_env`, the `EspagoClient::Env` built in [config/initializers/espago_client.rb](config/initializers/espago_client.rb) from `ESPAGO_BASE_URL` and the `espago:` credentials. The gem never raises for what happens on the wire: the `EspagoClient::Response` is exactly one of `request_succeeded?` (2xx, `body` is an `EspagoClient::Model::Charge`, which may still be rejected), `request_failed?` (4xx, Espago processed nothing, details in `api_errors`) or `request_uncertain?` (timeout, 5xx and so on, named by `http_error`).
+4. `Processor::Charge::RequestManager` takes a response that carries a charge and writes the payment's state, `settled_at` and Espago fields. After a successful `cof: storing` payment it also creates a `Card`. Without a charge, `Create` makes an unanswered direct charge `unconfirmed` and anything else `refused`.
+5. `PaymentsController#create` redirects to the iframe3 page or to Espago's redirect URL. Otherwise `Paymentable#finish_payment` checks the payment and redirects to the order's page with a flash message that depends on the payment's state. The `success`, `pending` and `rejected` pages Espago sends the customer back to all do the same.
 
-Other operations use the same Service → `EspagoClient` request → StateManager pattern:
-- `Refund`, `Reverse` and `Check` in `app/services/processor/charge/`. They return nil without calling Espago when the payment has no `espago_payment_id`.
-- `Delete` for saved payment methods in `app/services/processor/client/`
+Other operations use the same Service → `EspagoClient` request → RequestManager pattern. Send every charge request through `RequestSender`, so that it is logged:
+- `Refund` and `Reverse` in `app/services/processor/charge/`. They return nil without calling Espago when the payment has no `espago_charge_id`.
+- `Check`, which asks Espago for the payment's charge. An unfinished direct charge without an `espago_charge_id` is looked up by `external_id`, and is refused when Espago still has no charge for it five minutes after the payment was created. Espago ignores `external_id` for Secure Web Page and iFrame 3.0, so those are refused after the same time without a lookup.
+- `Discard`, which ends an unfinished payment's charge. `OrdersController#retry_payment` calls it before the customer can pay again, and `Users::RegistrationsController#destroy` before it deletes an account, which stays if a charge can't be discarded. Espago discards only charges in state `new`, `dcc_decision` or `tds_redirected`.
+- `Delete` for cards in `app/services/processor/client/`, which isn't logged and destroys the card itself, without a `RequestManager`
 
-Espago webhooks arrive at `POST /back_request`. `BackRequestsController` checks HTTP Basic auth and builds an `EspagoClient::BackRequest` from `request.raw_post`, answering 400 when the body isn't a charge. `Processor::BackRequest::Create` finds the payment by the charge's `description` and hands it to `Processor::Charge::StateManager`.
+Espago webhooks arrive at `POST /back_request`. `BackRequestsController` checks HTTP Basic auth and builds an `EspagoClient::BackRequest` from `request.raw_post`, answering 400 when the body isn't a charge. `Processor::BackRequest::Create` finds the payment by the charge's `description`, logs the body as a `Response` without a `Request` and runs `Check`. It never writes the state from the back request itself, which can arrive late, twice or out of order.
 
 ### Jobs
-Jobs run on Sidekiq through ActiveJob.
-- Only `FinalizePaymentJob` is scheduled (hourly cron, sidekiq-scheduler, [config/sidekiq.yml](config/sidekiq.yml)).
-- The status-sync jobs (`UpdatePaymentStatusJob`, `FinalizePaymentJob`, `ResignPaymentJob`, `ResignOrderJob`) also run inline with `perform_now`, in two places:
-  - after sign-in (`ApplicationController#after_sign_in_path_for`)
-  - on the account page (`UsersController#account`)
+Jobs run on Sidekiq through ActiveJob. The only one is `UpdatePaymentStatusJob`, which every five minutes checks the payments in `Payment.should_be_checked`: the unfinished ones, and the paid ones that Espago hasn't settled yet (sidekiq-scheduler, [config/sidekiq.yml](config/sidekiq.yml)).
 
-  This is how state stays correct locally, where Espago webhooks cannot reach the app.
+The order page also checks that order's payments from the same scope, and the account page the signed-in user's unfinished ones, through `Processor::Charge::CheckPayments`, which skips payments whose last check Espago answered less than ten seconds ago. Anything that must know the current state calls `Check` directly instead. This is how state stays correct, because Shopik only runs locally, where Espago's back requests cannot reach it.
 
 ### Real-time updates
 Models call `broadcasts_refreshes`, and child records `touch` their parents so the parent's page refreshes too. [config/initializers/turbo_broadcasts.rb](config/initializers/turbo_broadcasts.rb) runs Turbo's broadcast job on the `:async` adapter because it did not work under Sidekiq.
@@ -86,7 +89,7 @@ There are no ERB views apart from the Devise mailer templates. Controllers set `
 - **Styling:** Bootstrap 5 through Sass in [app/assets/stylesheets/application.bootstrap.scss](app/assets/stylesheets/application.bootstrap.scss). `yarn build` and `yarn build:css` output to `app/assets/builds/`.
 
 ### Errors
-Controllers raise domain errors through helpers from `app/controllers/concerns/errors/`, such as `raise payment_error!` and `raise order_error!`. `ApplicationController` rescues `PaymentError`, `OrderError` and `SavedPaymentMethodError` and redirects to the account page with a flash alert. `GenericError` redirects to the root page instead.
+Controllers raise domain errors through helpers from `app/controllers/concerns/errors/`, such as `raise payment_error!` and `raise order_error!`. `ApplicationController` rescues `PaymentError`, `OrderError` and `CardError` and redirects to the account page with a flash alert.
 
 ## Conventions
 
@@ -104,11 +107,11 @@ Controllers raise domain errors through helpers from `app/controllers/concerns/e
 
 ## Testing
 
-- **Minitest only.** `test/integration/` holds controller tests and `test/job/` holds job tests. There are no system tests. Phlex output is checked with `assert_select`.
+- **Minitest only.** `test/integration/` holds controller tests, `test/models/` model tests and `test/job/` job tests. There are no system tests. Phlex output is checked with `assert_select`.
 - **Factories:** FactoryBot through factory_bot-sorbet. Call `f.user(:create, email: 'a@example.com')` rather than `create(:user)`.
 - **Espago HTTP:** WebMock blocks real requests. Wrap calls in `VCR.use_cassette('<test name>')`; the cassette file in `test/cassettes/` is named after the test. Check outgoing request bodies with `assert_requested`; amounts go out as strings with two decimals (`'10.00'`). A WebMock `stub_request` works inside a cassette, for a call it didn't record or for a transport error (`to_raise(Net::ReadTimeout)`). Recording a new cassette needs real Espago sandbox credentials. The Google Pay and Apple Pay cassettes also record the call to Espago's payload generator.
 - **Playwright E2E** (`e2e/playwright/e2e/`):
-  - Specs drive the app through the cypress-on-rails middleware at `/__e2e__/command`, for example `app('clean')`, `appFactories([['create', 'user']])` and `appEval('Order.last.uuid')`. The app commands live in `e2e/playwright/app_commands/`.
+  - Specs drive the app through the cypress-on-rails middleware at `/__e2e__/command`, for example `app('clean')`, `appFactories([['create', 'user']])` and `appEval('Order.last.public_id')`. The app commands live in `e2e/playwright/app_commands/`.
   - Specs call the real Espago sandbox (no VCR), so they need `.env.test` and valid credentials.
   - They run in parallel: 4 workers by default (`E2E_WORKERS`), 2 retries, `fullyParallel`. Each worker has its own Rails server, started by `webServer` in `e2e/playwright.config.js`: worker N uses port `3001 + N`, the database `storage/e2e-N.sqlite3` and a matching `APP_HOST_URL`, so Espago redirects back to the right server. `app('clean')` and `User.first` therefore only touch that worker's data, and nothing reaches the Minitest database.
   - Specs import `test` and `expect` from `e2e/playwright/support/test.ts`, not from `@playwright/test`: its fixture points `baseURL` at the worker's server. Port numbers live in `e2e/playwright/support/servers.ts`.
@@ -122,5 +125,4 @@ Controllers raise domain errors through helpers from `app/controllers/concerns/e
   - `app_id` and `password`: API Basic Auth
   - `login_basic_auth` and `password_basic_auth`: webhook auth
   - `public_key`: Espago public key, rendered into the payment pages
-- **Public URL:** Espago webhooks and the real Apple Pay button need a public HTTPS address, for example through ngrok.
 - **CI:** needs the `RAILS_MASTER_KEY` secret, matching `config/master.key`. After re-keying the credentials, update it with `gh secret set RAILS_MASTER_KEY < config/master.key`.

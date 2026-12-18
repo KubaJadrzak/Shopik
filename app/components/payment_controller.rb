@@ -7,7 +7,7 @@ module Components
   class PaymentController < Controller
     self.controller_name = 'payment'
 
-    actions :updatePaymentMethod, :updateSaveCard, :processPayment
+    actions :updatePaymentMethod, :processPayment
     action :payWithWallet do
       param :wallet
     end

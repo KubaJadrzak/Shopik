@@ -6,6 +6,17 @@
 
 
 module FactoryBot::Sorbet
+  sig { params(strategy: Symbol, args: T.anything, block: NilClass).returns(Card) }
+  sig do
+    type_parameters(:R)
+      .params(
+        strategy: Symbol,
+        args: T.anything,
+        block: T.proc.params(arg0: Card).returns(T.type_parameter(:R))
+      ).returns(T.type_parameter(:R))
+  end
+  def card(strategy, *args, &block); end
+
   sig { params(strategy: Symbol, args: T.anything, block: NilClass).returns(Order) }
   sig do
     type_parameters(:R)
@@ -49,17 +60,6 @@ module FactoryBot::Sorbet
       ).returns(T.type_parameter(:R))
   end
   def product(strategy, *args, &block); end
-
-  sig { params(strategy: Symbol, args: T.anything, block: NilClass).returns(SavedPaymentMethod) }
-  sig do
-    type_parameters(:R)
-      .params(
-        strategy: Symbol,
-        args: T.anything,
-        block: T.proc.params(arg0: SavedPaymentMethod).returns(T.type_parameter(:R))
-      ).returns(T.type_parameter(:R))
-  end
-  def saved_payment_method(strategy, *args, &block); end
 
   sig { params(strategy: Symbol, args: T.anything, block: NilClass).returns(User) }
   sig do

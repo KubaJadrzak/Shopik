@@ -7,7 +7,7 @@
 # in pairs on large screens and one per line on smaller ones.
 #
 #     render Components::DetailsGrid.new do |grid|
-#       grid.item('Order Number') { order.uuid }
+#       grid.item('Order Number') { order.public_id }
 #       grid.item('Status') { render Components::StatusBadge.new(...) }
 #     end
 class Components::DetailsGrid < Components::Base

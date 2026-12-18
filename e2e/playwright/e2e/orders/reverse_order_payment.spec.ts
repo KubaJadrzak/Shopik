@@ -28,7 +28,7 @@ test.describe('Reverse Order Payment', () => {
 
     await iframeSuccess(page)
 
-    const orderNumber = await appEval('Order.last.uuid')
+    const orderNumber = await appEval('Order.last.public_id')
     await expect(page.getByText('Payment successful!')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText(orderNumber)).toBeVisible()
 

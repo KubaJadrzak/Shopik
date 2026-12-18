@@ -82,7 +82,17 @@ export async function fillCardIframe(page: Page) {
   await iframe.getByRole('button', { name: 'Pay' }).click()
 }
 
-export async function withSavedPaymentMethod(page: Page) {
+export async function payWithGooglePay(page: Page) {
+  await page.getByRole('button', { name: 'Buy with Google Pay' }).click()
+  await page.getByRole('button', { name: 'Continue' }).click()
+}
+
+export async function payWithApplePay(page: Page) {
+  await page.getByRole('button', { name: 'Buy with Apple Pay' }).click()
+  await page.getByRole('dialog', { name: 'Apple Pay' }).getByRole('button', { name: 'Pay', exact: true }).click()
+}
+
+export async function withCard(page: Page) {
   await expect(page.getByText('Choose Payment Method')).toBeVisible()
   await page.getByRole('radio', { name: /^\*{4} \*{4} \*{4} \d{4}/ }).check()
   // eslint-disable-next-line playwright/no-wait-for-timeout
@@ -99,13 +109,13 @@ export async function placeOrder(page: Page) {
   await page.getByText('Place Order').click()
 }
 
-export async function createSavedPaymentMethod(page: Page) {
+export async function createCard(page: Page) {
   await placeOrder(page)
   await page.getByRole('switch', { name: 'Save card information for future payments' }).check()
 
   await swpSuccess(page)
 
-  const orderNumber = await appEval('Order.last.uuid')
+  const orderNumber = await appEval('Order.last.public_id')
   await expect(page.getByText('Payment successful!')).toBeVisible({ timeout: 20_000 })
   await expect(page.getByText(orderNumber)).toBeVisible()
 }

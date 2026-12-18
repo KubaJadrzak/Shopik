@@ -465,3 +465,51 @@ pre {
   padding: 1rem;
   font-size: .75rem;
 }
+
+.payment-history-entry {
+  border-top: 1px solid $zh-line;
+
+  summary {
+    display: grid;
+    grid-template-columns: 10.5rem 10rem 6.5rem 10rem 1fr auto;
+    gap: .25rem 1rem;
+    align-items: center;
+    padding: .75rem 0;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    .badge {
+      width: 100% !important;
+    }
+
+    .bi {
+      transition: transform .2s ease;
+    }
+  }
+
+  &[open] summary .bi {
+    transform: rotate(180deg);
+  }
+
+  @include media-breakpoint-down(lg) {
+    summary {
+      grid-template-columns: 1fr 1fr auto;
+
+      .bi {
+        grid-column: 3;
+        grid-row: 1;
+      }
+
+      .payment-history-refund {
+        grid-column: 1 / -1;
+
+        &:empty {
+          display: none;
+        }
+      }
+    }
+  }
+}

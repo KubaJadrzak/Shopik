@@ -4,6 +4,8 @@
 require 'test_helper'
 
 class RegistrationsControllerTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
   test 'CREATE should let the new user add products to the cart' do
     product = f.product(:create)
 
@@ -37,5 +39,79 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'input#user_email[value=?]', 'new.user@example.com'
     assert_select 'input#user_username[value=?]', 'new_user'
     assert_nil flash[:alert]
+  end
+
+  test 'DESTROY should delete the Espago clients of the saved cards before the account' do
+    user = f.user(:create, :with_order)
+    f.card(:create, user:, espago_client_id: 'cli_1')
+    f.card(:create, user:, espago_client_id: 'cli_2')
+    deletions = %w[cli_1 cli_2].map { |id| stub_delete_client(id).to_return(status: 204) }
+    sign_in user
+
+    delete user_registration_path
+
+    deletions.each { |deletion| assert_requested deletion }
+    assert_not User.exists?(user.id)
+    assert_equal 0, Card.count
+  end
+
+  test 'DESTROY should keep the account and the remaining cards when Espago does not delete a client' do
+    user = f.user(:create)
+    f.card(:create, user:, espago_client_id: 'cli_1')
+    remaining = f.card(:create, user:, espago_client_id: 'cli_2')
+    stub_delete_client('cli_1').to_return(status: 204)
+    stub_delete_client('cli_2').to_timeout
+    sign_in user
+
+    delete user_registration_path
+
+    assert_redirected_to account_path
+    assert_equal 'We could not delete your Saved Cards, so your account is still here. Please try again!', flash[:alert]
+    assert_equal [remaining], user.reload.cards.to_a
+  end
+
+  test 'DESTROY should discard the charges of unfinished payments before the account' do
+    user = f.user(:create)
+    payment = f.payment(:create, order: f.order(:create, user:), espago_charge_id: 'pay_1')
+    f.payment(:create, :executed, order: f.order(:create, user:), espago_charge_id: 'pay_2')
+    discard = stub_discard('pay_1').to_return(status: 200, body: { id: 'pay_1', state: 'discarded' }.to_json)
+    sign_in user
+
+    delete user_registration_path
+
+    assert_requested discard
+    assert_not User.exists?(user.id)
+    assert_not Payment.exists?(payment.id)
+  end
+
+  test 'DESTROY should keep the account and its cards when Espago cannot discard a charge' do
+    user = f.user(:create)
+    f.card(:create, user:, espago_client_id: 'cli_1')
+    payment = f.payment(:create, order: f.order(:create, user:), state: 'tds2_challenge', espago_charge_id: 'pay_1')
+    stub_discard('pay_1').to_return(status: 422)
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+      .to_return(status: 200, body: { id: 'pay_1', state: 'tds2_challenge' }.to_json)
+    delete_client = stub_delete_client('cli_1')
+    sign_in user
+
+    delete user_registration_path
+
+    assert_redirected_to account_path
+    assert_equal 'One of your payments is still being processed, so your account is still here. Please try again in a few minutes!', flash[:alert]
+    assert_not_requested delete_client
+    assert_equal 'tds2_challenge', payment.reload.state
+    assert_equal 1, user.reload.cards.count
+  end
+
+  private
+
+  #: (String) -> WebMock::RequestStub
+  def stub_discard(id)
+    stub_request(:post, "https://sandbox.espago.com/api/charges/#{id}/discard")
+  end
+
+  #: (String) -> WebMock::RequestStub
+  def stub_delete_client(id)
+    stub_request(:delete, "https://sandbox.espago.com/api/clients/#{id}")
   end
 end

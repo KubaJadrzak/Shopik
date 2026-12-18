@@ -9,12 +9,12 @@ class Iframe3Controller extends Controller<HTMLElement> {
   static values = {
     publicKey: String,
     espagoPaymentToken: String,
-    espagoPaymentId: String,
+    espagoChargeId: String,
   }
 
   declare readonly publicKeyValue: string
   declare readonly espagoPaymentTokenValue: string
-  declare readonly espagoPaymentIdValue: string
+  declare readonly espagoChargeIdValue: string
 
   connect() {
     this.loadEspagoMain()
@@ -35,20 +35,20 @@ class Iframe3Controller extends Controller<HTMLElement> {
     const espagoFrame = new EspagoFrame({
       key: this.publicKeyValue,
       env: 'sandbox',
-      payment: this.espagoPaymentIdValue,
+      payment: this.espagoChargeIdValue,
       token: this.espagoPaymentTokenValue,
     })
     await espagoFrame.init()
 
     // Quoted keys: this is the param name Rails reads, so it stays snake_case
     const onPaymentResult = () =>
-      this.submitIframe3Result({ 'espago_payment_id': this.espagoPaymentIdValue })
+      this.submitIframe3Result({ 'espago_charge_id': this.espagoChargeIdValue })
 
     const onError = () =>
-      this.submitIframe3Result({ 'espago_payment_id': this.espagoPaymentIdValue })
+      this.submitIframe3Result({ 'espago_charge_id': this.espagoChargeIdValue })
 
     const onClose = () =>
-      this.submitIframe3Result({ 'espago_payment_id': this.espagoPaymentIdValue })
+      this.submitIframe3Result({ 'espago_charge_id': this.espagoChargeIdValue })
 
     espagoFrame.open({
       onPaymentResult,

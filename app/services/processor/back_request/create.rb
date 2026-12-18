@@ -3,6 +3,7 @@
 
 module Processor
   module BackRequest
+    # Takes a back request as a signal to ask Espago for the charge, since back requests can arrive late, twice or out of order.
     class Create
       #: (EspagoClient::BackRequest) -> void
       def initialize(back_request)
@@ -11,28 +12,13 @@ module Processor
 
       #: -> void
       def process
-        subject = find_subject
+        charge = @back_request.body
+        payment = ::Payment.find_by(public_id: charge.description)
+        return unless payment
 
-        return unless subject
-
-        case subject
-        when ::Payment
-          Charge::StateManager.new(subject, @back_request).process
-        when ::SavedPaymentMethod
-        end
-      end
-
-      #: -> (::Payment | ::SavedPaymentMethod)?
-      def find_subject
-        uuid = @back_request.body.description
-
-        return unless uuid.present?
-
-        if uuid.starts_with?('pay')
-          ::Payment.find_by(uuid: uuid)
-        elsif uuid.starts_with?('sav')
-          ::SavedPaymentMethod.find_by(uuid: uuid)
-        end
+        payment.responses.create!(raw_body: @back_request.raw_body)
+        payment.update!(espago_charge_id: charge.id) unless payment.espago_charge_id
+        Charge::Check.new(payment).process
       end
     end
   end

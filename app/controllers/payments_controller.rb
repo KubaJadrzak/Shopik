@@ -8,7 +8,8 @@ class PaymentsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_payment, only: %i[show reverse refund success rejected pending iframe3]
   before_action :set_order, only: %i[new create]
-  before_action :set_saved_payment_methods, only: %i[new]
+  before_action :redirect_unpayable_order, only: %i[new create]
+  before_action :set_cards, only: %i[new]
 
   #: -> void
   def new
@@ -17,8 +18,8 @@ class PaymentsController < ApplicationController
 
     render Views::Payments::New.new(
       order:,
-      saved_payment_methods: @saved_payment_methods || [],
-      public_key:            espago_public_key,
+      cards:      @cards || [],
+      public_key: espago_public_key,
     )
   end
 
@@ -45,47 +46,49 @@ class PaymentsController < ApplicationController
     set_payment_params
 
     create_payment
+    return redirect_unpayable_order unless @payment
 
     response = charge_payment
     return redirect_to iframe3_payment_path(@payment) if iframe3_started?(response)
 
-    handle_response('payment', response)
+    continue_payment(response)
   end
 
   #: -> void
   def reverse
     raise payment_error! unless @payment&.reversable?
 
-    handle_response('Cancellation', ::Processor::Charge::Reverse.new(@payment).process)
+    response = ::Processor::Charge::Reverse.new(@payment).process
+    finish_giving_back('Cancellation', response, &:reversed?)
   end
 
   #: -> void
   def refund
     raise payment_error! unless @payment&.refundable?
 
-    handle_response('Return', ::Processor::Charge::Refund.new(@payment).process)
+    response = ::Processor::Charge::Refund.new(@payment).process
+    finish_giving_back('Return', response, &:refunded?)
   end
 
   #: -> void
   def iframe3_callback
-    @payment = ::Payment.find_by(espago_payment_id: params[:espago_payment_id])
-    raise payment_error! unless @payment
+    @payment = current_user.payments.find_by(espago_charge_id: params[:espago_charge_id]) #: ::Payment?
 
-    handle_response('payment', check_payment)
+    finish_payment
   end
 
   #: -> void
   def success
-    handle_final_redirect(message: 'Payment successful!')
+    finish_payment
   end
 
   #: -> void
   def pending
-    handle_final_redirect(message: 'Payment is being processed!', alert: true)
+    finish_payment
   end
 
   #: -> void
   def rejected
-    handle_final_redirect(message: 'Payment rejected!', alert: true)
+    finish_payment
   end
 end

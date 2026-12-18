@@ -368,6 +368,20 @@ class User
 
   module GeneratedAssociationMethods
     sig { returns(T::Array[T.untyped]) }
+    def card_ids; end
+
+    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
+    def card_ids=(ids); end
+
+    # This method is created by ActiveRecord on the `User` class because it declared `has_many :cards`.
+    # 🔗 [Rails guide for `has_many` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-association)
+    sig { returns(::Card::PrivateCollectionProxy) }
+    def cards; end
+
+    sig { params(value: T::Enumerable[::Card]).void }
+    def cards=(value); end
+
+    sig { returns(T::Array[T.untyped]) }
     def cart_product_ids; end
 
     sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
@@ -408,20 +422,6 @@ class User
 
     sig { params(value: T::Enumerable[::Payment]).void }
     def payments=(value); end
-
-    sig { returns(T::Array[T.untyped]) }
-    def saved_payment_method_ids; end
-
-    sig { params(ids: T::Array[T.untyped]).returns(T::Array[T.untyped]) }
-    def saved_payment_method_ids=(ids); end
-
-    # This method is created by ActiveRecord on the `User` class because it declared `has_many :saved_payment_methods`.
-    # 🔗 [Rails guide for `has_many` association](https://guides.rubyonrails.org/association_basics.html#the-has-many-association)
-    sig { returns(::SavedPaymentMethod::PrivateCollectionProxy) }
-    def saved_payment_methods; end
-
-    sig { params(value: T::Enumerable[::SavedPaymentMethod]).void }
-    def saved_payment_methods=(value); end
   end
 
   module GeneratedAssociationRelationMethods

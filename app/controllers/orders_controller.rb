@@ -13,6 +13,8 @@ class OrdersController < ApplicationController
     order = @order
     raise order_error! unless order
 
+    ::Processor::Charge::CheckPayments.new(order.payments.should_be_checked).process
+
     render Views::Orders::Show.new(order:)
   end
 
@@ -20,7 +22,6 @@ class OrdersController < ApplicationController
   def create
     @order = current_user.orders.new(
       total_price: current_user.cart_total_price,
-      state:       'New',
       ordered_at:  Time.current,
     )
     @order.build_order_items(current_user.cart_quantities)
@@ -28,21 +29,30 @@ class OrdersController < ApplicationController
     raise order_error! unless @order.save
 
     current_user.cart_products.clear
-    redirect_to new_payment_path(order_number: @order.uuid)
+    redirect_to new_payment_path(order_number: @order.public_id)
   end
 
   #: -> void
   def retry_payment
-    raise order_error! unless @order&.can_retry_payment?
+    order = @order
+    raise order_error! unless order&.retryable?
 
-    redirect_to new_payment_path(order_number: @order.uuid)
+    order.payments.select(&:unfinished?).each { |payment| ::Processor::Charge::Discard.new(payment).process }
+
+    if order.payable?
+      redirect_to new_payment_path(order_number: order.public_id)
+    elsif order.retryable?
+      redirect_to order_path(order), alert: 'Your last payment is still being processed. Please try again in a few minutes!'
+    else
+      redirect_to order_path(order), notice: 'Your last payment went through, so there is nothing left to pay!'
+    end
   end
 
   #: -> void
   def cancel
     order = @order
-    payment = order&.last_payment
-    raise order_error! unless order && payment && order.can_reverse_payment?
+    payment = order&.executed_payment
+    raise order_error! unless order && payment && order.cancellable?
 
     render Views::Orders::Cancel.new(order:, payment:)
   end
@@ -50,8 +60,8 @@ class OrdersController < ApplicationController
   #: -> void
   def return
     order = @order
-    payment = order&.last_payment
-    raise order_error! unless order && payment && order.can_refund_payment?
+    payment = order&.executed_payment
+    raise order_error! unless order && payment && order.returnable?
 
     render Views::Orders::Return.new(order:, payment:)
   end
@@ -60,7 +70,7 @@ class OrdersController < ApplicationController
 
   #: -> void
   def set_order
-    @order = Order.includes(order_items: :product).find_by(uuid: params[:uuid]) #: ::Order?
+    @order = current_user.orders.includes(order_items: :product).find_by(public_id: params[:public_id]) #: ::Order?
   end
 
   #: -> void

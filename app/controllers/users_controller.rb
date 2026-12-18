@@ -6,10 +6,7 @@ class UsersController < ApplicationController
 
   #: -> void
   def account
-    UpdatePaymentStatusJob.perform_now
-    FinalizePaymentJob.perform_now
-    ResignPaymentJob.perform_now
-    ResignOrderJob.perform_now
+    ::Processor::Charge::CheckPayments.new(current_user.payments.unfinished).process
 
     render account_view(params[:section])
   end
@@ -20,10 +17,10 @@ class UsersController < ApplicationController
   def account_view(section)
     user = current_user
     case section
-    when 'saved_payment_methods'
-      Views::Users::Account.new(user:, section: 'saved_payment_methods', saved_payment_methods: user.saved_payment_methods.order(created_at: :desc))
+    when 'cards'
+      Views::Users::Account.new(user:, section: 'cards', cards: user.cards.order(created_at: :desc))
     else
-      Views::Users::Account.new(user:, section: 'orders', orders: user.orders.includes(order_items: :product).order(created_at: :desc))
+      Views::Users::Account.new(user:, section: 'orders', orders: user.orders.includes(:payments, order_items: :product).order(created_at: :desc))
     end
   end
 end

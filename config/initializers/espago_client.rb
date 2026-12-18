@@ -4,7 +4,7 @@
 module Shopik
   class << self
     # Shopik's Espago account, passed to every EspagoClient request. It's built on first use rather than at boot,
-    # so tasks that boot without credentials, such as assets:precompile in the Docker build, still run.
+    # so tasks that boot without credentials still run.
     #: -> EspagoClient::Env
     def espago_env
       @espago_env ||= EspagoClient::Env.new(

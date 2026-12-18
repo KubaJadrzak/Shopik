@@ -7,32 +7,35 @@ class Order < ApplicationRecord
   has_many :payments, -> { order(created_at: :desc) }, dependent: :destroy
 
   validates :total_price, presence: true
-  validates :state, presence: true
   validates :ordered_at, presence: true
 
-  before_create :generate_uuid
-
-  scope :should_be_resigned, -> {
-    left_outer_joins(:payments)
-      .where(payments: { id: nil })
-      .where('orders.updated_at < ?', 1.hour.ago)
-  }
+  before_create :generate_public_id
 
   broadcasts_refreshes
 
   #: -> String
   def to_param
-    uuid
+    public_id
   end
 
-  #: -> String?
-  def last_payment_state
-    payments.first&.state
+  #: -> String
+  def state
+    if payments.any?(&:executed?) then 'Paid'
+    elsif payments.any?(&:refunded?) then 'Returned'
+    elsif payments.any?(&:reversed?) then 'Cancelled'
+    elsif payments.any?(&:unfinished?) then 'Payment in Progress'
+    else 'Unpaid'
+    end
   end
 
   #: -> ::Payment?
   def last_payment
     payments.first
+  end
+
+  #: -> ::Payment?
+  def executed_payment
+    payments.find(&:executed?)
   end
 
   #: (Hash[Product, Integer] quantities) -> void
@@ -42,25 +45,36 @@ class Order < ApplicationRecord
     end
   end
 
-  #: -> bool
-  def can_retry_payment?
-    payments.all?(&:retryable?)
+  # Locks the order, so that two requests at the same moment can't both start a payment.
+  #: (**untyped) -> ::Payment?
+  def start_payment(**attributes)
+    with_lock { payments.create!(state: 'new', **attributes) if payable? }
   end
 
   #: -> bool
-  def can_reverse_payment?
-    payments.first&.reversable? || false
+  def payable?
+    payments.all?(&:failed?)
   end
 
   #: -> bool
-  def can_refund_payment?
-    payments.first&.refundable? || false
+  def retryable?
+    payments.none?(&:successful?)
+  end
+
+  #: -> bool
+  def cancellable?
+    executed_payment&.reversable? || false
+  end
+
+  #: -> bool
+  def returnable?
+    executed_payment&.refundable? || false
   end
 
   private
 
   #: -> void
-  def generate_uuid
-    self.uuid = "ord_#{SecureRandom.uuid}"
+  def generate_public_id
+    self.public_id = "order_#{SecureRandom.uuid}"
   end
 end

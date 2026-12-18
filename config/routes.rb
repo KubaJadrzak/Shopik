@@ -19,7 +19,7 @@ Rails.application.routes.draw do
   post   'cart/products/:product_id', to: 'carts#add_product',    as: :add_to_cart
   delete 'cart/products/:product_id', to: 'carts#remove_product', as: :remove_from_cart
 
-  resources :orders, param: :uuid, only: %i[create show] do
+  resources :orders, param: :public_id, only: %i[create show] do
     member do
       post :retry_payment
       get  :cancel
@@ -27,13 +27,13 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :saved_payment_methods, param: :uuid, only: %i[show destroy]
+  resources :cards, param: :public_id, only: %i[show destroy]
 
   get 'account', to: 'users#account', as: 'account'
   get '/account/orders', to: 'users#account', defaults: { section: 'orders' }, as: 'account_orders'
-  get '/account/saved_payment_methods', to: 'users#account', defaults: { section: 'saved_payment_methods' }, as: 'account_saved_payment_methods'
+  get '/account/cards', to: 'users#account', defaults: { section: 'cards' }, as: 'account_cards'
 
-  resources :payments, param: :uuid,  only: %i[new create show] do
+  resources :payments, param: :public_id,  only: %i[new create show] do
     member do
       post :reverse
       post :refund
@@ -41,7 +41,6 @@ Rails.application.routes.draw do
       get :pending
       get :rejected
       get :iframe3
-      get :apple_pay
     end
 
     collection do

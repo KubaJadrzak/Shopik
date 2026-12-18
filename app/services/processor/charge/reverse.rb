@@ -12,12 +12,13 @@ module Processor
       # Returns nil without asking Espago when the payment has no Espago charge.
       #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
       def process
-        charge_id = @payment.espago_payment_id
+        charge_id = @payment.espago_charge_id
         return unless charge_id
 
-        response = EspagoClient::Request::ReverseCharge.new(env: Shopik.espago_env, charge_id:).call
+        request = EspagoClient::Request::Charge::Reverse.new(env: Shopik.espago_env, charge_id:)
+        response = RequestSender.new(@payment, request, action: :reverse_charge).process
 
-        StateManager.new(@payment, response, charge_details: false).process
+        RequestManager.new(@payment, response, charge_details: false).process
 
         response
       end

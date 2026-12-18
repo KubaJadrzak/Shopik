@@ -16,9 +16,9 @@ class CartsControllerTest < ActionDispatch::IntegrationTest
 
     get cart_path
 
-    assert_select 'td', text: '$11.99'
+    assert_select 'td', text: '11.99 zł'
     assert_select 'td', text: '3'
-    assert_select 'h5', text: '$35.97'
+    assert_select 'h5', text: '35.97 zł'
   end
 
   test 'SHOW should place the order straight from the cart' do

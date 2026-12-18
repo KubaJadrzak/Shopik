@@ -8,7 +8,7 @@ class User < ApplicationRecord
 
   has_and_belongs_to_many :cart_products, class_name: 'Product', join_table: :cart_products
   has_many :orders, dependent: :destroy
-  has_many :saved_payment_methods, dependent: :destroy
+  has_many :cards, dependent: :destroy
 
   has_many :payments, through: :orders
 

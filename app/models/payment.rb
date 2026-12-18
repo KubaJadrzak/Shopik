@@ -1,122 +1,95 @@
-# typed: strict
 # frozen_string_literal: true
+# typed: strict
 
 class Payment < ApplicationRecord
-  belongs_to :order
-  belongs_to :saved_payment_method, optional: true, touch: true
+  CARD_SAVING_METHODS = %i[iframe secure_web_page iframe3].freeze #: Array[Symbol]
+  DIRECT_CHARGE_METHODS = %w[iframe cit google_pay apple_pay].freeze #: Array[String]
 
-  validate :prevent_duplicate_payment
+  SUCCESSFUL_STATES = %w[executed reversed refunded].freeze #: Array[String]
+  FAILED_STATES = [*EspagoClient::Model::Charge::DECLINED_STATES, 'refused'].freeze #: Array[String]
 
-  before_create :generate_uuid
+  belongs_to :order, touch: true
+  belongs_to :card, optional: true, touch: true
+  has_many :requests
+  has_many :responses
+
+  before_create :generate_public_id
 
   delegate :user, to: :order
 
-  scope :should_be_finalized, -> {
-    where(state: 'executed').where('updated_at < ?', 1.hour.ago)
-  }
+  # Any state Shopik doesn't know counts as unfinished, so that it never allows a second payment.
+  scope :unfinished, -> { where.not(state: SUCCESSFUL_STATES + FAILED_STATES) }
 
-  scope :should_be_checked, -> {
-    awaiting.where.not(espago_payment_id: nil)
-  }
-
-  scope :should_be_resigned, -> {
-    awaiting.where('updated_at < ?', 1.hour.ago)
-  }
+  # Their charge can still change at Espago without Shopik doing anything.
+  scope :should_be_checked, -> { unfinished.or(where(state: 'executed', settled_at: nil)) }
 
   enum :payment_method, %i[iframe secure_web_page iframe3 google_pay apple_pay cit]
-  enum :cof, %i[storing unscheduled]
+  enum :cof, %i[storing]
   enum :kind, %i[sale]
   enum :espago_channel, %i[elavon_cc elavon_google_pay elavon_apple_pay]
 
-  scope :successful, -> { where(state: SUCCESS_STATUSES) }
-  scope :failed, -> { where(state: REJECTED_STATUSES) }
-  scope :pending, -> { where(state: PENDING_STATUSES) }
-  scope :awaiting, -> { where(state: AWAITING_STATUSES) }
-  scope :uncertain, -> { where(state: UNCERTAIN_STATUSES) }
+  class << self
+    #: (String? state) -> Symbol
+    def outcome_of(state)
+      if SUCCESSFUL_STATES.include?(state)
+        :success
+      elsif FAILED_STATES.include?(state)
+        :failure
+      else
+        :unfinished
+      end
+    end
+  end
 
   #: -> String
   def to_param
-    uuid
-  end
-
-  #: -> bool
-  def pending?
-    PENDING_STATUSES.include?(state)
-  end
-
-  #: -> bool
-  def uncertain?
-    UNCERTAIN_STATUSES.include?(state)
-  end
-
-  #: -> bool
-  def awaiting?
-    AWAITING_STATUSES.include?(state)
-  end
-
-  #: -> bool
-  def successful?
-    SUCCESS_STATUSES.include?(state)
-  end
-
-  #: -> bool
-  def retryable?
-    !successful? && !awaiting? && !refunded?
-  end
-
-  #: -> bool
-  def reversable?
-    state == 'executed'
-  end
-
-  #: -> bool
-  def refundable?
-    state == 'finalized'
-  end
-
-  #: -> bool
-  def reversed?
-    state == 'reversed'
-  end
-
-  #: -> bool
-  def refunded?
-    state == 'refunded'
+    public_id
   end
 
   #: -> Symbol
-  def simplified_state
-    return :success if SUCCESS_STATUSES.include?(state)
-    return :rejected if REJECTED_STATUSES.include?(state)
-    return :uncertain if UNCERTAIN_STATUSES.include?(state)
-    return :pending if PENDING_STATUSES.include?(state)
-    return :awaiting if AWAITING_STATUSES.include?(state)
+  def outcome = self.class.outcome_of(state)
 
-    :failed
-  end
+  #: -> bool
+  def successful? = outcome == :success
 
-  #: -> String?
-  def json_response
-    raw_response = response
-    return unless raw_response
+  #: -> bool
+  def failed? = outcome == :failure
 
-    ::JSON.parse(raw_response)
-  end
+  #: -> bool
+  def unfinished? = outcome == :unfinished
+
+  #: -> bool
+  def executed? = state == 'executed'
+
+  #: -> bool
+  def reversed? = state == 'reversed'
+
+  #: -> bool
+  def refunded? = state == 'refunded'
+
+  #: -> bool
+  def unconfirmed? = state == 'unconfirmed'
+
+  #: -> bool
+  def refused? = state == 'refused'
+
+  # Sent to Espago as a finished charge, rather than as a page where the customer still has to pay.
+  #: -> bool
+  def direct_charge? = DIRECT_CHARGE_METHODS.include?(payment_method)
+
+  #: -> bool
+  def settled? = !settled_at.nil?
+
+  #: -> bool
+  def reversable? = executed? && !settled?
+
+  #: -> bool
+  def refundable? = executed? && settled?
 
   private
 
   #: -> void
-  def prevent_duplicate_payment
-    return unless order_id?
-
-    return unless Payment.where(order:).awaiting.exists? ||
-                  Payment.where(order:).successful.exists?
-
-    errors.add(:base, 'Cannot create new payment: order already has an awaiting or successful payment')
-  end
-
-  #: -> void
-  def generate_uuid
-    self.uuid = "pay_#{SecureRandom.uuid}"
+  def generate_public_id
+    self.public_id = "pay_#{SecureRandom.uuid}"
   end
 end

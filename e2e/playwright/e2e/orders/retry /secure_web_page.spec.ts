@@ -12,7 +12,7 @@ test.describe('Order Retry with Secure Web Page', () => {
   })
 
   test('success', async ({ page }) => {
-    const orderNumber = await appEval('Order.last.uuid')
+    const orderNumber = await appEval('Order.last.public_id')
 
     await page.goto(`/orders/${orderNumber}`)
     await page.getByText('Retry Payment').click()
@@ -24,7 +24,7 @@ test.describe('Order Retry with Secure Web Page', () => {
   })
 
   test('fail', async ({ page }) => {
-    const orderNumber = await appEval('Order.last.uuid')
+    const orderNumber = await appEval('Order.last.public_id')
 
     await page.goto(`/orders/${orderNumber}`)
     await page.getByText('Retry Payment').click()

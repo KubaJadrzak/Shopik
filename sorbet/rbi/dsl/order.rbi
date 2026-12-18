@@ -537,9 +537,6 @@ class Order
     def select(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
-    def should_be_resigned(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def strict_loading(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
@@ -750,6 +747,51 @@ class Order
     sig { void }
     def ordered_at_will_change!; end
 
+    sig { returns(::String) }
+    def public_id; end
+
+    sig { params(value: ::String).returns(::String) }
+    def public_id=(value); end
+
+    sig { returns(T::Boolean) }
+    def public_id?; end
+
+    sig { returns(T.nilable(::String)) }
+    def public_id_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def public_id_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def public_id_came_from_user?; end
+
+    sig { returns(T.nilable([::String, ::String])) }
+    def public_id_change; end
+
+    sig { returns(T.nilable([::String, ::String])) }
+    def public_id_change_to_be_saved; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def public_id_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def public_id_in_database; end
+
+    sig { returns(T.nilable([::String, ::String])) }
+    def public_id_previous_change; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def public_id_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def public_id_previously_was; end
+
+    sig { returns(T.nilable(::String)) }
+    def public_id_was; end
+
+    sig { void }
+    def public_id_will_change!; end
+
     sig { void }
     def restore_created_at!; end
 
@@ -763,7 +805,7 @@ class Order
     def restore_ordered_at!; end
 
     sig { void }
-    def restore_state!; end
+    def restore_public_id!; end
 
     sig { void }
     def restore_total_price!; end
@@ -773,9 +815,6 @@ class Order
 
     sig { void }
     def restore_user_id!; end
-
-    sig { void }
-    def restore_uuid!; end
 
     sig { returns(T.nilable([::ActiveSupport::TimeWithZone, ::ActiveSupport::TimeWithZone])) }
     def saved_change_to_created_at; end
@@ -802,10 +841,10 @@ class Order
     def saved_change_to_ordered_at?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { returns(T.nilable([::String, ::String])) }
-    def saved_change_to_state; end
+    def saved_change_to_public_id; end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def saved_change_to_state?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+    def saved_change_to_public_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { returns(T.nilable([::BigDecimal, ::BigDecimal])) }
     def saved_change_to_total_price; end
@@ -824,57 +863,6 @@ class Order
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def saved_change_to_user_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def saved_change_to_uuid; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def saved_change_to_uuid?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(::String) }
-    def state; end
-
-    sig { params(value: ::String).returns(::String) }
-    def state=(value); end
-
-    sig { returns(T::Boolean) }
-    def state?; end
-
-    sig { returns(T.nilable(::String)) }
-    def state_before_last_save; end
-
-    sig { returns(T.untyped) }
-    def state_before_type_cast; end
-
-    sig { returns(T::Boolean) }
-    def state_came_from_user?; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def state_change; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def state_change_to_be_saved; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def state_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def state_in_database; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def state_previous_change; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def state_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def state_previously_was; end
-
-    sig { returns(T.nilable(::String)) }
-    def state_was; end
-
-    sig { void }
-    def state_will_change!; end
 
     sig { returns(::BigDecimal) }
     def total_price; end
@@ -1011,51 +999,6 @@ class Order
     sig { void }
     def user_id_will_change!; end
 
-    sig { returns(::String) }
-    def uuid; end
-
-    sig { params(value: ::String).returns(::String) }
-    def uuid=(value); end
-
-    sig { returns(T::Boolean) }
-    def uuid?; end
-
-    sig { returns(T.nilable(::String)) }
-    def uuid_before_last_save; end
-
-    sig { returns(T.untyped) }
-    def uuid_before_type_cast; end
-
-    sig { returns(T::Boolean) }
-    def uuid_came_from_user?; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def uuid_change; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def uuid_change_to_be_saved; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def uuid_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def uuid_in_database; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def uuid_previous_change; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def uuid_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def uuid_previously_was; end
-
-    sig { returns(T.nilable(::String)) }
-    def uuid_was; end
-
-    sig { void }
-    def uuid_will_change!; end
-
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_created_at?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
@@ -1069,7 +1012,7 @@ class Order
     def will_save_change_to_ordered_at?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def will_save_change_to_state?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+    def will_save_change_to_public_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_total_price?(from: T.unsafe(nil), to: T.unsafe(nil)); end
@@ -1079,9 +1022,6 @@ class Order
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_user_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def will_save_change_to_uuid?(from: T.unsafe(nil), to: T.unsafe(nil)); end
   end
 
   module GeneratedRelationMethods
@@ -1202,9 +1142,6 @@ class Order
     sig { params(args: T.untyped).returns(PrivateRelation) }
     sig { params(blk: T.proc.params(record: ::Order).returns(BasicObject)).returns(T::Array[::Order]) }
     def select(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
-    def should_be_resigned(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def strict_loading(*args, &blk); end

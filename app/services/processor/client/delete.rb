@@ -4,21 +4,20 @@
 module Processor
   module Client
     class Delete
-      #: (::SavedPaymentMethod) -> void
-      def initialize(saved_payment_method)
-        @saved_payment_method = saved_payment_method
+      #: (::Card) -> void
+      def initialize(card)
+        @card = card
       end
 
-      #: -> EspagoClient::Response[NilClass]
+      # A client that Espago no longer has is as good as deleted.
+      #: -> void
       def process
-        response = EspagoClient::Request::DeleteClient.new(
+        response = EspagoClient::Request::Client::Delete.new(
           env:       Shopik.espago_env,
-          client_id: @saved_payment_method.espago_client_id,
-        ).call
+          client_id: @card.espago_client_id,
+        ).call.response
 
-        StateManager.new(@saved_payment_method, response).process
-
-        response
+        @card.destroy if response.client_deleted? || response.client_not_found?
       end
     end
   end

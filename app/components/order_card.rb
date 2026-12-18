@@ -3,6 +3,13 @@
 
 # Order details with its items.
 class Components::OrderCard < Components::Base
+  OUTCOMES = {
+    'Payment in Progress' => :unfinished,
+    'Paid'                => :success,
+    'Cancelled'           => :success,
+    'Returned'            => :success,
+  }.freeze #: Hash[String, Symbol]
+
   #: (order: ::Order) -> void
   def initialize(order:)
     @order = order
@@ -25,14 +32,14 @@ class Components::OrderCard < Components::Base
   def details_grid
     order = @order
     render Components::DetailsGrid.new do |grid|
-      grid.item('Order Number') { order.uuid }
+      grid.item('Order Number') { order.public_id }
       grid.item('Status') do
-        render Components::StatusBadge.new(state: order.last_payment_state, label: order.state)
+        render Components::StatusBadge.new(outcome: OUTCOMES[order.state] || :neutral, label: order.state)
       end
       grid.item('Payment Status') do
         render Components::StatusBadge.new(
-          state: order.last_payment_state,
-          label: order.last_payment_state&.humanize || 'N/A',
+          outcome: order.last_payment&.outcome || :neutral,
+          label:   order.last_payment&.state&.humanize || 'N/A',
         )
       end
       grid.item('Ordered at') { order.ordered_at.strftime('%b %e, %Y %l:%M %p') }

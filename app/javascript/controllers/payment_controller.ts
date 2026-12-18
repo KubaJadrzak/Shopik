@@ -22,13 +22,10 @@ class PaymentController extends TypedController<
 
   declare readonly publicKeyValue: string
 
-  selectedPaymentMethod!: string
-  shouldSaveCard!: boolean
-
   connect() {
     this.loadEspagoMain()
       .then(() => this.loadIframe())
-      .then(() => this.initializePayment())
+      .then(() => this.updatePaymentMethod())
       .catch(error => console.error('Error:', error))
   }
 
@@ -46,56 +43,27 @@ class PaymentController extends TypedController<
     })
   }
 
-  initializePayment() {
-    this.updatePaymentMethod()
-    this.updateSaveCard()
+  get selectedPaymentMethod() {
+    return this.paymentMethodTargets.find(r => r.checked)?.value ?? 'secure_web_page'
   }
 
   updatePaymentMethod() {
-    const checked = this.paymentMethodTargets.find(r => r.checked)
-    this.selectedPaymentMethod = checked ? checked.value : 'secure_web_page'
-    if (checked && checked.value.startsWith('cli')) {
-      this.saveCardTargets.forEach(c => {
-        c.checked = false
-        c.disabled = true
-      })
-    } else {
-      this.saveCardTargets.forEach(c => {
-        c.disabled = false
-      })
-    }
-  }
-
-  updateSaveCard() {
-    this.shouldSaveCard = this.saveCardTargets.some(c => c.checked)
+    const savedCardSelected = this.selectedPaymentMethod.startsWith('cli')
+    this.saveCardTargets.forEach(c => {
+      if (savedCardSelected) c.checked = false
+      c.disabled = savedCardSelected
+    })
   }
 
   processPayment() {
-    this.updateForm()
-    console.log(this.selectedPaymentMethod)
-    switch (this.selectedPaymentMethod) {
-      case 'iframe':
-        return showEspagoFrame()
-      case 'iframe3':
-        return this.formBtnTarget.click()
-      default:
-        this.formBtnTarget.click()
-    }
+    if (this.selectedPaymentMethod === 'iframe') return showEspagoFrame()
+
+    this.formBtnTarget.click()
   }
 
   payWithWallet({ params }: ActionEvent & { params: { wallet: string } }) {
     must(this.paymentMethodTargets.find(r => r.value === params.wallet)).checked = true
     this.formBtnTarget.click()
-  }
-
-  updateForm() {
-    if (this.shouldSaveCard === true) {
-      const saveCardInput = document.createElement('input')
-      saveCardInput.type = 'hidden'
-      saveCardInput.name = 'cof'
-      saveCardInput.value = 'storing'
-      this.formTarget.appendChild(saveCardInput)
-    }
   }
 }
 

@@ -4,11 +4,12 @@
 require 'test_helper'
 
 class BackRequestsControllerTest < ActionDispatch::IntegrationTest
-  test 'RECEIVE should update the payment and its order from the charge Espago posted' do
+  test 'RECEIVE should log the back request and ask Espago for the charge' do
     payment = f.payment(:create, state: 'new')
+    check = stub_check(state: 'executed')
     charge = {
       id:          'pay_9d0vezjGTyA9iUYd',
-      description: payment.uuid,
+      description: payment.public_id,
       amount:      '10.00',
       currency:    'PLN',
       state:       'executed',
@@ -18,11 +19,71 @@ class BackRequestsControllerTest < ActionDispatch::IntegrationTest
     post back_request_path, params: charge, headers: headers
 
     assert_response :no_content
+    assert_requested check
     payment.reload
     assert_equal 'executed', payment.state
-    assert_equal 'pay_9d0vezjGTyA9iUYd', payment.espago_payment_id
-    assert_equal charge, payment.response
-    assert_equal 'Preparing for Shipment', payment.order&.state
+    assert_equal 'pay_9d0vezjGTyA9iUYd', payment.espago_charge_id
+    assert_equal 'Paid', payment.order&.state
+
+    response = payment.responses.back_requests.sole
+    assert_nil response.http_status
+    assert_equal charge, response.raw_body
+    assert_equal 'executed', response.state
+  end
+
+  test 'RECEIVE should not write an old state from a late back request' do
+    payment = f.payment(:create, :executed, espago_charge_id: 'pay_9d0vezjGTyA9iUYd')
+    stub_check(state: 'executed')
+
+    post back_request_path, params: { id: 'pay_9d0vezjGTyA9iUYd', description: payment.public_id, state: 'new' }.to_json, headers: headers
+
+    assert_response :no_content
+    assert_equal 'executed', payment.reload.state
+    assert_equal 'new', payment.responses.back_requests.sole.state
+  end
+
+  test 'RECEIVE should keep the state when Espago does not answer' do
+    payment = f.payment(:create, state: 'new', espago_charge_id: 'pay_9d0vezjGTyA9iUYd')
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_9d0vezjGTyA9iUYd').to_timeout
+
+    post back_request_path, params: { id: 'pay_9d0vezjGTyA9iUYd', description: payment.public_id, state: 'executed' }.to_json, headers: headers
+
+    assert_response :no_content
+    assert_equal 'new', payment.reload.state
+  end
+
+  test 'RECEIVE should keep a paid order paid when an older payment is rejected' do
+    old_payment = f.payment(:create, state: 'resigned', espago_charge_id: 'pay_9d0vezjGTyA9iUYd')
+    order = old_payment.order #: as !nil
+    f.payment(:create, :executed, order:)
+    stub_check(state: 'rejected')
+
+    post back_request_path, params: { id: 'pay_9d0vezjGTyA9iUYd', description: old_payment.public_id, state: 'rejected' }.to_json, headers: headers
+
+    assert_equal 'rejected', old_payment.reload.state
+    assert_equal 'Paid', order.reload.state
+  end
+
+  test 'RECEIVE should log a body with non-ASCII characters' do
+    payment = f.payment(:create, state: 'new')
+    stub_check(state: 'executed')
+    charge = {
+      id: 'pay_9d0vezjGTyA9iUYd', description: payment.public_id, state: 'executed', card: { first_name: 'Łukasz' },
+    }.to_json
+
+    post back_request_path, params: charge.dup, headers: headers
+
+    assert_response :no_content
+    response = payment.responses.back_requests.sole
+    assert_equal charge, response.raw_body
+    assert_equal 'Łukasz', response.body&.card&.first_name
+  end
+
+  test 'RECEIVE should ignore a charge of no known payment' do
+    post back_request_path, params: { id: 'pay_1', description: 'something else', state: 'executed' }.to_json, headers: headers
+
+    assert_response :no_content
+    assert_equal 0, ::Response.count
   end
 
   test 'RECEIVE should answer 400 when the body is not a charge' do
@@ -38,6 +99,12 @@ class BackRequestsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  #: (state: String) -> WebMock::RequestStub
+  def stub_check(state:)
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_9d0vezjGTyA9iUYd')
+      .to_return(status: 200, body: { id: 'pay_9d0vezjGTyA9iUYd', state: }.to_json)
+  end
 
   #: -> Hash[String, String]
   def headers

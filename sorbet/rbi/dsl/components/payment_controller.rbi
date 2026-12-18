@@ -110,18 +110,5 @@ class Components::PaymentController
     # to a particular DOM event.
     sig { params(event_name: String).returns(T::Hash[T.any(Symbol, String), String]) }
     def update_payment_method_on(event_name); end
-
-    # Returns the identifier of `updateSaveCard`
-    # action on `"payment"` Stimulus controller
-    #
-    # Result: `"payment#updateSaveCard"`
-    sig { returns(String) }
-    def update_save_card_action; end
-
-    # Returns na anchor hash that can be used to attach `updateSaveCard`
-    # action on `"payment"` Stimulus controller
-    # to a particular DOM event.
-    sig { params(event_name: String).returns(T::Hash[T.any(Symbol, String), String]) }
-    def update_save_card_on(event_name); end
   end
 end

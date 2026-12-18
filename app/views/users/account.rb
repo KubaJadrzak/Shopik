@@ -7,13 +7,13 @@ class Views::Users::Account < Views::Base
   #|   user: ::User,
   #|   section: String,
   #|   ?orders: Enumerable[::Order],
-  #|   ?saved_payment_methods: Enumerable[::SavedPaymentMethod]
+  #|   ?cards: Enumerable[::Card]
   #| ) -> void
-  def initialize(user:, section:, orders: [], saved_payment_methods: [])
+  def initialize(user:, section:, orders: [], cards: [])
     @user = user
     @section = section
     @orders = orders
-    @saved_payment_methods = saved_payment_methods
+    @cards = cards
   end
 
   #: -> void
@@ -31,7 +31,7 @@ class Views::Users::Account < Views::Base
   def sidebar
     div(class: 'list-group') do
       section_link 'Orders', 'orders'
-      section_link 'Saved Payment Methods', 'saved_payment_methods'
+      section_link 'Saved Cards', 'cards'
       button_to 'Edit Account', edit_user_registration_path,
                 method: :get, class: 'list-group-item list-group-item-action'
       button_to 'Logout', destroy_user_session_path,
@@ -54,7 +54,7 @@ class Views::Users::Account < Views::Base
   def content
     case @section
     when 'orders' then orders_section
-    when 'saved_payment_methods' then saved_payment_methods_section
+    when 'cards' then cards_section
     end
   end
 
@@ -68,10 +68,10 @@ class Views::Users::Account < Views::Base
   end
 
   #: -> void
-  def saved_payment_methods_section
-    history_section('Your Saved Payment Methods', @saved_payment_methods, empty: 'You have no Saved Payment Methods yet.') do |saved_method|
-      a(href: saved_payment_method_path(saved_method), class: 'text-decoration-none text-reset') do
-        render Components::SavedPaymentMethodCard.new(saved_payment_method: saved_method)
+  def cards_section
+    history_section('Your Saved Cards', @cards, empty: 'You have no Saved Cards yet.') do |card|
+      a(href: card_path(card), class: 'text-decoration-none text-reset') do
+        render Components::CardDetails.new(card:)
       end
     end
   end

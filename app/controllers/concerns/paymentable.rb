@@ -9,7 +9,7 @@ module Paymentable
 
   #: -> void
   def set_payment
-    @payment = Payment.find_by(uuid: params[:uuid]) #: ::Payment?
+    @payment = current_user.payments.find_by(public_id: params[:public_id]) #: ::Payment?
   end
 
   #: -> void
@@ -17,12 +17,12 @@ module Paymentable
     order_number = params[:order_number]
     raise payment_error! unless order_number.present?
 
-    @order = Order.includes(order_items: :product).find_by(uuid: order_number) #: ::Order?
+    @order = current_user.orders.includes(order_items: :product).find_by(public_id: order_number) #: ::Order?
   end
 
   #: -> void
-  def set_saved_payment_methods
-    @saved_payment_methods = current_user.saved_payment_methods #: ::ActiveRecord::Relation?
+  def set_cards
+    @cards = current_user.cards #: ::ActiveRecord::Relation?
   end
 
   #: -> void
@@ -30,20 +30,15 @@ module Paymentable
     raise payment_error! unless @order
 
     @amount = @order.total_price #: BigDecimal?
-    @cof = set_cof #: Symbol?
     @payment_method = set_payment_method #: Symbol?
+    @cof = set_cof #: Symbol?
     @espago_channel = set_espago_channel #: Symbol?
-    @wallet_token = set_wallet_token #: String?
+    @payment_means = set_payment_means #: String?
   end
 
   #: -> Symbol?
   def set_cof
-    case params[:cof]
-    when 'storing'
-      :storing
-    when 'unscheduled'
-      :unscheduled
-    end
+    :storing if params[:cof] == 'storing' && ::Payment::CARD_SAVING_METHODS.include?(@payment_method)
   end
 
   #: -> Symbol
@@ -81,8 +76,12 @@ module Paymentable
   end
 
   #: -> String?
-  def set_wallet_token
+  def set_payment_means
     case @payment_method
+    when :iframe
+      params[:card_token]
+    when :cit
+      saved_card_client_id
     when :google_pay
       EspagoClient::Sandbox::GooglePayToken.new(env: Shopik.espago_env, scenario: :elavon_pan_only).to_s
     when :apple_pay
@@ -93,39 +92,41 @@ module Paymentable
     raise payment_error!
   end
 
+  #: -> String
+  def saved_card_client_id
+    card = current_user.cards.find_by(espago_client_id: params[:payment_method]) #: ::Card?
+    raise payment_error! unless card
+
+    card.espago_client_id
+  end
+
+  #: -> void
+  def redirect_unpayable_order
+    order = @order
+    return if order.nil? || order.payable?
+
+    redirect_to order_path(order), alert: 'This order already has a payment!'
+  end
+
   #: -> void
   def create_payment
     raise payment_error! unless @order
 
-    @payment = @order.payments.create(
+    @payment = @order.start_payment(
       amount:         @amount,
-      state:          'new',
       cof:            @cof,
       payment_method: @payment_method,
       espago_channel: @espago_channel,
-      wallet_token:   @wallet_token,
-      currency:       'PLN',
+      payment_means:  @payment_means,
       kind:           :sale,
     ) #: ::Payment?
-
-    raise payment_error! unless @payment&.persisted?
   end
 
   #: -> EspagoClient::Response[EspagoClient::Model::Charge]
   def charge_payment
     raise payment_error! unless @payment
 
-    ::Processor::Charge::Create.new(
-      payment:       @payment,
-      payment_means: set_payment_means,
-    ).process
-  end
-
-  #: -> String?
-  def set_payment_means
-    return params[:card_token] if params[:card_token]
-
-    params[:payment_method] if params[:payment_method].starts_with?('cli')
+    ::Processor::Charge::Create.new(payment: @payment).process
   end
 
   # An iFrame 3.0 charge starts in state new with a payment token, and the customer then pays on Shopik's iframe3 page.
@@ -137,44 +138,59 @@ module Paymentable
     charge.new? && charge.payment_token.present?
   end
 
-  #: (String subject, EspagoClient::Response[EspagoClient::Model::Charge]? response) -> void
-  def handle_response(subject, response)
-    raise payment_error! unless response
-
+  #: (EspagoClient::Response[EspagoClient::Model::Charge]) -> void
+  def continue_payment(response)
     charge = response.body
     redirect_url = charge&.redirect_url || charge&.dcc_decision_information&.redirect_url
     return redirect_to redirect_url, allow_other_host: true if redirect_url.present?
 
-    state = charge&.state
-    if SUCCESS_STATUSES.include?(state)
-      handle_final_redirect(message: "#{subject.capitalize} successful!")
-    elsif PENDING_STATUSES.include?(state)
-      handle_final_redirect(message: "#{subject.capitalize} is being processed!", alert: true)
-    elsif REJECTED_STATUSES.include?(state) || response.failure?
-      handle_final_redirect(message: "#{subject.capitalize} rejected!", alert: true)
-    elsif response.uncertain?
-      handle_final_redirect(message: "We are experiencing an issue with your #{subject}!", alert: true)
-    else
-      raise payment_error!
-    end
+    finish_payment
   end
 
-  #: (message: String, ?alert: bool) -> void
-  def handle_final_redirect(message:, alert: false)
-    raise payment_error! unless @payment
+  #: -> void
+  def finish_payment
+    payment = check_payment
 
-    check_payment
-
-    flash_type = alert ? :alert : :notice
-
-    redirect_to order_path(@payment.order), flash_type => message
+    redirect_to order_path(payment.order), payment_flash(payment)
   end
 
-  #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
+  #: (String subject, EspagoClient::Response[EspagoClient::Model::Charge]? response) { (::Payment) -> bool } -> void
+  def finish_giving_back(subject, response, &given_back)
+    payment = check_payment
+
+    flash_message =
+      if given_back.call(payment)
+        { notice: "#{subject} successful!" }
+      elsif response&.request_uncertain?
+        { alert: "We are experiencing an issue with your #{subject.downcase}!" }
+      else
+        { alert: "#{subject} rejected!" }
+      end
+    redirect_to order_path(payment.order), flash_message
+  end
+
+  #: -> ::Payment
   def check_payment
-    raise payment_error! unless @payment
+    payment = @payment
+    raise payment_error! unless payment
 
-    ::Processor::Charge::Check.new(@payment).process
+    ::Processor::Charge::Check.new(payment).process
+    payment
+  end
+
+  #: (::Payment) -> Hash[Symbol, String]
+  def payment_flash(payment)
+    if payment.successful?
+      { notice: 'Payment successful!' }
+    elsif payment.refused?
+      { alert: "We couldn't start your payment. Please try again!" }
+    elsif payment.failed?
+      { alert: 'Payment rejected!' }
+    elsif payment.unconfirmed?
+      { alert: 'We are experiencing an issue with your payment!' }
+    else
+      { alert: 'Payment is being processed!' }
+    end
   end
 
   #: -> String

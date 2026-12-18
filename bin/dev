@@ -1,5 +1,10 @@
 #!/usr/bin/env sh
 
+if ! gem list foreman -i --silent; then
+  echo "Installing foreman..."
+  gem install foreman
+fi
+
 : "${NO_RAILS:=false}"
 : "${PORT:=3000}"
 
