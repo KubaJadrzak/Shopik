@@ -101,20 +101,25 @@ module Paymentable
   end
 
   #: -> void
+  def redirect_unpayable_order
+    order = @order
+    return if order.nil? || order.payable?
+
+    redirect_to order_path(order), alert: 'This order already has a payment!'
+  end
+
+  #: -> void
   def create_payment
     raise payment_error! unless @order
 
-    @payment = @order.payments.create(
+    @payment = @order.start_payment(
       amount:         @amount,
-      state:          'new',
       cof:            @cof,
       payment_method: @payment_method,
       espago_channel: @espago_channel,
       payment_means:  @payment_means,
       kind:           :sale,
     ) #: ::Payment?
-
-    raise payment_error! unless @payment&.persisted?
   end
 
   #: -> EspagoClient::Response[EspagoClient::Model::Charge]

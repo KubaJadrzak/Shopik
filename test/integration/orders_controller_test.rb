@@ -54,9 +54,72 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_payment_path(order_number: order.public_id)
   end
 
-  test 'RETRY_PAYMENT should raise redirect_to account_path and show alert if order cannot be retried' do
+  test 'RETRY_PAYMENT should first discard the charge of an abandoned payment' do
+    payment = f.payment(:create, order: f.order(:create, user: user), espago_charge_id: 'pay_1')
+    order = payment.order #: as !nil
+    discard = stub_discard('pay_1').to_return(status: 200, body: { id: 'pay_1', state: 'discarded' }.to_json)
+
+    post retry_payment_order_path(order)
+
+    assert_requested discard
+    assert_redirected_to new_payment_path(order_number: order.public_id)
+    assert_equal 'discarded', payment.reload.state
+    assert_equal %w[discard_charge], payment.requests.map(&:action)
+  end
+
+  test 'RETRY_PAYMENT should not start a new payment while Espago cannot discard the old charge' do
+    payment = f.payment(:create, order: f.order(:create, user: user), state: 'tds2_challenge', espago_charge_id: 'pay_1')
+    order = payment.order #: as !nil
+    stub_discard('pay_1').to_return(status: 422, body: { errors: [{ message: 'Charge is not discardable' }] }.to_json)
+    stub_check('pay_1', state: 'tds2_challenge')
+
+    post retry_payment_order_path(order)
+
+    assert_redirected_to order_path(order)
+    assert_equal 'Your last payment is still being processed. Please try again in a few minutes!', flash[:alert]
+    assert_equal 'tds2_challenge', payment.reload.state
+  end
+
+  test 'RETRY_PAYMENT should notice that the old charge was paid in the meantime' do
+    payment = f.payment(:create, order: f.order(:create, user: user), espago_charge_id: 'pay_1')
+    order = payment.order #: as !nil
+    stub_discard('pay_1').to_return(status: 422)
+    stub_check('pay_1', state: 'executed')
+
+    post retry_payment_order_path(order)
+
+    assert_redirected_to order_path(order)
+    assert_equal 'Your last payment went through, so there is nothing left to pay!', flash[:notice]
+    assert_equal 'executed', payment.reload.state
+  end
+
+  test 'RETRY_PAYMENT should find an unconfirmed charge before discarding it' do
+    payment = f.payment(:create, order: f.order(:create, user: user), state: 'unconfirmed', payment_method: 'iframe')
+    order = payment.order #: as !nil
+    stub_request(:get, "https://sandbox.espago.com/api/charges/external_id/#{payment.public_id}")
+      .to_return(status: 200, body: { id: 'pay_1', state: 'tds_redirected' }.to_json)
+    stub_discard('pay_1').to_return(status: 200, body: { id: 'pay_1', state: 'discarded' }.to_json)
+
+    post retry_payment_order_path(order)
+
+    assert_redirected_to new_payment_path(order_number: order.public_id)
+    assert_equal 'discarded', payment.reload.state
+  end
+
+  test 'RETRY_PAYMENT should not start a new payment while the old one is unconfirmed' do
+    payment = f.payment(:create, order: f.order(:create, user: user), state: 'unconfirmed', payment_method: 'iframe')
+    order = payment.order #: as !nil
+    stub_request(:get, "https://sandbox.espago.com/api/charges/external_id/#{payment.public_id}").to_return(status: 404)
+
+    post retry_payment_order_path(order)
+
+    assert_redirected_to order_path(order)
+    assert_equal 'unconfirmed', payment.reload.state
+  end
+
+  test 'RETRY_PAYMENT should raise redirect_to account_path and show alert if order is already paid' do
     order = f.order(:create, user: user)
-    f.payment(:create, order:)
+    f.payment(:create, :executed, order:)
     post retry_payment_order_path(order)
 
     assert_redirected_to account_path
@@ -158,6 +221,11 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  #: (String espago_charge_id) -> WebMock::RequestStub
+  def stub_discard(espago_charge_id)
+    stub_request(:post, "https://sandbox.espago.com/api/charges/#{espago_charge_id}/discard")
+  end
 
   #: (String espago_charge_id, state: String) -> WebMock::RequestStub
   def stub_check(espago_charge_id, state:)

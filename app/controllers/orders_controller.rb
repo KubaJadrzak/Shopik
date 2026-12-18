@@ -34,9 +34,18 @@ class OrdersController < ApplicationController
 
   #: -> void
   def retry_payment
-    raise order_error! unless @order&.payable?
+    order = @order
+    raise order_error! unless order&.retryable?
 
-    redirect_to new_payment_path(order_number: @order.public_id)
+    order.payments.select(&:unfinished?).each { |payment| ::Processor::Charge::Discard.new(payment).process }
+
+    if order.payable?
+      redirect_to new_payment_path(order_number: order.public_id)
+    elsif order.retryable?
+      redirect_to order_path(order), alert: 'Your last payment is still being processed. Please try again in a few minutes!'
+    else
+      redirect_to order_path(order), notice: 'Your last payment went through, so there is nothing left to pay!'
+    end
   end
 
   #: -> void

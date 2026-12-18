@@ -7,7 +7,6 @@ class UsersController < ApplicationController
   #: -> void
   def account
     ::Processor::Charge::CheckUnfinished.new(current_user.payments).process
-    ResignPaymentJob.perform_now
 
     render account_view(params[:section])
   end

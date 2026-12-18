@@ -44,6 +44,23 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_payment_error
   end
 
+  test 'NEW and CREATE should go to the order when it already has an unfinished or successful payment' do
+    charge = stub_request(:post, 'https://sandbox.espago.com/api/charges')
+
+    %w[new unconfirmed executed refunded].each do |state|
+      order = f.payment(:create, order: f.order(:create, user:), state:).order #: as !nil
+
+      get new_payment_path(order_number: order.public_id)
+      assert_redirected_to order_path(order)
+
+      post payments_path, params: { order_number: order.public_id, payment_method: 'iframe', card_token: 'cc_1' }
+      assert_redirected_to order_path(order)
+      assert_equal 'This order already has a payment!', flash[:alert]
+      assert_equal 1, order.payments.count
+    end
+    assert_not_requested charge
+  end
+
   test 'CREATE should charge apple pay with the encoded wallet token and store it on the payment' do
     VCR.use_cassette('CREATE should charge apple pay with the encoded wallet token and store it on the payment') do
       post payments_path, params: {

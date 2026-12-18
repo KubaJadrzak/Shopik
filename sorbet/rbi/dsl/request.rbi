@@ -378,6 +378,12 @@ class Request
     def create_charge?; end
 
     sig { void }
+    def discard_charge!; end
+
+    sig { returns(T::Boolean) }
+    def discard_charge?; end
+
+    sig { void }
     def find_charge!; end
 
     sig { returns(T::Boolean) }
@@ -480,6 +486,9 @@ class Request
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def create_with(*args, &blk); end
 
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def discard_charge(*args, &blk); end
+
     sig { params(value: T::Boolean).returns(PrivateAssociationRelation) }
     def distinct(value = true); end
 
@@ -545,6 +554,9 @@ class Request
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def not_create_charge(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def not_discard_charge(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def not_find_charge(*args, &blk); end
@@ -1129,6 +1141,9 @@ class Request
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def create_with(*args, &blk); end
 
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def discard_charge(*args, &blk); end
+
     sig { params(value: T::Boolean).returns(PrivateRelation) }
     def distinct(value = true); end
 
@@ -1194,6 +1209,9 @@ class Request
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def not_create_charge(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def not_discard_charge(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def not_find_charge(*args, &blk); end

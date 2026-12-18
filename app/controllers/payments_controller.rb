@@ -8,6 +8,7 @@ class PaymentsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_payment, only: %i[show reverse refund success rejected pending iframe3]
   before_action :set_order, only: %i[new create]
+  before_action :redirect_unpayable_order, only: %i[new create]
   before_action :set_cards, only: %i[new]
 
   #: -> void
@@ -45,6 +46,7 @@ class PaymentsController < ApplicationController
     set_payment_params
 
     create_payment
+    return redirect_unpayable_order unless @payment
 
     response = charge_payment
     return redirect_to iframe3_payment_path(@payment) if iframe3_started?(response)

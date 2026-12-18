@@ -22,7 +22,7 @@ class Views::Orders::Show < Views::Base
   def buttons
     div(class: 'd-flex flex justify-content-end mb-4') do
       a(class: 'btn btn-primary me-2', href: account_orders_path) { 'Back to Orders' }
-      if @order.payable?
+      if @order.retryable?
         button_to 'Retry Payment', retry_payment_order_path(@order),
                   method: :post, class: 'btn btn-success', data: { turbo: false }
       end

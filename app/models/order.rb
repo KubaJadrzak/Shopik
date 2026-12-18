@@ -45,9 +45,20 @@ class Order < ApplicationRecord
     end
   end
 
+  # Locks the order, so that two requests at the same moment can't both start a payment.
+  #: (**untyped) -> ::Payment?
+  def start_payment(**attributes)
+    with_lock { payments.create!(state: 'new', **attributes) if payable? }
+  end
+
   #: -> bool
   def payable?
     payments.all?(&:failed?)
+  end
+
+  #: -> bool
+  def retryable?
+    payments.none?(&:successful?)
   end
 
   #: -> bool
