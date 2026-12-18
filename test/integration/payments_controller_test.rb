@@ -431,6 +431,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
 
   test 'CREATE should leave a direct charge unconfirmed when Espago does not answer in time' do
     stub_request(:post, 'https://sandbox.espago.com/api/charges').to_raise(Net::ReadTimeout)
+    stub_request(:get, %r{/api/charges/external_id/pay_}).to_return(status: 404)
 
     post payments_path, params: {
       order_number:   order.public_id,
@@ -444,15 +445,33 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'unconfirmed', payment.state
     assert_equal 'Payment in Progress', order.reload.state
 
-    request = payment.requests.sole
-    assert_equal 'create_charge', request.action
+    assert_equal %w[create_charge find_charge], payment.requests.map(&:action)
 
-    response = request.response #: as !nil
+    response = payment.requests.create_charge.sole.response #: as !nil
     assert_nil response.http_status
     assert_equal 'timeout', response.http_error
     assert_nil response.raw_body
     assert_nil response.body
     assert_equal 'timeout', response.state
+  end
+
+  test 'CREATE should find the charge by its external_id when Espago does not answer in time' do
+    stub_request(:post, 'https://sandbox.espago.com/api/charges').to_raise(Net::ReadTimeout)
+    stub_request(:get, %r{/api/charges/external_id/pay_}).to_return(status: 200, body: { id: 'pay_1', state: 'executed' }.to_json)
+
+    post payments_path, params: {
+      order_number:   order.public_id,
+      payment_method: 'iframe',
+      card_token:     'cc_a34spW543uXnlCFSO',
+    }
+    payment = ::Payment.first #: as !nil
+
+    assert_requested(:post, 'https://sandbox.espago.com/api/charges') { |req| JSON.parse(req.body)['external_id'] == payment.public_id }
+    assert_requested(:get, "https://sandbox.espago.com/api/charges/external_id/#{payment.public_id}")
+    assert_equal 'Payment successful!', flash[:notice]
+    assert_equal 'executed', payment.state
+    assert_equal 'pay_1', payment.espago_charge_id
+    assert_equal 'Paid', order.reload.state
   end
 
   test 'CREATE should refuse the payment when Espago does not answer before sending the customer to a page' do

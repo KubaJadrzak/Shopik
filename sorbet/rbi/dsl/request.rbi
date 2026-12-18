@@ -378,6 +378,12 @@ class Request
     def create_charge?; end
 
     sig { void }
+    def find_charge!; end
+
+    sig { returns(T::Boolean) }
+    def find_charge?; end
+
+    sig { void }
     def refund_charge!; end
 
     sig { returns(T::Boolean) }
@@ -493,6 +499,9 @@ class Request
     def extract_associated(association); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def find_charge(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def from(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelationGroupChain) }
@@ -536,6 +545,9 @@ class Request
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def not_create_charge(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def not_find_charge(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def not_refund_charge(*args, &blk); end
@@ -1136,6 +1148,9 @@ class Request
     def extract_associated(association); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def find_charge(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def from(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelationGroupChain) }
@@ -1179,6 +1194,9 @@ class Request
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def not_create_charge(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def not_find_charge(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def not_refund_charge(*args, &blk); end

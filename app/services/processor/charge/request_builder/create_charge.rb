@@ -12,6 +12,7 @@ module Processor
             b.amount = @payment.amount
             b.currency = @payment.currency
             b.description = @payment.public_id
+            b.external_id = @payment.public_id
             b.positive_url = positive_url
             b.negative_url = negative_url
             b.channel = @payment.espago_channel

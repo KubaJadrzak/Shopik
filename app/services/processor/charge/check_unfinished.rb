@@ -11,7 +11,7 @@ module Processor
 
       #: -> void
       def process
-        @payments.should_be_checked.each { |payment| Check.new(payment).process }
+        @payments.unfinished.each { |payment| Check.new(payment).process }
       end
     end
   end

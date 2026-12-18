@@ -17,7 +17,7 @@ class Components::PaymentHistoryEntry < Components::Base
   #: -> void
   def view_template
     details(class: 'payment-history-entry') do
-      summary(class: @request&.check_charge? ? 'text-body-secondary' : nil) do
+      summary(class: routine? ? 'text-body-secondary' : nil) do
         span { recorded_at.strftime('%b %e, %Y %H:%M:%S') }
         span { @request ? @request.action.humanize : 'Back request' }
         span { http_status }
@@ -30,6 +30,11 @@ class Components::PaymentHistoryEntry < Components::Base
   end
 
   private
+
+  #: -> bool
+  def routine?
+    @request&.check_charge? || @request&.find_charge? || false
+  end
 
   #: -> String?
   def http_status

@@ -24,10 +24,6 @@ class Payment < ApplicationRecord
   # Any state Shopik doesn't know counts as unfinished, so that it never allows a second payment.
   scope :unfinished, -> { where.not(state: SUCCESSFUL_STATES + FAILED_STATES) }
 
-  scope :should_be_checked, -> {
-    unfinished.where.not(espago_charge_id: nil)
-  }
-
   scope :should_be_resigned, -> {
     unfinished.where('updated_at < ?', 1.hour.ago)
   }
