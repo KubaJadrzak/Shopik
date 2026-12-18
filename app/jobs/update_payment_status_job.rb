@@ -6,6 +6,6 @@ class UpdatePaymentStatusJob < ApplicationJob
 
   #: -> void
   def perform
-    ::Processor::Charge::CheckUnfinished.new(::Payment.all).process
+    ::Processor::Charge::CheckPayments.new(::Payment.should_be_checked).process
   end
 end

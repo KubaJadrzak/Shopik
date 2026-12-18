@@ -23,7 +23,7 @@ Real Google Pay and Apple Pay need merchant registration, and Apple Pay also nee
 
 ### Reversal, refund and settlement
 
-While a payment is `executed`, the order can be cancelled, which reverses the payment. Once the payment is `finalized`, the order can only be returned, which refunds it. Shopik simulates settlement: `FinalizePaymentJob` runs every hour and marks payments that have been `executed` for more than an hour as `finalized`.
+Once a payment is `executed`, its order is paid. Until Espago settles the charge, the order can be cancelled, which reverses the payment. After that it can only be returned, which refunds it. Espago decides when a charge is settled (on the sandbox it takes less than an hour), and Shopik notices at its next status check.
 
 ## Built with
 
@@ -116,7 +116,7 @@ The seeds create 12 products and three users, `user1@example.com`, `user2@exampl
 
 Espago reports payment status changes by sending back requests (webhooks) to `POST /back_request`, authenticated with `login_basic_auth` and `password_basic_auth`. Espago can only reach a public HTTPS address and Shopik is only ever run locally, so in practice no back request arrives. The endpoint is there because a complete integration needs one, and the tests cover it.
 
-Instead, Shopik asks Espago for the state of unfinished payments: a Sidekiq job checks all of them every five minutes, the account page checks yours, and an order's page checks that order's.
+Instead, Shopik asks Espago for the state of payments that can still change: a Sidekiq job checks all of them every five minutes, the account page checks your unfinished ones, and an order's page checks that order's.
 
 ## Tests
 

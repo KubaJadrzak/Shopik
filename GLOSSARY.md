@@ -57,7 +57,7 @@ Ending an unfinished **Charge** at Espago so that nobody can pay it any more. A 
 _Avoid_: Resign, cancel
 
 **Settled**:
-Describes a **Payment** whose money has reached the shop, so that it can only be given back as a new transfer. Shopik simulates this moment instead of taking it from Espago.
+Describes a **Payment** whose **Charge** Espago has closed for good, so it can't be undone any more and the money can only be given back as a new transfer. Espago decides when this happens.
 _Avoid_: Finalized, delivered
 
 **Reversal**:

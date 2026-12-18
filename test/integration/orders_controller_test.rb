@@ -183,6 +183,22 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'executed', payment.reload.state
   end
 
+  test 'SHOW should offer a cancellation until Espago settles the charge, and a return from then on' do
+    order = f.order(:create, user: user)
+    f.payment(:create, :executed, order:, espago_charge_id: 'pay_1')
+
+    stub_check('pay_1', state: 'executed', reversable: true)
+    get order_path(order)
+    assert_select 'a', text: 'Cancel Order', count: 1
+    assert_select 'a', text: 'Return Order', count: 0
+
+    check = stub_check('pay_1', state: 'executed')
+    2.times { get order_path(order) }
+    assert_select 'a', text: 'Cancel Order', count: 0
+    assert_select 'a', text: 'Return Order', count: 1
+    assert_requested check, times: 2
+  end
+
   test 'SHOW should not show an order of another user' do
     get order_path(f.order(:create))
 
@@ -227,10 +243,10 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     stub_request(:post, "https://sandbox.espago.com/api/charges/#{espago_charge_id}/discard")
   end
 
-  #: (String espago_charge_id, state: String) -> WebMock::RequestStub
-  def stub_check(espago_charge_id, state:)
+  #: (String espago_charge_id, state: String, ?reversable: bool?) -> WebMock::RequestStub
+  def stub_check(espago_charge_id, state:, reversable: nil)
     stub_request(:get, "https://sandbox.espago.com/api/charges/#{espago_charge_id}")
-      .to_return(status: 200, body: { id: espago_charge_id, state: }.to_json)
+      .to_return(status: 200, body: { id: espago_charge_id, state:, reversable: }.compact.to_json)
   end
 
   #: -> User

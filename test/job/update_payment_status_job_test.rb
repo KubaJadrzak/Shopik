@@ -59,8 +59,22 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     assert_equal 'refused', old.reload.state
   end
 
+  test 'check a paid payment until Espago settles its charge' do
+    payment = f.payment(:create, :executed, espago_charge_id: 'pay_1')
+
+    stub_check('pay_1', reversable: true)
+    UpdatePaymentStatusJob.perform_now
+    assert_not_predicate payment.reload, :settled?
+
+    check = stub_check('pay_1')
+    2.times { UpdatePaymentStatusJob.perform_now }
+    assert_predicate payment.reload, :settled?
+    assert_requested check, times: 2
+  end
+
   test 'do not check payments that are finished' do
-    %w[executed reversed refunded rejected refused].each { |state| f.payment(:create, state:, espago_charge_id: 'pay_1') }
+    f.payment(:create, :settled, espago_charge_id: 'pay_1')
+    %w[reversed refunded rejected refused].each { |state| f.payment(:create, state:, espago_charge_id: 'pay_1') }
 
     UpdatePaymentStatusJob.perform_now
 
@@ -68,6 +82,12 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
   end
 
   private
+
+  #: (String espago_charge_id, ?reversable: bool?) -> WebMock::RequestStub
+  def stub_check(espago_charge_id, reversable: nil)
+    stub_request(:get, "https://sandbox.espago.com/api/charges/#{espago_charge_id}")
+      .to_return(status: 200, body: { id: espago_charge_id, state: 'executed', reversable: }.compact.to_json)
+  end
 
   #: (::Payment) -> WebMock::RequestStub
   def stub_lookup(payment)

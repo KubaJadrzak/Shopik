@@ -8,8 +8,6 @@ class Payment < ApplicationRecord
   SUCCESSFUL_STATES = %w[executed reversed refunded].freeze #: Array[String]
   FAILED_STATES = [*EspagoClient::Model::Charge::DECLINED_STATES, 'refused'].freeze #: Array[String]
 
-  SETTLEMENT_DELAY = 1.hour #: ActiveSupport::Duration
-
   belongs_to :order, touch: true
   belongs_to :card, optional: true, touch: true
   has_many :requests
@@ -21,6 +19,9 @@ class Payment < ApplicationRecord
 
   # Any state Shopik doesn't know counts as unfinished, so that it never allows a second payment.
   scope :unfinished, -> { where.not(state: SUCCESSFUL_STATES + FAILED_STATES) }
+
+  # Their charge can still change at Espago without Shopik doing anything.
+  scope :should_be_checked, -> { unfinished.or(where(state: 'executed', settled_at: nil)) }
 
   enum :payment_method, %i[iframe secure_web_page iframe3 google_pay apple_pay cit]
   enum :cof, %i[storing]
@@ -77,12 +78,7 @@ class Payment < ApplicationRecord
   def direct_charge? = DIRECT_CHARGE_METHODS.include?(payment_method)
 
   #: -> bool
-  def settled?
-    executed_at = self.executed_at
-    return false if executed_at.nil? || reversed?
-
-    executed_at <= SETTLEMENT_DELAY.ago
-  end
+  def settled? = !settled_at.nil?
 
   #: -> bool
   def reversable? = executed? && !settled?

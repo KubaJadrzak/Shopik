@@ -753,10 +753,22 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_payment_error
   end
 
+  test 'REVERSE should offer a return when Espago settled the charge in the meantime' do
+    payment = f.payment(:create, :executed, order:, espago_charge_id: 'pay_1')
+    stub_request(:delete, 'https://sandbox.espago.com/api/charges/pay_1').to_return(status: 422)
+    stub_check(state: 'executed')
+
+    post reverse_payment_path(payment)
+
+    assert_equal 'Cancellation rejected!', flash[:alert]
+    assert_predicate payment.reload, :refundable?
+    assert_predicate order.reload, :returnable?
+  end
+
   test 'REVERSE should leave the payment executed when Espago does not answer' do
     payment = f.payment(:create, :executed, order:, espago_charge_id: 'pay_1')
     stub_request(:delete, 'https://sandbox.espago.com/api/charges/pay_1').to_timeout
-    stub_check(state: 'executed')
+    stub_check(state: 'executed', reversable: true)
 
     post reverse_payment_path(payment)
 
@@ -836,6 +848,18 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_predicate order.reload, :returnable?
   end
 
+  test 'REFUND should offer a cancellation again when Espago has not settled the charge after all' do
+    payment = f.payment(:create, :settled, order:, espago_charge_id: 'pay_1')
+    stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund').to_return(status: 422)
+    stub_check(state: 'executed', reversable: true)
+
+    post refund_payment_path(payment)
+
+    assert_equal 'Return rejected!', flash[:alert]
+    assert_predicate payment.reload, :reversable?
+    assert_predicate order.reload, :cancellable?
+  end
+
   test 'REFUND should not refund a payment of another user' do
     payment = f.payment(:create, :settled, espago_charge_id: 'pay_1')
     refund = stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund')
@@ -855,10 +879,10 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
   end
 
-  #: (state: String) -> WebMock::RequestStub
-  def stub_check(state:)
+  #: (state: String, ?reversable: bool?) -> WebMock::RequestStub
+  def stub_check(state:, reversable: nil)
     stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
-      .to_return(status: 200, body: { id: 'pay_1', state: }.to_json)
+      .to_return(status: 200, body: { id: 'pay_1', state:, reversable: }.compact.to_json)
   end
 
   #: (::Payment payment, Symbol action, ActiveSupport::TimeWithZone created_at, ?body: Hash[Symbol, untyped]?, ?http_status: Integer?, ?http_error: String?) -> void

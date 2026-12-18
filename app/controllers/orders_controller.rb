@@ -13,7 +13,7 @@ class OrdersController < ApplicationController
     order = @order
     raise order_error! unless order
 
-    ::Processor::Charge::CheckUnfinished.new(order.payments).process
+    ::Processor::Charge::CheckPayments.new(order.payments.should_be_checked).process
 
     render Views::Orders::Show.new(order:)
   end

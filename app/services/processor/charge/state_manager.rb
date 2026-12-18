@@ -20,7 +20,6 @@ module Processor
         return unless charge && state
 
         @payment.state = state
-        @payment.executed_at ||= Time.current if @payment.executed?
         assign_charge_details(charge) if @charge_details
         @payment.card ||= find_card(charge) || create_card(charge) if @payment.executed?
 
@@ -43,6 +42,13 @@ module Processor
             espago_payment_token: charge.payment_token,
           }.compact,
         )
+        assign_settled_at(charge) if @payment.executed?
+      end
+
+      # Espago sends reversable: true with an executed charge until it settles it, and then leaves the field out.
+      #: (EspagoClient::Model::Charge) -> void
+      def assign_settled_at(charge)
+        @payment.settled_at = charge.reversable ? nil : @payment.settled_at || Time.current
       end
 
       #: (EspagoClient::Model::Charge) -> ::Card?

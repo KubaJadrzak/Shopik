@@ -13,12 +13,11 @@ FactoryBot.define do
 
     trait :executed do
       state { 'executed' }
-      executed_at { Time.current }
     end
 
     trait :settled do
       state { 'executed' }
-      executed_at { 2.hours.ago }
+      settled_at { Time.current }
     end
   end
 end
