@@ -4,8 +4,8 @@
 class CardsController < ApplicationController
   include Errors::CardErrors
 
-  before_action :set_card, only: %i[show destroy]
   before_action :authenticate_user!
+  before_action :set_card, only: %i[show destroy]
 
   #: -> void
   def show
@@ -35,6 +35,6 @@ class CardsController < ApplicationController
 
   #: -> void
   def set_card
-    @card = ::Card.includes(:payments).find_by(public_id: params[:public_id]) #: ::Card?
+    @card = current_user.cards.includes(:payments).find_by(public_id: params[:public_id]) #: ::Card?
   end
 end

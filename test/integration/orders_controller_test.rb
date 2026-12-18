@@ -81,6 +81,49 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'We are experiencing an issue with your Order!', flash[:alert]
   end
 
+  test 'SHOW should show the order to its owner' do
+    get order_path(f.order(:create, user: user))
+
+    assert_response :success
+  end
+
+  test 'SHOW should not show an order of another user' do
+    get order_path(f.order(:create))
+
+    assert_redirected_to account_path
+    assert_equal 'We are experiencing an issue with your Order!', flash[:alert]
+  end
+
+  test 'RETRY_PAYMENT should not retry an order of another user' do
+    order = f.order(:create, state: 'Payment Resigned')
+    f.payment(:create, order:, state: 'resigned')
+
+    post retry_payment_order_path(order)
+
+    assert_redirected_to account_path
+    assert_equal 'We are experiencing an issue with your Order!', flash[:alert]
+  end
+
+  test 'CANCEL should not show the cancellation of an order of another user' do
+    order = f.order(:create)
+    f.payment(:create, order:, state: 'executed')
+
+    get cancel_order_path(order)
+
+    assert_redirected_to account_path
+    assert_equal 'We are experiencing an issue with your Order!', flash[:alert]
+  end
+
+  test 'RETURN should not show the return of an order of another user' do
+    order = f.order(:create)
+    f.payment(:create, order:, state: 'finalized')
+
+    get return_order_path(order)
+
+    assert_redirected_to account_path
+    assert_equal 'We are experiencing an issue with your Order!', flash[:alert]
+  end
+
   private
 
   #: -> User

@@ -37,6 +37,12 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [[product.title, '$10.00', '1', '$10.00'], ['Total', '', '', '$10.00']], rows
   end
 
+  test 'NEW should not show the payment page for an order of another user' do
+    get new_payment_path(order_number: f.order(:create).public_id)
+
+    assert_payment_error
+  end
+
   test 'CREATE should charge apple pay with the encoded wallet token' do
     VCR.use_cassette('CREATE should charge apple pay with the encoded wallet token') do
       post payments_path, params: {
@@ -339,6 +345,35 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_nil payment.cof
   end
 
+  test 'CREATE should not charge a card of another user' do
+    charge = stub_request(:post, 'https://sandbox.espago.com/api/charges')
+    card = f.card(:create, espago_client_id: 'cli_another_user')
+
+    assert_no_difference -> { ::Payment.count } do
+      post payments_path, params: {
+        order_number:   order.public_id,
+        payment_method: card.espago_client_id,
+      }
+    end
+
+    assert_payment_error
+    assert_not_requested charge
+  end
+
+  test 'CREATE should not pay for an order of another user' do
+    register = stub_request(:post, 'https://sandbox.espago.com/api/secure_web_page_register')
+
+    assert_no_difference -> { ::Payment.count } do
+      post payments_path, params: {
+        order_number:   f.order(:create).public_id,
+        payment_method: 'secure_web_page',
+      }
+    end
+
+    assert_payment_error
+    assert_not_requested register
+  end
+
   test 'CREATE should create storing payment when cof=storing' do
     VCR.use_cassette('CREATE should create storing payment when cof=storing') do
       post payments_path, params: {
@@ -490,6 +525,91 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'p', text: 'No requests yet'
   end
 
+  test 'SHOW should not show a payment of another user' do
+    get payment_path(f.payment(:create))
+
+    assert_payment_error
+  end
+
+  test 'IFRAME3 should show the iframe3 page to the owner of the payment' do
+    get iframe3_payment_path(f.payment(:create, order:, espago_payment_id: 'pay_1'))
+
+    assert_response :success
+    assert_select '.iframe3'
+  end
+
+  test 'IFRAME3 should not show the iframe3 page of a payment of another user' do
+    get iframe3_payment_path(f.payment(:create, espago_payment_id: 'pay_1'))
+
+    assert_payment_error
+  end
+
+  test 'IFRAME3_CALLBACK should check the payment and redirect its owner to the order' do
+    payment = f.payment(:create, order:, espago_payment_id: 'pay_1')
+    stub_check(state: 'executed')
+
+    post iframe3_callback_payments_path, params: { espago_payment_id: 'pay_1' }
+
+    assert_redirected_to order_path(order)
+    assert_equal 'Payment successful!', flash[:notice]
+    assert_equal 'executed', payment.reload.state
+  end
+
+  test 'IFRAME3_CALLBACK should not check a payment of another user' do
+    f.payment(:create, espago_payment_id: 'pay_1')
+    check = stub_check(state: 'executed')
+
+    post iframe3_callback_payments_path, params: { espago_payment_id: 'pay_1' }
+
+    assert_payment_error
+    assert_not_requested check
+  end
+
+  test 'SUCCESS should check the payment and redirect its owner to the order' do
+    payment = f.payment(:create, order:, espago_payment_id: 'pay_1')
+    stub_check(state: 'executed')
+
+    get success_payment_path(payment)
+
+    assert_redirected_to order_path(order)
+    assert_equal 'Payment successful!', flash[:notice]
+    assert_equal 'executed', payment.reload.state
+  end
+
+  test 'PENDING should check the payment and redirect its owner to the order' do
+    payment = f.payment(:create, order:, espago_payment_id: 'pay_1')
+    stub_check(state: 'tds_redirected')
+
+    get pending_payment_path(payment)
+
+    assert_redirected_to order_path(order)
+    assert_equal 'Payment is being processed!', flash[:alert]
+    assert_equal 'tds_redirected', payment.reload.state
+  end
+
+  test 'REJECTED should check the payment and redirect its owner to the order' do
+    payment = f.payment(:create, order:, espago_payment_id: 'pay_1')
+    stub_check(state: 'rejected')
+
+    get rejected_payment_path(payment)
+
+    assert_redirected_to order_path(order)
+    assert_equal 'Payment rejected!', flash[:alert]
+    assert_equal 'rejected', payment.reload.state
+  end
+
+  test 'SUCCESS, PENDING and REJECTED should not check a payment of another user' do
+    payment = f.payment(:create, espago_payment_id: 'pay_1')
+    check = stub_check(state: 'executed')
+
+    [success_payment_path(payment), pending_payment_path(payment), rejected_payment_path(payment)].each do |path|
+      get path
+
+      assert_payment_error
+    end
+    assert_not_requested check
+  end
+
   test 'REVERSE should reverse payment' do
     reversable_payment = f.payment(:create, state: 'executed', espago_payment_id: 'pay_a34umN5BSYK2nMN-', order:)
     VCR.use_cassette('REVERSE should reverse payment') do
@@ -517,6 +637,17 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to account_path
     assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
+  end
+
+  test 'REVERSE should not reverse a payment of another user' do
+    payment = f.payment(:create, state: 'executed', espago_payment_id: 'pay_1')
+    reverse = stub_request(:delete, 'https://sandbox.espago.com/api/charges/pay_1')
+
+    post reverse_payment_path(payment)
+
+    assert_payment_error
+    assert_not_requested reverse
+    assert_equal 'executed', payment.reload.state
   end
 
   test 'REFUND should refund payment' do
@@ -553,7 +684,30 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
   end
 
+  test 'REFUND should not refund a payment of another user' do
+    payment = f.payment(:create, state: 'finalized', espago_payment_id: 'pay_1')
+    refund = stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund')
+
+    post refund_payment_path(payment)
+
+    assert_payment_error
+    assert_not_requested refund
+    assert_equal 'finalized', payment.reload.state
+  end
+
   private
+
+  #: -> void
+  def assert_payment_error
+    assert_redirected_to account_path
+    assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
+  end
+
+  #: (state: String) -> WebMock::RequestStub
+  def stub_check(state:)
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+      .to_return(status: 200, body: { id: 'pay_1', state: }.to_json)
+  end
 
   #: (::Payment payment, Symbol action, ActiveSupport::TimeWithZone created_at, ?body: Hash[Symbol, untyped]?, ?http_status: Integer?, ?http_error: String?) -> void
   def log(payment, action, created_at, body: nil, http_status: nil, http_error: nil)

@@ -9,7 +9,7 @@ module Paymentable
 
   #: -> void
   def set_payment
-    @payment = Payment.find_by(public_id: params[:public_id]) #: ::Payment?
+    @payment = current_user.payments.find_by(public_id: params[:public_id]) #: ::Payment?
   end
 
   #: -> void
@@ -17,7 +17,7 @@ module Paymentable
     order_number = params[:order_number]
     raise payment_error! unless order_number.present?
 
-    @order = Order.includes(order_items: :product).find_by(public_id: order_number) #: ::Order?
+    @order = current_user.orders.includes(order_items: :product).find_by(public_id: order_number) #: ::Order?
   end
 
   #: -> void
@@ -86,7 +86,7 @@ module Paymentable
     when :iframe
       params[:card_token]
     when :cit
-      params[:payment_method]
+      saved_card_client_id
     when :google_pay
       EspagoClient::Sandbox::GooglePayToken.new(env: Shopik.espago_env, scenario: :elavon_pan_only).to_s
     when :apple_pay
@@ -95,6 +95,14 @@ module Paymentable
     end
   rescue EspagoClient::Sandbox::WalletTokenError
     raise payment_error!
+  end
+
+  #: -> String
+  def saved_card_client_id
+    card = current_user.cards.find_by(espago_client_id: params[:payment_method]) #: ::Card?
+    raise payment_error! unless card
+
+    card.espago_client_id
   end
 
   #: -> void

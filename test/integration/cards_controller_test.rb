@@ -24,6 +24,40 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_requested(:delete, 'https://sandbox.espago.com/api/clients/cli_a34pqoBJZ1WAhoCB', times: 1)
   end
 
+  test 'DELETE should not delete a card of another user' do
+    card = f.card(:create)
+
+    assert_no_difference -> { Card.count } do
+      delete card_path(card)
+    end
+
+    assert_redirected_to account_path
+    assert_equal 'We are experiencing an issue with your Saved Card!', flash[:alert]
+    assert_not_requested :delete, "https://sandbox.espago.com/api/clients/#{card.espago_client_id}"
+  end
+
+  test 'SHOW should show the card to its owner' do
+    get card_path(f.card(:create, user: user))
+
+    assert_response :success
+  end
+
+  test 'SHOW should not show a card of another user' do
+    get card_path(f.card(:create))
+
+    assert_redirected_to account_path
+    assert_equal 'We are experiencing an issue with your Saved Card!', flash[:alert]
+  end
+
+  test 'SHOW should redirect to sign in when signed out' do
+    card = f.card(:create, user: user)
+    sign_out user
+
+    get card_path(card)
+
+    assert_redirected_to new_user_session_path
+  end
+
   private
 
   #: -> User
