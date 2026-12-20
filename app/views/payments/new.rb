@@ -50,7 +50,7 @@ class Views::Payments::New < Views::Base
   #: -> void
   def payment_methods
     @cards.each do |card|
-      payment_method_radio(id: card.public_id, value: card.espago_client_id) do
+      payment_method_radio(id: card.public_id, value: card.public_id) do
         "**** **** **** #{card.last4} | #{card.first_name} #{card.last_name} | #{card.company}"
       end
     end

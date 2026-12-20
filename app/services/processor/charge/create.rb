@@ -4,15 +4,17 @@
 module Processor
   module Charge
     class Create
-      #: (payment: ::Payment) -> void
-      def initialize(payment:)
+      #: (::Payment payment, payment_means: String?) -> void
+      def initialize(payment, payment_means:)
         @payment = payment
+        @payment_means = payment_means
+        @payment_method = PaymentMethod.of(payment) #: PaymentMethod::Base
       end
 
       #: -> EspagoClient::Response[EspagoClient::Model::Charge]
       def process
-        builder = request_builder
-        response = RequestSender.new(@payment, builder.build, action: builder.action).process
+        request = @payment_method.charge_request(@payment, @payment_means)
+        response = RequestSender.new(@payment, request, action: @payment_method.action).process
 
         if response.request_succeeded?
           RequestManager.new(@payment, response).process
@@ -29,18 +31,7 @@ module Processor
       # Nobody can pay on a page whose address the customer never received.
       #: (EspagoClient::Response[EspagoClient::Model::Charge]) -> String
       def state_without_charge(response)
-        response.request_uncertain? && @payment.direct_charge? ? 'unconfirmed' : 'refused'
-      end
-
-      #: -> RequestBuilder::Base
-      def request_builder
-        if @payment.direct_charge?
-          RequestBuilder::CreateCharge.new(@payment)
-        elsif @payment.iframe3?
-          RequestBuilder::InitCharge.new(@payment)
-        else
-          RequestBuilder::RegisterSecureWebPage.new(@payment)
-        end
+        response.request_uncertain? && @payment_method.direct_charge? ? 'unconfirmed' : 'refused'
       end
     end
   end

@@ -2,9 +2,6 @@
 # typed: strict
 
 class Payment < ApplicationRecord
-  CARD_SAVING_METHODS = %i[iframe secure_web_page iframe3].freeze #: Array[Symbol]
-  DIRECT_CHARGE_METHODS = %w[iframe cit google_pay apple_pay].freeze #: Array[String]
-
   SUCCESSFUL_STATES = %w[executed reversed refunded].freeze #: Array[String]
   FAILED_STATES = [*EspagoClient::Model::Charge::DECLINED_STATES, 'refused'].freeze #: Array[String]
 
@@ -23,7 +20,7 @@ class Payment < ApplicationRecord
   # Their charge can still change at Espago without Shopik doing anything.
   scope :should_be_checked, -> { unfinished.or(where(state: 'executed', settled_at: nil)) }
 
-  enum :payment_method, %i[iframe secure_web_page iframe3 google_pay apple_pay cit]
+  enum :payment_method, %i[iframe secure_web_page iframe3 google_pay apple_pay saved_card]
   enum :cof, %i[storing]
   enum :kind, %i[sale]
   enum :espago_channel, %i[elavon_cc elavon_google_pay elavon_apple_pay]
@@ -73,9 +70,8 @@ class Payment < ApplicationRecord
   #: -> bool
   def refused? = state == 'refused'
 
-  # Sent to Espago as a finished charge, rather than as a page where the customer still has to pay.
   #: -> bool
-  def direct_charge? = DIRECT_CHARGE_METHODS.include?(payment_method)
+  def direct_charge? = PaymentMethod.of(self).direct_charge?
 
   #: -> bool
   def settled? = !settled_at.nil?

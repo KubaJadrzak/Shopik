@@ -11,7 +11,7 @@ Shopik is a demo shop whose real purpose is a complete and secure integration wi
   - iFrame (Espago's card form embedded in the page),
   - iFrame 3.0,
   - Google Pay and Apple Pay, both simulated (see below).
-- Saving a card while paying through Secure Web Page, iFrame or iFrame 3.0, paying with it later (CIT payments), and deleting saved cards.
+- Saving a card while paying through Secure Web Page, iFrame or iFrame 3.0, paying with it later, and deleting saved cards.
 - Cancelling an order (payment reversal) and returning it (refund).
 - Retrying a payment that was rejected or abandoned. An abandoned charge is discarded at Espago first, so nobody can pay twice for one order.
 - Payment status checks every five minutes and whenever a page needs them, plus an endpoint for Espago's webhooks (back requests).
