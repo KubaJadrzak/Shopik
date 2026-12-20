@@ -2,6 +2,8 @@
 
 A payment's state is the state of its charge at Espago. A failed status check, refund or reversal says nothing about the charge, so it goes into the Espago History and leaves the state alone. A back request is only a signal: Shopik logs it and then asks Espago for the charge's current state, so a late, repeated or out-of-order back request can't write an old state.
 
+The one exception is `refunded`, which Espago sets after any refund, even a partial one. Shopik keeps such a payment `executed`, because the payment did take its money: what was given back belongs to the order's returns and their refunds.
+
 While Espago has no charge to report on, the payment has one of Shopik's own states: `new`, `unconfirmed` (the request got no answer, so there may be a charge) or `refused` (there is no charge).
 
 ## Considered Options
