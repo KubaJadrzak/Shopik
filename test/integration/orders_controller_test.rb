@@ -33,9 +33,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
 
     order = ::Order.first #: as !nil
     assert_equal BigDecimal('35.97'), order.total_price
-    first_item = order.order_items.first #: as !nil
-    assert_equal BigDecimal('11.99'), first_item.price
-    assert_equal 3, first_item.quantity
+    assert_equal [BigDecimal('11.99')] * 3, order.order_items.map(&:price)
   end
 
   test 'CREATE should raise redirect_to account_path and show alert if cart is empty' do

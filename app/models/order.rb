@@ -38,11 +38,9 @@ class Order < ApplicationRecord
     payments.find(&:executed?)
   end
 
-  #: (Hash[Product, Integer] quantities) -> void
-  def build_order_items(quantities)
-    quantities.each do |product, quantity|
-      order_items.build(product:, quantity:, price: product.price)
-    end
+  #: (Enumerable[Product] products) -> void
+  def build_order_items(products)
+    products.each { |product| order_items.build(product:, price: product.price) }
   end
 
   # Locks the order, so that two requests at the same moment can't both start a payment.

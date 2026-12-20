@@ -27,6 +27,16 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_select '#espago_form input[type=checkbox][name=cof][value=storing]', count: 1
   end
 
+  test 'NEW should show equal order items as one line with their count' do
+    hat = f.product(:create, title: 'Hat', price: 5.00)
+    order.order_items.create!([{ product: hat, price: 5.00 }, { product: hat, price: 5.00 }, { product: hat, price: 4.00 }])
+
+    get new_payment_path(order_number: order.public_id)
+
+    rows = css_select('table tbody tr').map { |row| row.css('td').map(&:text) }
+    assert_equal [['Hat', '5.00 zł', '2', '10.00 zł'], ['Hat', '4.00 zł', '1', '4.00 zł']], rows[1..2]
+  end
+
   test 'NEW should not offer an expired card' do
     expired = f.card(:create, user:, year: 1.month.ago.year, month: 1.month.ago.month)
 

@@ -24,7 +24,7 @@ class OrdersController < ApplicationController
       total_price: current_user.cart_total_price,
       ordered_at:  Time.current,
     )
-    @order.build_order_items(current_user.cart_quantities)
+    @order.build_order_items(current_user.cart_products)
 
     raise order_error! unless @order.save
 

@@ -886,51 +886,6 @@ class OrderItem
     sig { void }
     def product_id_will_change!; end
 
-    sig { returns(::Integer) }
-    def quantity; end
-
-    sig { params(value: ::Integer).returns(::Integer) }
-    def quantity=(value); end
-
-    sig { returns(T::Boolean) }
-    def quantity?; end
-
-    sig { returns(T.nilable(::Integer)) }
-    def quantity_before_last_save; end
-
-    sig { returns(T.untyped) }
-    def quantity_before_type_cast; end
-
-    sig { returns(T::Boolean) }
-    def quantity_came_from_user?; end
-
-    sig { returns(T.nilable([::Integer, ::Integer])) }
-    def quantity_change; end
-
-    sig { returns(T.nilable([::Integer, ::Integer])) }
-    def quantity_change_to_be_saved; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def quantity_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::Integer)) }
-    def quantity_in_database; end
-
-    sig { returns(T.nilable([::Integer, ::Integer])) }
-    def quantity_previous_change; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def quantity_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::Integer)) }
-    def quantity_previously_was; end
-
-    sig { returns(T.nilable(::Integer)) }
-    def quantity_was; end
-
-    sig { void }
-    def quantity_will_change!; end
-
     sig { void }
     def restore_created_at!; end
 
@@ -948,9 +903,6 @@ class OrderItem
 
     sig { void }
     def restore_product_id!; end
-
-    sig { void }
-    def restore_quantity!; end
 
     sig { void }
     def restore_updated_at!; end
@@ -990,12 +942,6 @@ class OrderItem
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def saved_change_to_product_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable([::Integer, ::Integer])) }
-    def saved_change_to_quantity; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def saved_change_to_quantity?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { returns(T.nilable([::ActiveSupport::TimeWithZone, ::ActiveSupport::TimeWithZone])) }
     def saved_change_to_updated_at; end
@@ -1065,9 +1011,6 @@ class OrderItem
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_product_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def will_save_change_to_quantity?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_updated_at?(from: T.unsafe(nil), to: T.unsafe(nil)); end
