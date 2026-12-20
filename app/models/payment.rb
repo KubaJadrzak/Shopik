@@ -3,6 +3,8 @@
 
 class Payment < ApplicationRecord
   SUCCESSFUL_STATES = %w[executed reversed refunded].freeze #: Array[String]
+  # Espago leaves a charge in these states until the customer finishes paying, and ends it if they never do.
+  WAITING_FOR_CUSTOMER_STATES = %w[new dcc_decision tds_redirected].freeze #: Array[String]
   FAILED_STATES = [*EspagoClient::Model::Charge::DECLINED_STATES, 'refused'].freeze #: Array[String]
 
   belongs_to :order, touch: true
@@ -66,6 +68,9 @@ class Payment < ApplicationRecord
 
   #: -> bool
   def unconfirmed? = state == 'unconfirmed'
+
+  #: -> bool
+  def waiting_for_customer? = WAITING_FOR_CUSTOMER_STATES.include?(state)
 
   #: -> bool
   def refused? = state == 'refused'

@@ -173,6 +173,8 @@ class PaymentsController < ApplicationController
       { alert: 'Payment rejected!' }
     elsif payment.unconfirmed?
       { alert: 'We are experiencing an issue with your payment!' }
+    elsif payment.waiting_for_customer?
+      { alert: "You haven't finished paying for this order." }
     else
       { alert: 'Payment is being processed!' }
     end

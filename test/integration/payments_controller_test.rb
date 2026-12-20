@@ -693,8 +693,17 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     get pending_payment_path(payment)
 
     assert_redirected_to order_path(order)
-    assert_equal 'Payment is being processed!', flash[:alert]
+    assert_equal "You haven't finished paying for this order.", flash[:alert]
     assert_equal 'tds_redirected', payment.reload.state
+  end
+
+  test 'PENDING should say a payment is being processed while Espago works on it without the customer' do
+    payment = f.payment(:create, order:, espago_charge_id: 'pay_1')
+    stub_check(state: 'state_added_later')
+
+    get pending_payment_path(payment)
+
+    assert_equal 'Payment is being processed!', flash[:alert]
   end
 
   test 'REJECTED should check the payment and redirect its owner to the order' do
