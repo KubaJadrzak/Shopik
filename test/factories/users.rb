@@ -3,7 +3,6 @@
 FactoryBot.define do
   factory :user do
     sequence(:email) { |n| "jan.kowalski#{n}@example.com" }
-    sequence(:username) { |n| "example#{n}" }
     password { 'example123' }
     password_confirmation { 'example123' }
   end

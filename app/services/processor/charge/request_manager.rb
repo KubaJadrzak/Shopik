@@ -21,9 +21,9 @@ module Processor
 
         @payment.state = state
         assign_charge_details(charge) if @charge_details
-        @payment.card ||= find_card(charge) || create_card(charge) if @payment.executed?
-
         @payment.save!
+
+        save_card(charge) if @payment.executed? && @payment.card.nil?
       end
 
       private
@@ -51,6 +51,15 @@ module Processor
         @payment.settled_at = charge.reversable ? nil : @payment.settled_at || Time.current
       end
 
+      # The payment is already saved, so a card that can't be saved must not undo it.
+      #: (EspagoClient::Model::Charge) -> void
+      def save_card(charge)
+        card = find_card(charge) || create_card(charge)
+        @payment.update!(card:) if card
+      rescue ActiveRecord::ActiveRecordError => e
+        Rails.error.report(e)
+      end
+
       #: (EspagoClient::Model::Charge) -> ::Card?
       def find_card(charge)
         ::Card.find_by(espago_client_id: charge.client) if charge.client
@@ -61,7 +70,7 @@ module Processor
         return unless charge.client && @payment.storing?
 
         card = charge.card
-        @payment.user.cards.create(
+        @payment.user.cards.create!(
           espago_client_id: charge.client,
           card_identifier:  card&.card_identifier,
           company:          card&.company,

@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
 class Users::RegistrationsController < Devise::RegistrationsController
-  # Before Devise's default action runs, permit the username parameter
-  before_action :configure_sign_up_params, only: [:create]
-
   def new
     super do |resource|
       return render Views::Devise::Registrations::New.new(resource:)
@@ -73,10 +70,6 @@ class Users::RegistrationsController < Devise::RegistrationsController
       ::Processor::Client::Delete.new(card).process
       card.destroyed?
     end
-  end
-
-  def configure_sign_up_params
-    devise_parameter_sanitizer.permit(:sign_up, keys: [:username])
   end
 
   def after_update_path_for

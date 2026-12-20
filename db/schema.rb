@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_134000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_190100) do
   create_table "cards", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "company"
@@ -18,8 +18,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_134000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "public_id", null: false
-    t.string "first_name", null: false
-    t.string "last_name", null: false
+    t.string "first_name"
+    t.string "last_name"
     t.integer "month", null: false
     t.integer "year", null: false
     t.string "card_identifier"
@@ -126,10 +126,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_134000) do
     t.datetime "remember_created_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "username", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
-    t.index ["username"], name: "index_users_on_username", unique: true
   end
 
   add_foreign_key "cards", "users"

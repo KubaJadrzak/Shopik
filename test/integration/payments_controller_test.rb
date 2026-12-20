@@ -715,6 +715,33 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'cli_new', payment.reload.card&.espago_client_id
   end
 
+  test 'SUCCESS should record a paid payment and save a card that carries no name' do
+    payment = f.payment(:create, order:, espago_charge_id: 'pay_1', cof: :storing)
+    card = { last4: '0006', company: 'VI', first_name: nil, last_name: nil, month: 1, year: 2030 }
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+      .to_return(status: 200, body: { id: 'pay_1', state: 'executed', client: 'cli_new', card: }.to_json)
+
+    get success_payment_path(payment)
+
+    assert_equal 'Payment successful!', flash[:notice]
+    assert_equal 'executed', payment.reload.state
+    assert_nil payment.card&.first_name
+    assert_equal 'cli_new', payment.card&.espago_client_id
+  end
+
+  test 'SUCCESS should record a paid payment even when its card cannot be saved' do
+    payment = f.payment(:create, order:, espago_charge_id: 'pay_1', cof: :storing)
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+      .to_return(status: 200, body: { id: 'pay_1', state: 'executed', client: 'cli_new', card: { last4: '0006' } }.to_json)
+
+    assert_no_difference -> { Card.count } do
+      get success_payment_path(payment)
+    end
+
+    assert_equal 'Payment successful!', flash[:notice]
+    assert_equal 'executed', payment.reload.state
+  end
+
   test 'REVERSE should reverse payment' do
     reversable_payment = f.payment(:create, :executed, espago_charge_id: 'pay_a34umN5BSYK2nMN-', order:)
     VCR.use_cassette('REVERSE should reverse payment') do
