@@ -22,7 +22,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       assert_select 'input[type=radio][id=?][value=?]', card.public_id, card.public_id, count: 1
       assert_select 'label[for=?]', card.public_id, count: 1
     end
-    assert_select 'label[for=iframe]', text: 'iFrame', count: 1
+    assert_select 'label[for=iframe]', text: 'iFrame (legacy)', count: 1
     assert_select '#espago_form input[type=checkbox][name=cof][value=storing]', count: 1
   end
 
