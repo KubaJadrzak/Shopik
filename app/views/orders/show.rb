@@ -27,7 +27,8 @@ class Views::Orders::Show < Views::Base
                   method: :post, class: 'btn btn-success', data: { turbo: false }
       end
       if @order.cancellable?
-        a(class: 'btn btn-success', href: cancel_order_path(@order)) { 'Cancel Order' }
+        button_to 'Cancel Order', order_cancellation_path(@order),
+                  method: :post, class: 'btn btn-danger me-2', form: { data: { turbo_confirm: 'Cancel this order?' } }
       end
       if @order.returnable?
         a(class: 'btn btn-success', href: return_order_path(@order), data: { turbo: 'false' }) { 'Return Order' }

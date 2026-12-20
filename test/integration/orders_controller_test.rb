@@ -124,17 +124,6 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'We are experiencing an issue with your Order!', flash[:alert]
   end
 
-  test 'CANCEL should show the cancellation of a paid order' do
-    order = f.order(:create, user: user)
-    f.payment(:create, :executed, order:)
-
-    get cancel_order_path(order)
-
-    assert_response :success
-    get return_order_path(order)
-    assert_redirected_to account_path
-  end
-
   test 'RETURN should show the return of an order whose payment is settled' do
     order = f.order(:create, user: user)
     f.payment(:create, :settled, order:)
@@ -142,17 +131,6 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     get return_order_path(order)
 
     assert_response :success
-    get cancel_order_path(order)
-    assert_redirected_to account_path
-  end
-
-  test 'CANCEL should raise redirect_to account_path and show alert if order cannot be cancelled' do
-    order = f.order(:create, user: user)
-    f.payment(:create, order:)
-    get cancel_order_path(order)
-
-    assert_redirected_to account_path
-    assert_equal 'We are experiencing an issue with your Order!', flash[:alert]
   end
 
   test 'RETURN should raise redirect_to account_path and show alert if order cannot be returned' do
@@ -188,14 +166,14 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     stub_check('pay_1', state: 'executed', reversable: true)
     get order_path(order)
     assert_select '.badge', text: 'Preparing for Shipment', count: 1
-    assert_select 'a', text: 'Cancel Order', count: 1
+    assert_select 'form[action=?][data-turbo-confirm] button', order_cancellation_path(order), text: 'Cancel Order', count: 1
     assert_select 'a', text: 'Return Order', count: 0
 
     travel 11.seconds
     check = stub_check('pay_1', state: 'executed')
     2.times { get order_path(order) }
     assert_select '.badge', text: 'Shipped', count: 1
-    assert_select 'a', text: 'Cancel Order', count: 0
+    assert_select 'button', text: 'Cancel Order', count: 0
     assert_select 'a', text: 'Return Order', count: 0
     assert_requested check, times: 2
 
@@ -244,16 +222,6 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     f.payment(:create, order:, state: 'resigned')
 
     post retry_payment_order_path(order)
-
-    assert_redirected_to account_path
-    assert_equal 'We are experiencing an issue with your Order!', flash[:alert]
-  end
-
-  test 'CANCEL should not show the cancellation of an order of another user' do
-    order = f.order(:create)
-    f.payment(:create, :executed, order:)
-
-    get cancel_order_path(order)
 
     assert_redirected_to account_path
     assert_equal 'We are experiencing an issue with your Order!', flash[:alert]

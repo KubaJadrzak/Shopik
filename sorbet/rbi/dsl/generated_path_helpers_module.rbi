@@ -25,9 +25,6 @@ module GeneratedPathHelpersModule
   def back_request_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def cancel_order_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def cancel_user_registration_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -68,6 +65,9 @@ module GeneratedPathHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def new_user_session_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def order_cancellation_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def order_path(*args); end
@@ -182,9 +182,6 @@ module GeneratedPathHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def return_order_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def reverse_payment_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def root_path(*args); end

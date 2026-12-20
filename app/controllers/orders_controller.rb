@@ -6,7 +6,7 @@ class OrdersController < ApplicationController
 
   before_action :authenticate_user!
   before_action :ensure_cart_has_items, only: :create
-  before_action :set_order, only: %i[show retry_payment cancel return]
+  before_action :set_order, only: %i[show retry_payment return]
 
   #: -> void
   def show
@@ -46,15 +46,6 @@ class OrdersController < ApplicationController
     else
       redirect_to order_path(order), notice: 'Your last payment went through, so there is nothing left to pay!'
     end
-  end
-
-  #: -> void
-  def cancel
-    order = @order
-    payment = order&.executed_payment
-    raise order_error! unless order && payment && order.cancellable?
-
-    render Views::Orders::Cancel.new(order:, payment:)
   end
 
   #: -> void

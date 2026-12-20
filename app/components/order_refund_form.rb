@@ -1,7 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-# Confirms giving the money for an order back: cancelling (reversing) or returning (refunding) it.
+# Confirms returning an order by refunding its payment.
 class Components::OrderRefundForm < Components::Base
   # @param title is used as the heading and as the submit button label
   # @param url is where the form posts to

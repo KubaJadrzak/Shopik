@@ -25,9 +25,6 @@ module GeneratedUrlHelpersModule
   def back_request_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def cancel_order_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def cancel_user_registration_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -68,6 +65,9 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def new_user_session_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def order_cancellation_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def order_url(*args); end
@@ -182,9 +182,6 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def return_order_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def reverse_payment_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def root_url(*args); end

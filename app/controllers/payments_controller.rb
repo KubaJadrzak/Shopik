@@ -5,7 +5,7 @@ class PaymentsController < ApplicationController
   include Errors::PaymentErrors
 
   before_action :authenticate_user!
-  before_action :set_payment, only: %i[show reverse refund success rejected pending iframe3]
+  before_action :set_payment, only: %i[show refund success rejected pending iframe3]
   before_action :set_order, only: %i[new create]
   before_action :redirect_unpayable_order, only: %i[new create]
 
@@ -48,14 +48,6 @@ class PaymentsController < ApplicationController
     return redirect_to iframe3_payment_path(payment) if iframe3_started?(payment, response)
 
     continue_payment(response)
-  end
-
-  #: -> void
-  def reverse
-    raise payment_error! unless @payment&.reversable?
-
-    response = ::Processor::Charge::Reverse.new(@payment).process
-    finish_giving_back('Cancellation', response, &:reversed?)
   end
 
   #: -> void

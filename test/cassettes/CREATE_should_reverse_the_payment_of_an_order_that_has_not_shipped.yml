@@ -116,6 +116,6 @@ http_interactions:
       - chunked
     body:
       encoding: UTF-8
-      string: '{"id":"pay_a34umN5BSYK2nMN-","description":"Shopik VCR reverse test","channel":"elavon_apple_pay","amount":"10.00","currency":"PLN","state":"reversed","client":"cli_a34P48YOTWy7Kcu6","created_at":1797526652,"apple_pay_application":{"company":"VI","pan_last4":"0006","exp_year":2029,"exp_month":1,"created_at":1797526652},"issuer_response_code":"00","transaction_id":"tr_a340wQIGA","service":"<ESPAGO_APP_ID>","acquirer":"elavon","payment_method":"apple_pay"}'
+      string: '{"id":"pay_a34umN5BSYK2nMN-","description":"Shopik VCR reverse test","channel":"elavon_apple_pay","amount":"10.00","currency":"PLN","state":"executed","reversable":true,"client":"cli_a34P48YOTWy7Kcu6","created_at":1797526652,"apple_pay_application":{"company":"VI","pan_last4":"0006","exp_year":2029,"exp_month":1,"created_at":1797526652},"issuer_response_code":"00","transaction_id":"tr_a340wQIGA","service":"<ESPAGO_APP_ID>","acquirer":"elavon","payment_method":"apple_pay"}'
   recorded_at: Thu, 17 Dec 2026 16:57:53 GMT
 recorded_with: VCR 6.4.1
