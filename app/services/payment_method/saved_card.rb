@@ -17,6 +17,7 @@ module PaymentMethod
       user = order.user #: as !nil
       card = user.cards.find_by(public_id: params[:payment_method]) #: ::Card?
       raise payment_error! unless card
+      raise payment_error!('This card has expired!') if card.expired?
 
       card.espago_client_id
     end

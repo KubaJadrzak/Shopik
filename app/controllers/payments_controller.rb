@@ -14,7 +14,7 @@ class PaymentsController < ApplicationController
     order = @order
     raise payment_error! unless order
 
-    render Views::Payments::New.new(order:, cards: current_user.cards, public_key: espago_public_key)
+    render Views::Payments::New.new(order:, cards: current_user.cards.unexpired, public_key: espago_public_key)
   end
 
   #: -> void

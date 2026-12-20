@@ -26,6 +26,16 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_select '#espago_form input[type=checkbox][name=cof][value=storing]', count: 1
   end
 
+  test 'NEW should not offer an expired card' do
+    expired = f.card(:create, user:, year: 1.month.ago.year, month: 1.month.ago.month)
+
+    get new_payment_path(order_number: order.public_id)
+
+    assert_response :success
+    assert_select 'input[type=radio][value^=card_]', count: 1
+    assert_select 'input[type=radio][value=?]', expired.public_id, count: 0
+  end
+
   test 'NEW should list the order items at the price they were ordered at' do
     order_item = order.order_items.first #: as !nil
     product = order_item.product #: as !nil
@@ -374,6 +384,18 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_payment_error
+    assert_not_requested charge
+  end
+
+  test 'CREATE should not charge an expired card' do
+    charge = stub_request(:post, 'https://sandbox.espago.com/api/charges')
+    card = f.card(:create, user:, year: 1.month.ago.year, month: 1.month.ago.month)
+
+    post payments_path, params: { order_number: order.public_id, payment_method: card.public_id }
+
+    assert_redirected_to account_path
+    assert_equal 'This card has expired!', flash[:alert]
+    assert_equal 0, ::Payment.count
     assert_not_requested charge
   end
 

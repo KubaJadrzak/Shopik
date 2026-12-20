@@ -66,6 +66,17 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test 'SHOW should say when the card expires and whether it has' do
+    get card_path(f.card(:create, user:, year: 2030, month: 4))
+
+    assert_select '.col', text: 'Expires: 04/2030', count: 1
+    assert_select '.badge', text: 'Valid', count: 1
+
+    get card_path(f.card(:create, user:, year: 1.month.ago.year, month: 1.month.ago.month))
+
+    assert_select '.badge', text: 'Expired', count: 1
+  end
+
   test 'SHOW should not show a card of another user' do
     get card_path(f.card(:create))
 

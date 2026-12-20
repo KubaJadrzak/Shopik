@@ -8,7 +8,7 @@ FactoryBot.define do
     last_name { 'Doe' }
     espago_client_id { 'cli_9d05-phkJnJOajc0' }
     card_identifier { 'cid_9cfzW0qxuoyOOi5h' }
-    year { 2028 }
+    year { Date.current.year + 2 }
     month { 1 }
     company { 'VI' }
   end
