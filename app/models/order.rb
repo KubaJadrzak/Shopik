@@ -3,10 +3,12 @@
 
 class Order < ApplicationRecord
   DELIVERY_TIME = 1.day #: ActiveSupport::Duration
+  RETURN_PERIOD = 14.days #: ActiveSupport::Duration
 
   belongs_to :user, touch: true
   has_many :order_items, dependent: :destroy
   has_many :payments, -> { order(created_at: :desc) }, dependent: :destroy
+  has_many :returns, -> { order(created_at: :desc) }, dependent: :destroy
 
   validates :total_price, presence: true
   validates :ordered_at, presence: true
@@ -23,7 +25,8 @@ class Order < ApplicationRecord
   #: -> String
   def state
     if cancelled? then 'Cancelled'
-    elsif payments.any?(&:refunded?) then 'Returned'
+    elsif order_items.all?(&:returned?) then 'Returned'
+    elsif order_items.any?(&:returned?) then 'Partially Returned'
     elsif delivered? then 'Delivered'
     elsif shipped? then 'Shipped'
     elsif executed_payment then 'Preparing for Shipment'
@@ -53,6 +56,15 @@ class Order < ApplicationRecord
     delivered = delivered_at
     !delivered.nil? && delivered <= Time.current
   end
+
+  #: -> ActiveSupport::TimeWithZone?
+  def returnable_until
+    delivered = delivered_at
+    delivered + RETURN_PERIOD if delivered
+  end
+
+  #: -> Array[::OrderItem]
+  def returnable_items = order_items.select(&:returnable?)
 
   #: -> ::Payment?
   def last_payment
@@ -94,7 +106,19 @@ class Order < ApplicationRecord
   end
 
   #: -> bool
-  def returnable? = delivered?
+  def returnable?
+    until_time = returnable_until
+    delivered? && !until_time.nil? && Time.current < until_time && returnable_items.any?
+  end
+
+  # Locks the order, so that two requests at the same moment can't return one item twice.
+  #: (Array[String] order_item_ids) -> ::Return?
+  def start_return(order_item_ids)
+    with_lock do
+      items = returnable_items.select { |item| order_item_ids.include?(item.id.to_s) }
+      returns.create!(amount: items.sum(BigDecimal(0), &:price), order_items: items) if items.any?
+    end
+  end
 
   private
 

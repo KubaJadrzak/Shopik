@@ -15,7 +15,6 @@ class OrderTest < ActiveSupport::TestCase
       %w[executed rejected] => 'Preparing for Shipment',
       %w[rejected executed] => 'Preparing for Shipment',
       %w[rejected reversed] => 'Cancelled',
-      %w[refunded rejected] => 'Returned',
     }.each do |payment_states, state|
       assert_equal state, order_with_payments(payment_states).state, "payments: #{payment_states}"
     end

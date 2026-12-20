@@ -6,7 +6,7 @@ class OrdersController < ApplicationController
 
   before_action :authenticate_user!
   before_action :ensure_cart_has_items, only: :create
-  before_action :set_order, only: %i[show retry_payment return]
+  before_action :set_order, only: %i[show retry_payment]
 
   #: -> void
   def show
@@ -48,20 +48,11 @@ class OrdersController < ApplicationController
     end
   end
 
-  #: -> void
-  def return
-    order = @order
-    payment = order&.executed_payment
-    raise order_error! unless order && payment && order.returnable?
-
-    render Views::Orders::Return.new(order:, payment:)
-  end
-
   private
 
   #: -> void
   def set_order
-    @order = current_user.orders.includes(order_items: :product).find_by(public_id: params[:public_id]) #: ::Order?
+    @order = current_user.orders.includes(order_items: %i[product returns]).find_by(public_id: params[:public_id]) #: ::Order?
   end
 
   #: -> void

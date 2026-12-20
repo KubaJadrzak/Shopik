@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_091000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_100000) do
   create_table "cards", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "company"
@@ -117,6 +117,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_091000) do
     t.index ["request_id"], name: "index_responses_on_request_id", unique: true
   end
 
+  create_table "return_items", force: :cascade do |t|
+    t.integer "return_id", null: false
+    t.integer "order_item_id", null: false
+    t.index ["order_item_id"], name: "index_return_items_on_order_item_id"
+    t.index ["return_id", "order_item_id"], name: "index_return_items_on_return_id_and_order_item_id", unique: true
+    t.index ["return_id"], name: "index_return_items_on_return_id"
+  end
+
+  create_table "returns", force: :cascade do |t|
+    t.integer "order_id", null: false
+    t.string "public_id", null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.string "state", default: "new", null: false
+    t.string "espago_refund_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["order_id"], name: "index_returns_on_order_id"
+    t.index ["public_id"], name: "index_returns_on_public_id", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -140,4 +160,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_091000) do
   add_foreign_key "requests", "payments", on_delete: :cascade
   add_foreign_key "responses", "payments", on_delete: :cascade
   add_foreign_key "responses", "requests", on_delete: :cascade
+  add_foreign_key "return_items", "order_items"
+  add_foreign_key "return_items", "returns"
+  add_foreign_key "returns", "orders"
 end

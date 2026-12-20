@@ -22,10 +22,10 @@ Rails.application.routes.draw do
   resources :orders, param: :public_id, only: %i[create show] do
     member do
       post :retry_payment
-      get  :return
     end
 
     resource :cancellation, only: :create
+    resources :returns, only: %i[new create]
   end
 
   resources :cards, param: :public_id, only: %i[show destroy]
@@ -36,7 +36,6 @@ Rails.application.routes.draw do
 
   resources :payments, param: :public_id,  only: %i[new create show] do
     member do
-      post :refund
       get :success
       get :pending
       get :rejected

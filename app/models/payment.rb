@@ -64,9 +64,6 @@ class Payment < ApplicationRecord
   def reversed? = state == 'reversed'
 
   #: -> bool
-  def refunded? = state == 'refunded'
-
-  #: -> bool
   def unconfirmed? = state == 'unconfirmed'
 
   #: -> bool

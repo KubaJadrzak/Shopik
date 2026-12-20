@@ -8,6 +8,7 @@ class Components::OrderCard < Components::Base
     'Preparing for Shipment' => :success,
     'Shipped'                => :success,
     'Delivered'              => :success,
+    'Partially Returned'     => :success,
     'Cancelled'              => :success,
     'Returned'               => :success,
   }.freeze #: Hash[String, Symbol]

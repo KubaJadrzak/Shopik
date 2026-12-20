@@ -738,6 +738,16 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'Payment rejected!', flash[:alert]
   end
 
+  test 'SUCCESS should keep a payment executed when Espago says its charge was refunded' do
+    payment = f.payment(:create, :settled, order:, espago_charge_id: 'pay_1')
+    stub_check(state: 'refunded')
+
+    get success_payment_path(payment)
+
+    assert_equal 'executed', payment.reload.state
+    assert_equal 'refunded', payment.responses.sole.state
+  end
+
   test 'SUCCESS should not change the state of the payment when the check fails' do
     payment = f.payment(:create, :executed, order:, espago_charge_id: 'pay_1')
 
@@ -834,77 +844,6 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_equal 'Payment successful!', flash[:notice]
-    assert_equal 'executed', payment.reload.state
-  end
-
-  test 'REFUND should refund payment' do
-    refundable_payment = f.payment(:create, :settled, espago_charge_id: 'pay_a29zMWhroJ8j9BZv', order:)
-    VCR.use_cassette('REFUND should refund payment') do
-      post refund_payment_path(refundable_payment)
-    end
-
-    assert_response :redirect
-    assert_includes response.location, 'http://www.example.com/orders/order_'
-
-    assert_requested(:post, 'https://sandbox.espago.com/api/charges/pay_a29zMWhroJ8j9BZv/refund', times: 1)
-
-    refundable_payment.reload
-    assert_equal 'refunded', refundable_payment.state
-    assert_equal 'Returned', order.reload.state
-    assert_equal 'Return successful!', flash[:notice]
-
-    request = refundable_payment.requests.refund_charge.sole
-    assert_equal 'post', request.http_method
-    assert_equal 'api/charges/pay_a29zMWhroJ8j9BZv/refund', request.path
-    assert_nil request.raw_body
-
-    response = request.response #: as !nil
-    assert_equal 201, response.http_status
-    assert_equal 'refunded', response.state
-    assert_equal 'executed', response.body&.last_refund&.state
-    assert_equal %w[refund_charge check_charge], refundable_payment.requests.map(&:action)
-  end
-
-  test 'REFUND should redirect_to account_path and show alert when payment is not settled' do
-    post refund_payment_path(f.payment(:create, :executed, order:, espago_charge_id: 'pay_1'))
-
-    assert_payment_error
-  end
-
-  test 'REFUND should leave the payment settled when Espago rejects the refund' do
-    payment = f.payment(:create, :settled, order:, espago_charge_id: 'pay_1')
-    stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund')
-      .to_return(status: 201, body: { id: 'pay_1', state: 'executed', last_refund: { state: 'rejected' } }.to_json)
-    stub_check(state: 'executed')
-
-    post refund_payment_path(payment)
-
-    assert_redirected_to order_path(order)
-    assert_equal 'Return rejected!', flash[:alert]
-    assert_predicate payment.reload, :refundable?
-    assert_predicate order.reload, :returnable?
-  end
-
-  test 'REFUND should offer a cancellation again when Espago has not settled the charge after all' do
-    payment = f.payment(:create, :settled, order:, espago_charge_id: 'pay_1')
-    stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund').to_return(status: 422)
-    stub_check(state: 'executed', reversable: true)
-
-    post refund_payment_path(payment)
-
-    assert_equal 'Return rejected!', flash[:alert]
-    assert_predicate payment.reload, :reversable?
-    assert_predicate order.reload, :cancellable?
-  end
-
-  test 'REFUND should not refund a payment of another user' do
-    payment = f.payment(:create, :settled, espago_charge_id: 'pay_1')
-    refund = stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund')
-
-    post refund_payment_path(payment)
-
-    assert_payment_error
-    assert_not_requested refund
     assert_equal 'executed', payment.reload.state
   end
 

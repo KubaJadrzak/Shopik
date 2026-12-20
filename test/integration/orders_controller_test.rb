@@ -124,24 +124,6 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'We are experiencing an issue with your Order!', flash[:alert]
   end
 
-  test 'RETURN should show the return of an order whose payment is settled' do
-    order = f.order(:create, user: user)
-    f.payment(:create, :settled, order:)
-
-    get return_order_path(order)
-
-    assert_response :success
-  end
-
-  test 'RETURN should raise redirect_to account_path and show alert if order cannot be returned' do
-    order = f.order(:create, user: user)
-    f.payment(:create, order:)
-    get return_order_path(order)
-
-    assert_redirected_to account_path
-    assert_equal 'We are experiencing an issue with your Order!', flash[:alert]
-  end
-
   test 'SHOW should show the order to its owner' do
     get order_path(f.order(:create, user: user))
 
@@ -185,20 +167,31 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     get order_path(order)
     assert_select '.badge', text: 'Preparing for Shipment', count: 1
     assert_select 'form[action=?][data-turbo-confirm] button', order_cancellation_path(order), text: 'Cancel Order', count: 1
-    assert_select 'a', text: 'Return Order', count: 0
+    assert_select 'a', text: 'Return Items', count: 0
 
     travel 11.seconds
     check = stub_check('pay_1', state: 'executed')
     2.times { get order_path(order) }
     assert_select '.badge', text: 'Shipped', count: 1
     assert_select 'button', text: 'Cancel Order', count: 0
-    assert_select 'a', text: 'Return Order', count: 0
+    assert_select 'a', text: 'Return Items', count: 0
     assert_requested check, times: 2
 
     travel Order::DELIVERY_TIME
     get order_path(order)
     assert_select '.badge', text: 'Delivered', count: 1
-    assert_select 'a', text: 'Return Order', count: 1
+    assert_select 'a[href=?]', new_order_return_path(order), text: 'Return Items', count: 1
+  end
+
+  test 'SHOW should list the returns of the order' do
+    order = f.order(:create, user: user)
+    f.payment(:create, :settled, order:)
+    order_return = order.returns.create!(amount: 10.00, state: 'unconfirmed', order_items: order.order_items)
+
+    get order_path(order)
+
+    rows = css_select('table:has(th:contains("Return Number")) tbody tr').map { |row| row.css('td').map(&:text) }
+    assert_equal [[order_return.public_id, order.order_items.sole.title, '10.00 zł', 'Unconfirmed']], rows
   end
 
   test 'SHOW should not check a payment again within ten seconds of the last check' do
@@ -240,16 +233,6 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     f.payment(:create, order:, state: 'resigned')
 
     post retry_payment_order_path(order)
-
-    assert_redirected_to account_path
-    assert_equal 'We are experiencing an issue with your Order!', flash[:alert]
-  end
-
-  test 'RETURN should not show the return of an order of another user' do
-    order = f.order(:create)
-    f.payment(:create, :settled, order:)
-
-    get return_order_path(order)
 
     assert_redirected_to account_path
     assert_equal 'We are experiencing an issue with your Order!', flash[:alert]

@@ -4,8 +4,16 @@
 class OrderItem < ApplicationRecord
   belongs_to :order
   belongs_to :product
+  has_many :return_items, dependent: :destroy
+  has_many :returns, through: :return_items, source: :order_return
 
   validates :price, presence: true
 
   delegate :title, to: :product
+
+  #: -> bool
+  def returned? = returns.any?(&:executed?)
+
+  #: -> bool
+  def returnable? = returns.all?(&:failed?)
 end

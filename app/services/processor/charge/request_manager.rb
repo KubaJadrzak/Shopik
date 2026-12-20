@@ -19,7 +19,8 @@ module Processor
         state = charge&.state
         return unless charge && state
 
-        @payment.state = state
+        # What was refunded belongs to the order's returns, so a refunded charge leaves its payment executed (ADR 0002).
+        @payment.state = state unless state == 'refunded'
         assign_charge_details(charge) if @charge_details
         @payment.save!
 

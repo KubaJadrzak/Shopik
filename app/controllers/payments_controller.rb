@@ -5,7 +5,7 @@ class PaymentsController < ApplicationController
   include Errors::PaymentErrors
 
   before_action :authenticate_user!
-  before_action :set_payment, only: %i[show refund success rejected pending iframe3]
+  before_action :set_payment, only: %i[show success rejected pending iframe3]
   before_action :set_order, only: %i[new create]
   before_action :redirect_unpayable_order, only: %i[new create]
 
@@ -48,14 +48,6 @@ class PaymentsController < ApplicationController
     return redirect_to iframe3_payment_path(payment) if iframe3_started?(payment, response)
 
     continue_payment(response)
-  end
-
-  #: -> void
-  def refund
-    raise payment_error! unless @payment&.refundable?
-
-    response = ::Processor::Charge::Refund.new(@payment).process
-    finish_giving_back('Return', response, &:refunded?)
   end
 
   #: -> void
@@ -137,21 +129,6 @@ class PaymentsController < ApplicationController
     payment = check_payment
 
     redirect_to order_path(payment.order), payment_flash(payment)
-  end
-
-  #: (String subject, EspagoClient::Response[EspagoClient::Model::Charge]? response) { (::Payment) -> bool } -> void
-  def finish_giving_back(subject, response, &given_back)
-    payment = check_payment
-
-    flash_message =
-      if given_back.call(payment)
-        { notice: "#{subject} successful!" }
-      elsif response&.request_uncertain?
-        { alert: "We are experiencing an issue with your #{subject.downcase}!" }
-      else
-        { alert: "#{subject} rejected!" }
-      end
-    redirect_to order_path(payment.order), flash_message
   end
 
   #: -> ::Payment

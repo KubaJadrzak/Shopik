@@ -49,6 +49,9 @@ module GeneratedPathHelpersModule
   def iframe3_payment_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def new_order_return_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def new_payment_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -71,6 +74,9 @@ module GeneratedPathHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def order_path(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def order_returns_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def orders_path(*args); end
@@ -169,9 +175,6 @@ module GeneratedPathHelpersModule
   def rails_storage_redirect_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def refund_payment_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def rejected_payment_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -179,9 +182,6 @@ module GeneratedPathHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def retry_payment_order_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def return_order_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def root_path(*args); end
