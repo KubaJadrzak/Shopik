@@ -13,6 +13,12 @@ FactoryBot.define do
     end
   end
 
+  trait :with_failed_order do
+    after(:create) do |user|
+      create(:payment, order: create(:order, user: user), state: 'rejected')
+    end
+  end
+
   trait :with_card do
     after(:create) do |user|
       create(:card, user: user)

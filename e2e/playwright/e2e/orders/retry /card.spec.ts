@@ -7,7 +7,7 @@ test.describe('Order Retry with Saved Card', () => {
     await app('clean')
 
     await appFactories([
-      ['create', 'user', 'with_order', 'with_card'],
+      ['create', 'user', 'with_failed_order', 'with_card'],
     ])
 
     await login(page)

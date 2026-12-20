@@ -6,7 +6,7 @@ test.describe('Order Retry with iFrame', () => {
   test.beforeEach(async ({ page }) => {
     await app('clean')
     await appFactories([
-      ['create', 'user', 'with_order'],
+      ['create', 'user', 'with_failed_order'],
     ])
 
     await login(page)
