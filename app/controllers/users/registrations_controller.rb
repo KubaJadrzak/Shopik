@@ -67,8 +67,10 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   def delete_saved_cards
     resource.cards.find_each.all? do |card|
-      ::Processor::Client::Delete.new(card).process
-      card.destroyed?
+      ::Processor::Client::Delete.new(card.espago_client_id).process
+      card.destroy
+    rescue ::Processor::Client::Delete::ClientNotDeleted
+      false
     end
   end
 

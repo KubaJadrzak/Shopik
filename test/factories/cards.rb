@@ -7,7 +7,7 @@ FactoryBot.define do
     first_name { 'John ' }
     last_name { 'Doe' }
     espago_client_id { 'cli_9d05-phkJnJOajc0' }
-    card_identifier { 'cid_9cfzW0qxuoyOOi5h' }
+    sequence(:card_identifier) { |n| "cid_9cfzW0qxuoyOOi5h#{n}" }
     year { Date.current.year + 2 }
     month { 1 }
     company { 'VI' }

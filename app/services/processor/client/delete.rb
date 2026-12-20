@@ -4,20 +4,20 @@
 module Processor
   module Client
     class Delete
-      #: (::Card) -> void
-      def initialize(card)
-        @card = card
+      class ClientNotDeleted < StandardError; end
+
+      #: (String client_id) -> void
+      def initialize(client_id)
+        @client_id = client_id
       end
 
       # A client that Espago no longer has is as good as deleted.
       #: -> void
       def process
-        response = EspagoClient::Request::Client::Delete.new(
-          env:       Shopik.espago_env,
-          client_id: @card.espago_client_id,
-        ).call.response
+        response = EspagoClient::Request::Client::Delete.new(env: Shopik.espago_env, client_id: @client_id).call.response
+        return if response.client_deleted? || response.client_not_found?
 
-        @card.destroy if response.client_deleted? || response.client_not_found?
+        raise ClientNotDeleted, @client_id
       end
     end
   end

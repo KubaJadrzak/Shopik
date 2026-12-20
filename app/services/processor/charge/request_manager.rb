@@ -54,32 +54,34 @@ module Processor
       # The payment is already saved, so a card that can't be saved must not undo it.
       #: (EspagoClient::Model::Charge) -> void
       def save_card(charge)
-        card = find_card(charge) || create_card(charge)
+        client = charge.client
+        return unless client
+
+        card = @payment.storing? ? store_card(client, charge.card) : @payment.user.cards.find_by(espago_client_id: client)
         @payment.update!(card:) if card
       rescue ActiveRecord::ActiveRecordError => e
         Rails.error.report(e)
       end
 
-      #: (EspagoClient::Model::Charge) -> ::Card?
-      def find_card(charge)
-        ::Card.find_by(espago_client_id: charge.client) if charge.client
-      end
+      # Espago gives a card a new client each time it is saved, so its Saved Card moves to the new client and the old one goes.
+      #: (String client, EspagoClient::Model::Card? details) -> ::Card
+      def store_card(client, details)
+        card_identifier = details&.card_identifier
+        card = (@payment.user.cards.find_by(card_identifier:) if card_identifier) || @payment.user.cards.new
+        old_client = card.espago_client_id if card.persisted?
 
-      #: (EspagoClient::Model::Charge) -> ::Card?
-      def create_card(charge)
-        return unless charge.client && @payment.storing?
-
-        card = charge.card
-        @payment.user.cards.create!(
-          espago_client_id: charge.client,
-          card_identifier:  card&.card_identifier,
-          company:          card&.company,
-          last4:            card&.last4,
-          first_name:       card&.first_name,
-          last_name:        card&.last_name,
-          month:            card&.month,
-          year:             card&.year,
+        card.update!(
+          espago_client_id: client,
+          card_identifier:,
+          company:          details&.company,
+          last4:            details&.last4,
+          first_name:       details&.first_name,
+          last_name:        details&.last_name,
+          month:            details&.month,
+          year:             details&.year,
         )
+        DeleteEspagoClientJob.perform_later(old_client) if old_client && old_client != client
+        card
       end
     end
   end

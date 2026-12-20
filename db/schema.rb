@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_210000) do
   create_table "cards", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "company"
@@ -24,8 +24,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_200000) do
     t.integer "year", null: false
     t.string "card_identifier"
     t.string "espago_client_id", null: false
-    t.index ["card_identifier"], name: "index_cards_on_card_identifier"
     t.index ["public_id"], name: "index_cards_on_public_id", unique: true
+    t.index ["user_id", "card_identifier"], name: "index_cards_on_user_id_and_card_identifier", unique: true
     t.index ["user_id"], name: "index_cards_on_user_id"
   end
 

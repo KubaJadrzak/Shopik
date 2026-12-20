@@ -20,9 +20,8 @@ class CardsController < ApplicationController
     card = @card
     raise card_error! unless card
 
-    ::Processor::Client::Delete.new(card).process
-
-    raise card_error!('We could not delete your Saved Card. Please try again!') unless card.destroyed?
+    ::Processor::Client::Delete.new(card.espago_client_id).process
+    card.destroy!
 
     flash[:notice] = 'We have successfully deleted your Saved Card!'
     respond_to do |format|
@@ -30,6 +29,8 @@ class CardsController < ApplicationController
         redirect_to account_path
       end
     end
+  rescue ::Processor::Client::Delete::ClientNotDeleted
+    raise card_error!('We could not delete your Saved Card. Please try again!')
   end
 
   private
