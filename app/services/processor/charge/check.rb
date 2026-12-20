@@ -30,7 +30,7 @@ module Processor
       #: (String charge_id) -> EspagoClient::Response[EspagoClient::Model::Charge]
       def check_charge(charge_id)
         request = EspagoClient::Request::Charge::Get.new(env: Shopik.espago_env, charge_id:)
-        response = RequestSender.new(@payment, request, action: :check_charge).process
+        response = RequestSender.new(@payment).process(request, action: :check_charge)
 
         RequestManager.new(@payment, response).process
         response
@@ -52,7 +52,7 @@ module Processor
       def look_up
         request = EspagoClient::Request::Charge::GetByExternalId.new(env: Shopik.espago_env, external_id: @payment.public_id)
 
-        RequestSender.new(@payment, request, action: :find_charge).process
+        RequestSender.new(@payment).process(request, action: :find_charge)
       end
 
       # Espago ignores the external_id of Secure Web Page and iFrame 3.0 charges, so those can't be looked up.

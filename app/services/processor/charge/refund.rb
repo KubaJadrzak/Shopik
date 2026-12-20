@@ -16,7 +16,7 @@ module Processor
         return unless charge_id
 
         request = EspagoClient::Request::Charge::Refund.new(env: Shopik.espago_env, charge_id:)
-        response = RequestSender.new(@payment, request, action: :refund_charge).process
+        response = RequestSender.new(@payment).process(request, action: :refund_charge)
 
         RequestManager.new(@payment, response, charge_details: false).process
 

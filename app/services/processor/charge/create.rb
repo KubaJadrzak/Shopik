@@ -14,7 +14,7 @@ module Processor
       #: -> EspagoClient::Response[EspagoClient::Model::Charge]
       def process
         request = @payment_method.charge_request(@payment, @payment_means)
-        response = RequestSender.new(@payment, request, action: @payment_method.action).process
+        response = RequestSender.new(@payment).process(request, action: @payment_method.action)
 
         if response.request_succeeded?
           RequestManager.new(@payment, response).process

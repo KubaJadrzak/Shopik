@@ -18,7 +18,7 @@ module Processor
         return unless charge_id && @payment.unfinished?
 
         request = EspagoClient::Request::Charge::Discard.new(env: Shopik.espago_env, charge_id:)
-        response = RequestSender.new(@payment, request, action: :discard_charge).process
+        response = RequestSender.new(@payment).process(request, action: :discard_charge)
         RequestManager.new(@payment, response, charge_details: false).process
 
         Check.new(@payment).process unless response.request_succeeded?
