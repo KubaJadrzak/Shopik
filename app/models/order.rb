@@ -57,6 +57,11 @@ class Order < ApplicationRecord
     !delivered.nil? && delivered <= Time.current
   end
 
+  #: -> bool
+  def awaiting_delivery_or_refund?
+    (!executed_payment.nil? && !delivered?) || returns.any?(&:unfinished?)
+  end
+
   #: -> ActiveSupport::TimeWithZone?
   def returnable_until
     delivered = delivered_at
