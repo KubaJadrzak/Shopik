@@ -19,6 +19,19 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     assert_equal 'Paid', order.state
   end
 
+  test 'keep checking the other payments when the check of one raises' do
+    broken = f.payment(:create, state: 'new', espago_charge_id: 'pay_broken', created_at: 1.minute.ago)
+    payment = f.payment(:create, state: 'new', espago_charge_id: 'pay_1')
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_broken').to_raise(RuntimeError)
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+      .to_return(status: 200, body: { id: 'pay_1', state: 'executed' }.to_json)
+
+    UpdatePaymentStatusJob.perform_now
+
+    assert_equal 'new', broken.reload.state
+    assert_equal 'executed', payment.reload.state
+  end
+
   test 'look up an unconfirmed payment by its external_id' do
     payment = f.payment(:create, state: 'unconfirmed', payment_method: 'iframe')
     stub_lookup(payment).to_return(status: 200, body: { id: 'pay_1', state: 'rejected' }.to_json)
