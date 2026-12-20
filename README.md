@@ -33,7 +33,7 @@ Once a payment is `executed`, its order is paid. Until Espago settles the charge
 - Bootstrap 5 through Sass
 - [espago_client](https://github.com/KubaJadrzak/espago_client), a typed Espago API client built on Shale and Faraday. I wrote it, which makes it very important :P
 - Devise for user accounts
-- Sidekiq and sidekiq-scheduler, on Redis
+- Sidekiq and sidekiq-scheduler, and Action Cable, on Redis
 - Sorbet with Tapioca, with signatures written as RBS comments
 - Minitest with VCR cassettes, and Playwright end-to-end tests against the real Espago sandbox
 - GitHub Actions running RuboCop and Sorbet, Minitest with SimpleCov coverage, Playwright, and vulnerability scans

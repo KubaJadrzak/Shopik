@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Shopik is a Rails 8.1 demo shop. Its real purpose is a complete integration with the Espago payment gateway: Secure Web Page, iFrame, iFrame 3.0, Google Pay, Apple Pay (simulated tokens), saved cards with CIT payments, refunds and reversals. Stack: Ruby 4.0.10, Node 24, SQLite, Redis (for Sidekiq), Hotwire, Phlex, Sorbet.
+Shopik is a Rails 8.1 demo shop. Its real purpose is a complete integration with the Espago payment gateway: Secure Web Page, iFrame, iFrame 3.0, Google Pay, Apple Pay (simulated tokens), saved cards with CIT payments, refunds and reversals. Stack: Ruby 4.0.10, Node 24, SQLite, Redis (for Sidekiq and Action Cable), Hotwire, Phlex, Sorbet.
 
 Espago's API is called through the [`espago_client`](https://rubygems.org/gems/espago_client) gem. Its README documents requests, responses and models; a change Shopik needs from Espago's API usually belongs in the gem.
 
@@ -75,7 +75,7 @@ Jobs run on Sidekiq through ActiveJob. The only one is `UpdatePaymentStatusJob`,
 The order page also checks that order's payments from the same scope, and the account page the signed-in user's unfinished ones, through `Processor::Charge::CheckPayments`, which skips payments whose last check Espago answered less than ten seconds ago. Anything that must know the current state calls `Check` directly instead. This is how state stays correct, because Shopik only runs locally, where Espago's back requests cannot reach it.
 
 ### Real-time updates
-Models call `broadcasts_refreshes`, and child records `touch` their parents so the parent's page refreshes too. [config/initializers/turbo_broadcasts.rb](config/initializers/turbo_broadcasts.rb) runs Turbo's broadcast job on the `:async` adapter because it did not work under Sidekiq.
+Models call `broadcasts_refreshes`, and child records `touch` their parents so the parent's page refreshes too. Turbo's broadcast jobs run on Sidekiq, and development Action Cable runs on Redis, so a refresh sent from Sidekiq's process reaches browsers connected to Rails. In the test environment jobs use the `:test` adapter, so Playwright's servers enqueue nothing into Redis.
 
 ### Frontend: Phlex + phlex-stimulus
 There are no ERB views apart from the Devise mailer templates. Controllers set `layout false` and call `render Views::Orders::Show.new(order:)`.

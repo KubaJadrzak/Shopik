@@ -74,6 +74,8 @@ gem 'sidekiq'
 
 gem 'sidekiq-scheduler'
 
+gem 'redis'
+
 gem 'byebug'
 
 gem 'sorbet'
