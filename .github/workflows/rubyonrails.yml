@@ -93,7 +93,17 @@ jobs:
         run: npx playwright install
 
       - name: Run Playwright tests
+        id: playwright
         run: bin/playwright
+
+      - name: Upload Playwright failure details
+        if: ${{ !cancelled() && (steps.playwright.outcome == 'failure' || hashFiles('test-results/**/error-context.md') != '') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failures
+          path: |
+            test-results/
+            log/test.log
 
   vulnerability_check:
     runs-on: ubuntu-latest
