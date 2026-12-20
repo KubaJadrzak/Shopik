@@ -22,6 +22,8 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_requested(:delete, 'https://sandbox.espago.com/api/clients/cli_a34pqoBJZ1WAhoCB', times: 1)
+    assert_redirected_to account_path
+    assert_equal 'We have successfully deleted your Saved Card!', flash[:notice]
   end
 
   test 'DELETE should delete the card when Espago no longer has its client' do

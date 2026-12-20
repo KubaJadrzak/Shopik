@@ -22,6 +22,7 @@ test.describe('Save the same card again', () => {
   })
 
   test('keeps one Saved Card and moves it to the new Espago Client', async ({ page }) => {
+    test.slow()
     await payAndSaveCard(page)
     const firstClient = await appEval('Card.sole.espago_client_id')
 

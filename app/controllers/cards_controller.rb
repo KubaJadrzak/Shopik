@@ -23,12 +23,7 @@ class CardsController < ApplicationController
     ::Processor::Client::Delete.new(card.espago_client_id).process
     card.destroy!
 
-    flash[:notice] = 'We have successfully deleted your Saved Card!'
-    respond_to do |format|
-      format.turbo_stream do
-        redirect_to account_path
-      end
-    end
+    redirect_to account_path, notice: 'We have successfully deleted your Saved Card!'
   rescue ::Processor::Client::Delete::ClientNotDeleted
     raise card_error!('We could not delete your Saved Card. Please try again!')
   end
