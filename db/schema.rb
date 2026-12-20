@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_091000) do
   create_table "cards", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "company"
@@ -53,6 +53,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_090000) do
     t.datetime "ordered_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "cancelled_at"
     t.index ["public_id"], name: "index_orders_on_public_id", unique: true
     t.index ["user_id"], name: "index_orders_on_user_id"
   end

@@ -515,7 +515,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'Payment successful!', flash[:notice]
     assert_equal 'executed', payment.state
     assert_equal 'pay_1', payment.espago_charge_id
-    assert_equal 'Paid', order.reload.state
+    assert_equal 'Shipped', order.reload.state
   end
 
   test 'CREATE should refuse the payment when Espago does not answer before sending the customer to a page' do
@@ -737,7 +737,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       get success_payment_path(payment)
 
       assert_equal 'executed', payment.reload.state
-      assert_equal 'Paid', order.reload.state
+      assert_equal 'Preparing for Shipment', order.reload.state
     end
   end
 
@@ -866,7 +866,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_payment_error
   end
 
-  test 'REVERSE should offer a return when Espago settled the charge in the meantime' do
+  test 'REVERSE should find the order shipped when Espago settled the charge in the meantime' do
     payment = f.payment(:create, :executed, order:, espago_charge_id: 'pay_1')
     stub_request(:delete, 'https://sandbox.espago.com/api/charges/pay_1').to_return(status: 422)
     stub_check(state: 'executed')
@@ -874,8 +874,8 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     post reverse_payment_path(payment)
 
     assert_equal 'Cancellation rejected!', flash[:alert]
-    assert_predicate payment.reload, :refundable?
-    assert_predicate order.reload, :returnable?
+    assert_predicate payment.reload, :settled?
+    assert_equal 'Shipped', order.reload.state
   end
 
   test 'REVERSE should leave the payment executed when Espago does not answer' do
@@ -888,7 +888,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to order_path(order)
     assert_equal 'We are experiencing an issue with your cancellation!', flash[:alert]
     assert_equal 'executed', payment.reload.state
-    assert_equal 'Paid', order.reload.state
+    assert_equal 'Preparing for Shipment', order.reload.state
   end
 
   test 'REVERSE should notice a reversal that went through without an answer' do

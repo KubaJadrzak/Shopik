@@ -49,7 +49,7 @@ This is a hobby project that only runs locally and will never be deployed, so th
   - Shopik's own states are `new` (Espago uses it too), `unconfirmed` (a direct charge request got no answer) and `refused` (Espago has no charge for the payment).
   - `Payment.outcome_of(state)` sorts a state into `:success`, `:failure` or `:unfinished`, from `SUCCESSFUL_STATES` and `FAILED_STATES`, which builds on the gem's `DECLINED_STATES`. A state Shopik doesn't know counts as unfinished, so it never allows a second payment. Use `successful?`, `failed?`, `unfinished?` and the `unfinished` scope rather than literal state lists.
   - Only an answer that carries a charge changes the state. A failed check, refund or reversal shows up only in the Espago History.
-- An order has no state column. `Order#state` works it out from all its payments: `'Unpaid'`, `'Payment in Progress'`, `'Paid'`, `'Cancelled'` or `'Returned'`.
+- An order has no state column. `Order#state` works it out from its payments, `orders.cancelled_at` and the clock: `'Unpaid'`, `'Payment in Progress'`, `'Preparing for Shipment'`, `'Shipped'`, `'Delivered'`, `'Cancelled'` or `'Returned'`. A paid order ships when Espago settles its payment (`Order#shipped_at` is the payment's `settled_at`, ADR 0006) and is delivered `Order::DELIVERY_TIME`, a day, later. It can be cancelled until it ships and returned once it is delivered.
 - `payments.settled_at` is when Shopik first saw an executed charge without Espago's `reversable: true`, which means Espago has settled it. It decides between `reversable?` (Cancel Order) and `refundable?` (Return Order), and Espago refuses the other one.
 
 ### Payment flow (synchronous, inside the request)

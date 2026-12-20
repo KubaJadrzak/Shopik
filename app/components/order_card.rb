@@ -4,10 +4,12 @@
 # Order details with its items.
 class Components::OrderCard < Components::Base
   OUTCOMES = {
-    'Payment in Progress' => :unfinished,
-    'Paid'                => :success,
-    'Cancelled'           => :success,
-    'Returned'            => :success,
+    'Payment in Progress'    => :unfinished,
+    'Preparing for Shipment' => :success,
+    'Shipped'                => :success,
+    'Delivered'              => :success,
+    'Cancelled'              => :success,
+    'Returned'               => :success,
   }.freeze #: Hash[String, Symbol]
 
   #: (order: ::Order) -> void

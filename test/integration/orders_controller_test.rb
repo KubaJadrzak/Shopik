@@ -181,21 +181,28 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'executed', payment.reload.state
   end
 
-  test 'SHOW should offer a cancellation until Espago settles the charge, and a return from then on' do
+  test 'SHOW should offer a cancellation until the order ships, and a return once it is delivered' do
     order = f.order(:create, user: user)
     f.payment(:create, :executed, order:, espago_charge_id: 'pay_1')
 
     stub_check('pay_1', state: 'executed', reversable: true)
     get order_path(order)
+    assert_select '.badge', text: 'Preparing for Shipment', count: 1
     assert_select 'a', text: 'Cancel Order', count: 1
     assert_select 'a', text: 'Return Order', count: 0
 
     travel 11.seconds
     check = stub_check('pay_1', state: 'executed')
     2.times { get order_path(order) }
+    assert_select '.badge', text: 'Shipped', count: 1
     assert_select 'a', text: 'Cancel Order', count: 0
-    assert_select 'a', text: 'Return Order', count: 1
+    assert_select 'a', text: 'Return Order', count: 0
     assert_requested check, times: 2
+
+    travel Order::DELIVERY_TIME
+    get order_path(order)
+    assert_select '.badge', text: 'Delivered', count: 1
+    assert_select 'a', text: 'Return Order', count: 1
   end
 
   test 'SHOW should not check a payment again within ten seconds of the last check' do

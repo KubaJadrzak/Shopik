@@ -17,7 +17,7 @@ FactoryBot.define do
 
     trait :settled do
       state { 'executed' }
-      settled_at { Time.current }
+      settled_at { 2.days.ago }
     end
   end
 end

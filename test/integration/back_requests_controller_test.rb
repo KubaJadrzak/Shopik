@@ -23,7 +23,7 @@ class BackRequestsControllerTest < ActionDispatch::IntegrationTest
     payment.reload
     assert_equal 'executed', payment.state
     assert_equal 'pay_9d0vezjGTyA9iUYd', payment.espago_charge_id
-    assert_equal 'Paid', payment.order&.state
+    assert_equal 'Shipped', payment.order&.state
 
     response = payment.responses.back_requests.sole
     assert_nil response.http_status
@@ -61,7 +61,7 @@ class BackRequestsControllerTest < ActionDispatch::IntegrationTest
     post back_request_path, params: { id: 'pay_9d0vezjGTyA9iUYd', description: old_payment.public_id, state: 'rejected' }.to_json, headers: headers
 
     assert_equal 'rejected', old_payment.reload.state
-    assert_equal 'Paid', order.reload.state
+    assert_equal 'Preparing for Shipment', order.reload.state
   end
 
   test 'RECEIVE should log a body with non-ASCII characters' do

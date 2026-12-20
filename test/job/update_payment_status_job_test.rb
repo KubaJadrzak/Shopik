@@ -16,7 +16,7 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     order.reload
 
     assert_equal 'executed', payment.state
-    assert_equal 'Paid', order.state
+    assert_equal 'Shipped', order.state
   end
 
   test 'keep checking the other payments when the check of one raises' do

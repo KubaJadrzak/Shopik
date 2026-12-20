@@ -2,6 +2,8 @@
 # typed: strict
 
 class Order < ApplicationRecord
+  DELIVERY_TIME = 1.day #: ActiveSupport::Duration
+
   belongs_to :user, touch: true
   has_many :order_items, dependent: :destroy
   has_many :payments, -> { order(created_at: :desc) }, dependent: :destroy
@@ -20,12 +22,36 @@ class Order < ApplicationRecord
 
   #: -> String
   def state
-    if payments.any?(&:executed?) then 'Paid'
+    if cancelled? then 'Cancelled'
     elsif payments.any?(&:refunded?) then 'Returned'
-    elsif payments.any?(&:reversed?) then 'Cancelled'
+    elsif delivered? then 'Delivered'
+    elsif shipped? then 'Shipped'
+    elsif executed_payment then 'Preparing for Shipment'
     elsif payments.any?(&:unfinished?) then 'Payment in Progress'
     else 'Unpaid'
     end
+  end
+
+  #: -> bool
+  def cancelled? = !cancelled_at.nil? || payments.any?(&:reversed?)
+
+  # Shopik ships an order when Espago settles its payment (ADR 0006).
+  #: -> ActiveSupport::TimeWithZone?
+  def shipped_at = executed_payment&.settled_at
+
+  #: -> ActiveSupport::TimeWithZone?
+  def delivered_at
+    shipped = shipped_at
+    shipped + DELIVERY_TIME if shipped
+  end
+
+  #: -> bool
+  def shipped? = !shipped_at.nil?
+
+  #: -> bool
+  def delivered?
+    delivered = delivered_at
+    !delivered.nil? && delivered <= Time.current
   end
 
   #: -> ::Payment?
@@ -51,12 +77,12 @@ class Order < ApplicationRecord
 
   #: -> bool
   def payable?
-    payments.all?(&:failed?)
+    cancelled_at.nil? && payments.all?(&:failed?)
   end
 
   #: -> bool
   def retryable?
-    payments.none?(&:successful?)
+    cancelled_at.nil? && payments.none?(&:successful?)
   end
 
   #: -> bool
@@ -65,9 +91,7 @@ class Order < ApplicationRecord
   end
 
   #: -> bool
-  def returnable?
-    executed_payment&.refundable? || false
-  end
+  def returnable? = delivered?
 
   private
 
