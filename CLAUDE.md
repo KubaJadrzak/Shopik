@@ -20,11 +20,11 @@ This is a hobby project that only runs locally and will never be deployed, so th
 - `bin/rails test test/integration/orders_controller_test.rb:14`: one test, by line number
 - `bin/playwright`: runs Playwright, which boots one test-env server per worker (see Testing). Arguments pass through: `bin/playwright --ui`, or `bin/playwright orders/purchase/iframe` to filter by path. Set the worker count with `E2E_WORKERS=2 bin/playwright`, not `--workers`.
 
-**Code quality.** CI runs three parallel jobs: `typecheck_and_lint` (RuboCop, Sorbet), `tests` (Minitest, then Playwright) and `vulnerability_check` (the three scans below).
+**Code quality.** CI runs three parallel jobs on every push: `typecheck_and_lint` (RuboCop, Sorbet, `tsc`, ESLint), `tests` (Minitest, then Playwright) and `vulnerability_check` (the three scans below).
 - `bundle exec rubocop`
 - `bundle exec srb tc`
 - `bin/types`: regenerates RBIs with Tapioca (annotations, gems, dsl). Run it after adding gems, changing models or associations, or changing a Phlex controller component's `actions`/`targets`/`controller_name`.
-- `npx tsc -p tsconfig.json` and `npx eslint .`: TypeScript typecheck and lint (not run in CI)
+- `npx tsc -p tsconfig.json` and `npx eslint .`: TypeScript typecheck and lint
 - `bundle exec brakeman`, `bundle exec bundler-audit check --update` and `yarn audit`: security scans. In CI, the `yarn audit` step fails only on high or critical advisories.
 
 ## Architecture

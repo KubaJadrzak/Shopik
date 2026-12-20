@@ -3,8 +3,6 @@ name: CI
 on:
   push:
     branches: ['**']
-  pull_request:
-    branches: ['**']
 
 jobs:
   typecheck_and_lint:
@@ -24,6 +22,21 @@ jobs:
 
       - name: Run Sorbet
         run: bundle exec srb tc
+
+      - name: Set up Node.js and Yarn
+        uses: actions/setup-node@v3
+        with:
+          node-version: '24'
+          cache: 'yarn'
+
+      - name: Install JS packages
+        run: yarn install --frozen-lockfile
+
+      - name: Type-check TypeScript
+        run: npx tsc -p tsconfig.json
+
+      - name: Lint TypeScript
+        run: npx eslint .
 
   tests:
     runs-on: ubuntu-latest

@@ -154,9 +154,9 @@ The end-to-end specs pay through the real Espago sandbox, so they need `.env.tes
 | `bundle exec bundler-audit check --update` | Checks gems for known vulnerabilities |
 | `yarn audit` | Checks JS packages for known vulnerabilities |
 
-CI (GitHub Actions) runs three jobs in parallel on every push and pull request:
+CI (GitHub Actions) runs three jobs in parallel on every push:
 
-- `typecheck_and_lint`: RuboCop and Sorbet
+- `typecheck_and_lint`: RuboCop, Sorbet, `tsc` and ESLint
 - `tests`: Minitest, then Playwright. The job summary shows the coverage, and the full report is uploaded as the `coverage` artifact.
 - `vulnerability_check`: Brakeman, bundler-audit and `yarn audit`, which fails only on high or critical advisories
 
