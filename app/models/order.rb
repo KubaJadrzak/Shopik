@@ -105,7 +105,7 @@ class Order < ApplicationRecord
   #: -> bool
   def cancellable?
     payment = executed_payment
-    if payment then !payment.settled?
+    if payment then payment.reversable?
     else cancelled_at.nil? && payments.none?(&:successful?)
     end
   end
