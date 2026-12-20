@@ -22,10 +22,7 @@ class Views::Orders::Show < Views::Base
   def buttons
     div(class: 'd-flex flex justify-content-end mb-4') do
       a(class: 'btn btn-primary me-2', href: account_orders_path) { 'Back to Orders' }
-      if @order.retryable?
-        button_to 'Retry Payment', retry_payment_order_path(@order),
-                  method: :post, class: 'btn btn-success', data: { turbo: false }
-      end
+      payment_button
       if @order.cancellable?
         button_to 'Cancel Order', order_cancellation_path(@order),
                   method: :post, class: 'btn btn-danger me-2', form: { data: { turbo_confirm: 'Cancel this order?' } }
@@ -33,6 +30,16 @@ class Views::Orders::Show < Views::Base
       if @order.returnable?
         a(class: 'btn btn-success', href: return_order_path(@order), data: { turbo: 'false' }) { 'Return Order' }
       end
+    end
+  end
+
+  #: -> void
+  def payment_button
+    if @order.payments.empty? && @order.payable?
+      a(class: 'btn btn-success me-2', href: new_payment_path(order_number: @order.public_id)) { 'Pay' }
+    elsif @order.retryable?
+      button_to 'Retry Payment', retry_payment_order_path(@order),
+                method: :post, class: 'btn btn-success me-2', data: { turbo: false }
     end
   end
 end

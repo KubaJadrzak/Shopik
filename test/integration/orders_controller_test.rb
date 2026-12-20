@@ -148,6 +148,24 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test 'SHOW should offer to pay for an order without payments and to retry one whose payment failed, unless it is cancelled' do
+    order = f.order(:create, user:)
+    get order_path(order)
+    assert_select 'a[href=?]', new_payment_path(order_number: order.public_id), text: 'Pay', count: 1
+    assert_select 'button', text: 'Retry Payment', count: 0
+
+    f.payment(:create, order:, state: 'rejected')
+    get order_path(order)
+    assert_select 'a', text: 'Pay', count: 0
+    assert_select 'button', text: 'Retry Payment', count: 1
+
+    order.update!(cancelled_at: Time.current)
+    get order_path(order)
+    assert_select 'a', text: 'Pay', count: 0
+    assert_select 'button', text: 'Retry Payment', count: 0
+    assert_select 'button', text: 'Cancel Order', count: 0
+  end
+
   test 'SHOW should check the unfinished payment of the order' do
     order = f.order(:create, user: user)
     payment = f.payment(:create, order:, state: 'tds_redirected', espago_charge_id: 'pay_1')
