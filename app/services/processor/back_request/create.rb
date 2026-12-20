@@ -10,7 +10,8 @@ module Processor
         @back_request = back_request
       end
 
-      #: -> void
+      # Returns Espago's answer to the check, or nil when the charge isn't one of Shopik's payments.
+      #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
       def process
         charge = @back_request.body
         payment = ::Payment.find_by(public_id: charge.description)

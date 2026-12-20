@@ -13,7 +13,8 @@ module Processor
         @payment = payment
       end
 
-      #: -> void
+      # Returns Espago's answer, or nil when there was nothing to ask.
+      #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
       def process
         charge_id = @payment.espago_charge_id
 
@@ -26,15 +27,16 @@ module Processor
 
       private
 
-      #: (String charge_id) -> void
+      #: (String charge_id) -> EspagoClient::Response[EspagoClient::Model::Charge]
       def check_charge(charge_id)
         request = EspagoClient::Request::Charge::Get.new(env: Shopik.espago_env, charge_id:)
         response = RequestSender.new(@payment, request, action: :check_charge).process
 
         RequestManager.new(@payment, response).process
+        response
       end
 
-      #: -> void
+      #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
       def find_charge
         response = look_up if @payment.direct_charge?
 
@@ -43,6 +45,7 @@ module Processor
         elsif no_charge?(response) && @payment.created_at <= LOOKUP_PERIOD.ago
           @payment.update!(state: 'refused')
         end
+        response
       end
 
       #: -> EspagoClient::Response[EspagoClient::Model::Charge]

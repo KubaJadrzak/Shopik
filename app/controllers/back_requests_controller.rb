@@ -9,16 +9,22 @@ class BackRequestsController < ApplicationController
   def receive
     back_request = EspagoClient::BackRequest.new(request.raw_post)
 
-    ::Processor::BackRequest::Create.new(back_request).process
+    check = ::Processor::BackRequest::Create.new(back_request).process
+
+    head check&.request_uncertain? ? :service_unavailable : :ok
   rescue EspagoClient::ParseError
     head :bad_request
   end
 
   #: -> bool
   def authenticate_espago!
+    login = Rails.application.credentials.dig(:espago, :login_basic_auth).to_s
+    expected_password = Rails.application.credentials.dig(:espago, :password_basic_auth).to_s
+
     authenticate_or_request_with_http_basic do |username, password|
-      username == Rails.application.credentials.dig(:espago, :login_basic_auth) &&
-        password == Rails.application.credentials.dig(:espago, :password_basic_auth)
+      login.present? && expected_password.present? &&
+        ActiveSupport::SecurityUtils.secure_compare(username, login) &
+          ActiveSupport::SecurityUtils.secure_compare(password, expected_password)
     end
   end
 end
