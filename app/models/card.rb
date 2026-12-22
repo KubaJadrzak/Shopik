@@ -9,10 +9,18 @@ class Card < ApplicationRecord
 
   broadcasts_refreshes
 
+  scope :unexpired, -> {
+    today = Date.current
+    where(year: today.year.succ..).or(where(year: today.year, month: today.month..))
+  }
+
   #: -> String
   def to_param
     public_id
   end
+
+  #: -> bool
+  def expired? = Date.new(year, month).end_of_month < Date.current
 
   private
 

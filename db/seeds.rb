@@ -14,7 +14,6 @@ Payment.destroy_all
     email:                 "user#{i + 1}@example.com",
     password:              'password',
     password_confirmation: 'password',
-    username:              "user#{i + 1}",
   )
 end
 

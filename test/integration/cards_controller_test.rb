@@ -22,6 +22,8 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_requested(:delete, 'https://sandbox.espago.com/api/clients/cli_a34pqoBJZ1WAhoCB', times: 1)
+    assert_redirected_to account_path
+    assert_equal 'We have successfully deleted your Saved Card!', flash[:notice]
   end
 
   test 'DELETE should delete the card when Espago no longer has its client' do
@@ -64,6 +66,17 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     get card_path(f.card(:create, user: user))
 
     assert_response :success
+  end
+
+  test 'SHOW should say when the card expires and whether it has' do
+    get card_path(f.card(:create, user:, year: 2030, month: 4))
+
+    assert_select '.col', text: 'Expires: 04/2030', count: 1
+    assert_select '.badge', text: 'Valid', count: 1
+
+    get card_path(f.card(:create, user:, year: 1.month.ago.year, month: 1.month.ago.month))
+
+    assert_select '.badge', text: 'Expired', count: 1
   end
 
   test 'SHOW should not show a card of another user' do

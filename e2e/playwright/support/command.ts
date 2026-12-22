@@ -68,7 +68,7 @@ export async function iframeFail(page: Page) {
 
 export async function fillCardIframe(page: Page) {
   await expect(page.getByText('Choose Payment Method')).toBeVisible()
-  await page.getByRole('radio', { name: 'iFrame', exact: true }).check()
+  await page.getByRole('radio', { name: 'iFrame (legacy)', exact: true }).check()
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(1000)
   await page.locator('#pay_btn').click()

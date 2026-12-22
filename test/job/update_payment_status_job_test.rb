@@ -16,7 +16,20 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     order.reload
 
     assert_equal 'executed', payment.state
-    assert_equal 'Paid', order.state
+    assert_equal 'Shipped', order.state
+  end
+
+  test 'keep checking the other payments when the check of one raises' do
+    broken = f.payment(:create, state: 'new', espago_charge_id: 'pay_broken', created_at: 1.minute.ago)
+    payment = f.payment(:create, state: 'new', espago_charge_id: 'pay_1')
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_broken').to_raise(RuntimeError)
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+      .to_return(status: 200, body: { id: 'pay_1', state: 'executed' }.to_json)
+
+    UpdatePaymentStatusJob.perform_now
+
+    assert_equal 'new', broken.reload.state
+    assert_equal 'executed', payment.reload.state
   end
 
   test 'look up an unconfirmed payment by its external_id' do
@@ -85,7 +98,58 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     assert_equal 0, ::Request.count
   end
 
+  test 'look up an unconfirmed return by its external_id' do
+    order_return = unconfirmed_return
+    stub_refund_lookup(order_return).to_return(status: 200, body: { id: 'rfd_1', state: 'executed' }.to_json)
+
+    UpdatePaymentStatusJob.perform_now
+
+    order_return.reload
+    assert_equal 'executed', order_return.state
+    assert_equal 'rfd_1', order_return.espago_refund_id
+    assert_equal %w[find_refund], order_return.payment&.requests&.map(&:action)
+  end
+
+  test 'refuse an unconfirmed return only when Espago still has no refund after five minutes' do
+    recent = unconfirmed_return(created_at: 4.minutes.ago)
+    old = unconfirmed_return(created_at: 6.minutes.ago)
+    [recent, old].each { |order_return| stub_refund_lookup(order_return).to_return(status: 404) }
+
+    UpdatePaymentStatusJob.perform_now
+
+    assert_equal 'unconfirmed', recent.reload.state
+    assert_equal 'refused', old.reload.state
+  end
+
+  test 'keep an old return unconfirmed while Espago does not answer' do
+    order_return = unconfirmed_return(created_at: 1.day.ago)
+    stub_refund_lookup(order_return).to_timeout
+
+    UpdatePaymentStatusJob.perform_now
+
+    assert_equal 'unconfirmed', order_return.reload.state
+  end
+
+  test 'do not look up returns that are finished' do
+    %w[executed rejected refused].each { |state| unconfirmed_return.update!(state:) }
+
+    UpdatePaymentStatusJob.perform_now
+
+    assert_equal 0, ::Request.count
+  end
+
   private
+
+  #: (?created_at: ActiveSupport::TimeWithZone) -> ::Return
+  def unconfirmed_return(created_at: Time.current)
+    order = f.payment(:create, :settled, espago_charge_id: 'pay_1').order #: as !nil
+    order.returns.create!(amount: 10.00, state: 'unconfirmed', order_items: order.order_items, created_at:)
+  end
+
+  #: (::Return) -> WebMock::RequestStub
+  def stub_refund_lookup(order_return)
+    stub_request(:get, "https://sandbox.espago.com/api/charges/pay_1/refunds/external_id/#{order_return.public_id}")
+  end
 
   #: (String espago_charge_id, ?reversable: bool?) -> WebMock::RequestStub
   def stub_check(espago_charge_id, reversable: nil)

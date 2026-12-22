@@ -25,9 +25,6 @@ module GeneratedUrlHelpersModule
   def back_request_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def cancel_order_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def cancel_user_registration_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -52,6 +49,9 @@ module GeneratedUrlHelpersModule
   def iframe3_payment_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def new_order_return_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def new_payment_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -68,6 +68,12 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def new_user_session_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def order_cancellation_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def order_returns_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def order_url(*args); end
@@ -169,9 +175,6 @@ module GeneratedUrlHelpersModule
   def rails_storage_redirect_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def refund_payment_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def rejected_payment_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -179,12 +182,6 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def retry_payment_order_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def return_order_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def reverse_payment_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def root_url(*args); end

@@ -4,14 +4,16 @@
 class OrderItem < ApplicationRecord
   belongs_to :order
   belongs_to :product
+  has_many :return_items, dependent: :destroy
+  has_many :returns, through: :return_items, source: :order_return
 
-  validates :quantity, presence: true
   validates :price, presence: true
 
   delegate :title, to: :product
 
-  #: -> BigDecimal
-  def total_price
-    price * quantity
-  end
+  #: -> bool
+  def returned? = returns.any?(&:executed?)
+
+  #: -> bool
+  def returnable? = returns.all?(&:failed?)
 end

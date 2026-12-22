@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
 class Users::RegistrationsController < Devise::RegistrationsController
-  # Before Devise's default action runs, permit the username parameter
-  before_action :configure_sign_up_params, only: [:create]
-
   def new
     super do |resource|
       return render Views::Devise::Registrations::New.new(resource:)
@@ -50,7 +47,9 @@ class Users::RegistrationsController < Devise::RegistrationsController
   end
 
   def destroy
-    if !discard_unfinished_payments
+    if resource.orders.includes(:payments, :returns).any?(&:awaiting_delivery_or_refund?)
+      redirect_to account_path, alert: 'Some of your orders are still on their way or being refunded, so your account is still here. Please try again once they are done!'
+    elsif !discard_unfinished_payments
       redirect_to account_path, alert: 'One of your payments is still being processed, so your account is still here. Please try again in a few minutes!'
     elsif !delete_saved_cards
       redirect_to account_path, alert: 'We could not delete your Saved Cards, so your account is still here. Please try again!'
@@ -70,13 +69,11 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   def delete_saved_cards
     resource.cards.find_each.all? do |card|
-      ::Processor::Client::Delete.new(card).process
-      card.destroyed?
+      ::Processor::Client::Delete.new(card.espago_client_id).process
+      card.destroy
+    rescue ::Processor::Client::Delete::ClientNotDeleted
+      false
     end
-  end
-
-  def configure_sign_up_params
-    devise_parameter_sanitizer.permit(:sign_up, keys: [:username])
   end
 
   def after_update_path_for

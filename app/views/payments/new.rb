@@ -50,14 +50,14 @@ class Views::Payments::New < Views::Base
   #: -> void
   def payment_methods
     @cards.each do |card|
-      payment_method_radio(id: card.public_id, value: card.espago_client_id) do
+      payment_method_radio(id: card.public_id, value: card.public_id) do
         "**** **** **** #{card.last4} | #{card.first_name} #{card.last_name} | #{card.company}"
       end
     end
     hr
     payment_method_radio(id: 'secure_web_page', value: 'secure_web_page', checked: true) { 'Secure Web Page' }
-    payment_method_radio(id: 'iframe', value: 'iframe') { 'iFrame' }
     payment_method_radio(id: 'iframe3', value: 'iframe3') { 'iFrame 3.0' }
+    payment_method_radio(id: 'iframe', value: 'iframe') { 'iFrame (legacy)' }
     save_card_switch
     hr
     div(class: 'd-grid gap-2') do

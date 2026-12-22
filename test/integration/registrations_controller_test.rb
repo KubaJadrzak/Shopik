@@ -12,7 +12,6 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     post user_registration_path, params: {
       user: {
         email:                 'new.user@example.com',
-        username:              'new_user',
         password:              'password',
         password_confirmation: 'password',
       },
@@ -27,7 +26,6 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
       post user_registration_path, params: {
         user: {
           email:                 'new.user@example.com',
-          username:              'new_user',
           password:              'password',
           password_confirmation: 'different',
         },
@@ -37,7 +35,6 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_response 422
     assert_select '.alert li', "Password confirmation doesn't match Password"
     assert_select 'input#user_email[value=?]', 'new.user@example.com'
-    assert_select 'input#user_username[value=?]', 'new_user'
     assert_nil flash[:alert]
   end
 
@@ -73,7 +70,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
   test 'DESTROY should discard the charges of unfinished payments before the account' do
     user = f.user(:create)
     payment = f.payment(:create, order: f.order(:create, user:), espago_charge_id: 'pay_1')
-    f.payment(:create, :executed, order: f.order(:create, user:), espago_charge_id: 'pay_2')
+    f.payment(:create, :settled, order: f.order(:create, user:), espago_charge_id: 'pay_2')
     discard = stub_discard('pay_1').to_return(status: 200, body: { id: 'pay_1', state: 'discarded' }.to_json)
     sign_in user
 
@@ -101,6 +98,27 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_not_requested delete_client
     assert_equal 'tds2_challenge', payment.reload.state
     assert_equal 1, user.reload.cards.count
+  end
+
+  test 'DESTROY should keep the account while an order is on its way or a return is being refunded' do
+    user = f.user(:create)
+    preparing = f.payment(:create, :executed, order: f.order(:create, user:)).order #: as !nil
+    shipped = f.payment(:create, :executed, order: f.order(:create, user:), settled_at: Time.current).order #: as !nil
+    refunding = f.payment(:create, :settled, order: f.order(:create, user:)).order #: as !nil
+    refunding.returns.create!(amount: 10.00, state: 'unconfirmed', order_items: refunding.order_items)
+    sign_in user
+
+    [preparing, shipped, refunding].each do |order|
+      delete user_registration_path
+
+      assert_redirected_to account_path
+      assert_equal 'Some of your orders are still on their way or being refunded, so your account is still here. Please try again once they are done!', flash[:alert]
+      assert User.exists?(user.id)
+      order.destroy!
+    end
+
+    delete user_registration_path
+    assert_not User.exists?(user.id)
   end
 
   private

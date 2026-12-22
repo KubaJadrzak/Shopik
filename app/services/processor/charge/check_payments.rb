@@ -13,7 +13,9 @@ module Processor
 
       #: -> void
       def process
-        @payments.where.not(id: recent_checks.select(:payment_id)).each { |payment| Check.new(payment).process }
+        @payments.where.not(id: recent_checks.select(:payment_id)).find_each do |payment|
+          Rails.error.handle { Check.new(payment).process }
+        end
       end
 
       private

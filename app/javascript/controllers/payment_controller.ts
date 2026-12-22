@@ -48,7 +48,7 @@ class PaymentController extends TypedController<
   }
 
   updatePaymentMethod() {
-    const savedCardSelected = this.selectedPaymentMethod.startsWith('cli')
+    const savedCardSelected = this.selectedPaymentMethod.startsWith('card_')
     this.saveCardTargets.forEach(c => {
       if (savedCardSelected) c.checked = false
       c.disabled = savedCardSelected

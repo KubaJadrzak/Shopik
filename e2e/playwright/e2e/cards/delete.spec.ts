@@ -19,9 +19,10 @@ test.describe('Delete Saved Card', () => {
     await page.goto('/account')
     await page.getByRole('link', { name: 'Saved Cards' }).click()
     await page.getByRole('link', { name: 'Saved Card Details' }).click()
+    await expect(page).toHaveURL(/\/cards\/card_/)
     await expect(page.getByText(`Espago Client ID: ${espagoClientNumber}`)).toBeVisible()
 
-    await page.getByText('Delete').click()
+    await page.getByRole('button', { name: 'Delete', exact: true }).click()
     await expect(page.getByText('We have successfully deleted your Saved Card!')).toBeVisible()
   })
 })

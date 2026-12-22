@@ -7,5 +7,6 @@ class UpdatePaymentStatusJob < ApplicationJob
   #: -> void
   def perform
     ::Processor::Charge::CheckPayments.new(::Payment.should_be_checked).process
+    ::Return.unfinished.find_each { |order_return| Rails.error.handle { ::Processor::Refund::Check.new(order_return).process } }
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_134000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_100000) do
   create_table "cards", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "company"
@@ -18,14 +18,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_134000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "public_id", null: false
-    t.string "first_name", null: false
-    t.string "last_name", null: false
+    t.string "first_name"
+    t.string "last_name"
     t.integer "month", null: false
     t.integer "year", null: false
     t.string "card_identifier"
     t.string "espago_client_id", null: false
-    t.index ["card_identifier"], name: "index_cards_on_card_identifier"
     t.index ["public_id"], name: "index_cards_on_public_id", unique: true
+    t.index ["user_id", "card_identifier"], name: "index_cards_on_user_id_and_card_identifier", unique: true
     t.index ["user_id"], name: "index_cards_on_user_id"
   end
 
@@ -39,7 +39,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_134000) do
   create_table "order_items", force: :cascade do |t|
     t.integer "order_id", null: false
     t.integer "product_id", null: false
-    t.integer "quantity", default: 1, null: false
     t.decimal "price", precision: 10, scale: 2, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -54,6 +53,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_134000) do
     t.datetime "ordered_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "cancelled_at"
     t.index ["public_id"], name: "index_orders_on_public_id", unique: true
     t.index ["user_id"], name: "index_orders_on_user_id"
   end
@@ -79,7 +79,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_134000) do
     t.string "espago_payment_token"
     t.integer "order_id", null: false
     t.integer "espago_channel"
-    t.text "payment_means"
     t.datetime "settled_at"
     t.index ["card_id"], name: "index_payments_on_card_id"
     t.index ["card_identifier"], name: "index_payments_on_card_identifier"
@@ -118,6 +117,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_134000) do
     t.index ["request_id"], name: "index_responses_on_request_id", unique: true
   end
 
+  create_table "return_items", force: :cascade do |t|
+    t.integer "return_id", null: false
+    t.integer "order_item_id", null: false
+    t.index ["order_item_id"], name: "index_return_items_on_order_item_id"
+    t.index ["return_id", "order_item_id"], name: "index_return_items_on_return_id_and_order_item_id", unique: true
+    t.index ["return_id"], name: "index_return_items_on_return_id"
+  end
+
+  create_table "returns", force: :cascade do |t|
+    t.integer "order_id", null: false
+    t.string "public_id", null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.string "state", default: "new", null: false
+    t.string "espago_refund_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["order_id"], name: "index_returns_on_order_id"
+    t.index ["public_id"], name: "index_returns_on_public_id", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -126,10 +145,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_134000) do
     t.datetime "remember_created_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "username", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
-    t.index ["username"], name: "index_users_on_username", unique: true
   end
 
   add_foreign_key "cards", "users"
@@ -143,4 +160,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_134000) do
   add_foreign_key "requests", "payments", on_delete: :cascade
   add_foreign_key "responses", "payments", on_delete: :cascade
   add_foreign_key "responses", "requests", on_delete: :cascade
+  add_foreign_key "return_items", "order_items"
+  add_foreign_key "return_items", "returns"
+  add_foreign_key "returns", "orders"
 end

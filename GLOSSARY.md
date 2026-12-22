@@ -1,14 +1,18 @@
 # Shopik
 
-Shopik is a demo shop that serves as a reference for integrating the Espago payment gateway. These are the terms it uses for orders and for the money that pays for them.
+Shopik is a demo shop that serves as a reference for integrating the Espago payment gateway. It ships nothing, but pretends to, so that its orders move the way a shop's do. These are the terms it uses for orders and for the money that pays for them.
 
 ## Language
 
 ### Orders
 
 **Order**:
-The contents of a customer's cart at the moment they placed it, with prices frozen. It exists before anyone pays for it, and it stays payable until a **Payment** succeeds.
+The contents of a customer's cart at the moment they placed it, with prices frozen. It exists before anyone pays for it, and it stays payable until a **Payment** succeeds or the customer cancels it.
 _Avoid_: Purchase, checkout
+
+**Order Item**:
+One unit of a product in an **Order**, at the price it had when the **Order** was placed. Two of the same product are two **Order Items**.
+_Avoid_: Line item, quantity
 
 **Unpaid**:
 Describes an **Order** with no successful **Payment** and none in progress, whether nobody has tried to pay yet or every attempt failed.
@@ -18,16 +22,36 @@ _Avoid_: New, rejected, resigned
 Describes an **Order** with an unfinished **Payment**.
 _Avoid_: Pending, awaiting
 
-**Paid**:
-Describes an **Order** whose **Payment** succeeded and whose money hasn't been given back.
-_Avoid_: Preparing for shipment, delivered
+**Preparing for Shipment**:
+Describes an **Order** whose **Payment** succeeded and which hasn't shipped yet, so it can still be cancelled.
+_Avoid_: Paid
+
+**Shipped**:
+Describes an **Order** on its way to the customer. It ships when its **Payment** is **Settled**, and from then on it can be neither cancelled nor returned until it's **Delivered**.
+_Avoid_: Sent, dispatched
+
+**Delivered**:
+Describes an **Order** that reached the customer, a day after it shipped. Its **Order Items** can be returned.
+_Avoid_: Completed, finished
+
+**Partially Returned**:
+Describes a **Delivered** **Order** whose customer got the money back for some of its **Order Items**.
+_Avoid_: Partially refunded
+
+**Returned**:
+Describes an **Order** whose customer got the money back for all of its **Order Items**.
+_Avoid_: Refunded
+
+**Cancelled**:
+Describes an **Order** that its customer called off before it shipped.
+_Avoid_: Reversed, discarded
 
 **Cancellation**:
-A customer calling off a **Paid** **Order** before its **Payment** is **Settled**. It causes a **Reversal**, and the order ends up Cancelled.
+A customer calling off a whole **Order** before it ships, whether they paid for it or not. A successful **Payment** gets a **Reversal**, and an unfinished **Charge** gets a **Discard**.
 _Avoid_: Reversal (of an order)
 
 **Return**:
-A customer sending back a **Paid** **Order** after its **Payment** is **Settled**. It causes a **Refund**, and the order ends up Returned.
+A customer sending back some **Order Items** of a **Delivered** **Order**. Each **Return** causes one **Refund**, and an **Order** can have several.
 _Avoid_: Refund (of an order)
 
 ### Payments
@@ -36,9 +60,25 @@ _Avoid_: Refund (of an order)
 Shopik's attempt to pay for an **Order**. An **Order** can have several, one for each attempt.
 _Avoid_: Charge, transaction
 
+**Payment Method**:
+How the customer chose to pay: Secure Web Page, iFrame, iFrame 3.0, Google Pay, Apple Pay or a **Saved Card**.
+_Avoid_: CIT, channel
+
+**Payment Means**:
+What a **Payment** charges: a one-time card token, a wallet token or the **Espago Client** of a **Saved Card**.
+_Avoid_: Payment method, card data
+
 **Charge**:
 Espago's own record of a **Payment**, identified by an ID that Espago assigns.
 _Avoid_: Espago payment
+
+**Direct Charge**:
+A **Charge** that Shopik creates from a **Payment Means** it already holds. For the other **Payment Methods**, the customer enters their card on Espago's page after the **Charge** exists.
+_Avoid_: Server-side charge
+
+**Abandoned**:
+Describes an unfinished **Payment** that waits for a customer who left without finishing it. If they don't come back, Espago ends its **Charge**.
+_Avoid_: Being processed, resigned
 
 **Unconfirmed**:
 Describes a **Payment** whose request to Espago got no answer, so a **Charge** may or may not exist. The **Order** can't be paid again until that is known.
@@ -53,7 +93,7 @@ A message Espago sends on its own when a **Charge** changes. Shopik treats it as
 _Avoid_: Webhook, callback
 
 **Discard**:
-Ending an unfinished **Charge** at Espago so that nobody can pay it any more. A customer who abandoned a **Payment** has to have its charge discarded before they can start another.
+Ending an unfinished **Charge** at Espago so that nobody can pay it any more. An **Abandoned** **Payment** has to have its **Charge** discarded before the customer can start another.
 _Avoid_: Resign, cancel
 
 **Settled**:
@@ -65,7 +105,7 @@ Undoing a **Payment** that isn't **Settled** yet, always for its full amount.
 _Avoid_: Cancellation (of a payment)
 
 **Refund**:
-Giving back the money of a **Settled** **Payment**, always in full.
+Giving back the money for a **Return**, as a new transfer from a **Settled** **Payment**. A **Payment** can have several, up to its full amount.
 _Avoid_: Return (of a payment)
 
 ### Cards
@@ -75,5 +115,5 @@ Espago's record of a card that a customer agreed to have stored.
 _Avoid_: Customer, user
 
 **Saved Card**:
-A customer's view of one **Espago Client**, which they can pay with again. It exists exactly as long as that **Espago Client** does.
+A card that a customer can pay with again, backed by one **Espago Client** and never kept without one. Saving the same card again gives it a new **Espago Client** instead of adding a second **Saved Card**.
 _Avoid_: Saved payment method, stored card

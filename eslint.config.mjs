@@ -6,7 +6,7 @@ import playwright from 'eslint-plugin-playwright'
 
 export default [
   // Generated files
-  { ignores: ['app/assets/builds/**', 'coverage/**'] },
+  { ignores: ['app/assets/builds/**', 'coverage/**', 'vendor/**'] },
   {
     ...playwright.configs['flat/recommended'],
     files: ['e2e/playwright/**/*.{js,mjs,cjs,ts}'],

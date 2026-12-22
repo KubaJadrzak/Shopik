@@ -37,10 +37,6 @@ class Views::Devise::Registrations::New < Views::Base
   def sign_up_form
     form_for @resource, as: :user, url: user_registration_path, data: { turbo: 'false' } do |f|
       div(class: 'form-group') do
-        f.label :username, class: 'form-label'
-        f.text_field :username, autofocus: true, class: 'form-control'
-      end
-      div(class: 'form-group') do
         f.label :email, class: 'form-label'
         f.email_field :email, autofocus: true, class: 'form-control'
       end

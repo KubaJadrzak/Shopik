@@ -18,12 +18,12 @@ class BackRequestsControllerTest < ActionDispatch::IntegrationTest
 
     post back_request_path, params: charge, headers: headers
 
-    assert_response :no_content
+    assert_response :ok
     assert_requested check
     payment.reload
     assert_equal 'executed', payment.state
     assert_equal 'pay_9d0vezjGTyA9iUYd', payment.espago_charge_id
-    assert_equal 'Paid', payment.order&.state
+    assert_equal 'Shipped', payment.order&.state
 
     response = payment.responses.back_requests.sole
     assert_nil response.http_status
@@ -37,18 +37,18 @@ class BackRequestsControllerTest < ActionDispatch::IntegrationTest
 
     post back_request_path, params: { id: 'pay_9d0vezjGTyA9iUYd', description: payment.public_id, state: 'new' }.to_json, headers: headers
 
-    assert_response :no_content
+    assert_response :ok
     assert_equal 'executed', payment.reload.state
     assert_equal 'new', payment.responses.back_requests.sole.state
   end
 
-  test 'RECEIVE should keep the state when Espago does not answer' do
+  test 'RECEIVE should keep the state and ask Espago to send it again when Espago does not answer the check' do
     payment = f.payment(:create, state: 'new', espago_charge_id: 'pay_9d0vezjGTyA9iUYd')
     stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_9d0vezjGTyA9iUYd').to_timeout
 
     post back_request_path, params: { id: 'pay_9d0vezjGTyA9iUYd', description: payment.public_id, state: 'executed' }.to_json, headers: headers
 
-    assert_response :no_content
+    assert_response :service_unavailable
     assert_equal 'new', payment.reload.state
   end
 
@@ -61,7 +61,7 @@ class BackRequestsControllerTest < ActionDispatch::IntegrationTest
     post back_request_path, params: { id: 'pay_9d0vezjGTyA9iUYd', description: old_payment.public_id, state: 'rejected' }.to_json, headers: headers
 
     assert_equal 'rejected', old_payment.reload.state
-    assert_equal 'Paid', order.reload.state
+    assert_equal 'Preparing for Shipment', order.reload.state
   end
 
   test 'RECEIVE should log a body with non-ASCII characters' do
@@ -73,7 +73,7 @@ class BackRequestsControllerTest < ActionDispatch::IntegrationTest
 
     post back_request_path, params: charge.dup, headers: headers
 
-    assert_response :no_content
+    assert_response :ok
     response = payment.responses.back_requests.sole
     assert_equal charge, response.raw_body
     assert_equal 'Łukasz', response.body&.card&.first_name
@@ -82,7 +82,7 @@ class BackRequestsControllerTest < ActionDispatch::IntegrationTest
   test 'RECEIVE should ignore a charge of no known payment' do
     post back_request_path, params: { id: 'pay_1', description: 'something else', state: 'executed' }.to_json, headers: headers
 
-    assert_response :no_content
+    assert_response :ok
     assert_equal 0, ::Response.count
   end
 
@@ -94,6 +94,16 @@ class BackRequestsControllerTest < ActionDispatch::IntegrationTest
 
   test 'RECEIVE should answer 401 without Espago credentials' do
     post back_request_path, params: '{}', headers: { 'Content-Type' => 'application/json' }
+
+    assert_response :unauthorized
+  end
+
+  test 'RECEIVE should answer 401 with a wrong password' do
+    credentials = ActionController::HttpAuthentication::Basic.encode_credentials(
+      Rails.application.credentials.dig(:espago, :login_basic_auth), 'wrong',
+    )
+
+    post back_request_path, params: '{}', headers: { 'Authorization' => credentials, 'Content-Type' => 'application/json' }
 
     assert_response :unauthorized
   end

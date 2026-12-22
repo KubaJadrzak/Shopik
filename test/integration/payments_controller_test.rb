@@ -6,6 +6,7 @@ require 'vcr'
 
 class PaymentsControllerTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
+  include ActiveJob::TestHelper
 
   setup do
     sign_in user
@@ -19,11 +20,31 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal 2, user.cards.count
     user.cards.each do |card|
-      assert_select 'input[type=radio][id=?][value=?]', card.public_id, card.espago_client_id, count: 1
+      assert_select 'input[type=radio][id=?][value=?]', card.public_id, card.public_id, count: 1
       assert_select 'label[for=?]', card.public_id, count: 1
     end
-    assert_select 'label[for=iframe]', text: 'iFrame', count: 1
+    assert_select 'label[for=iframe]', text: 'iFrame (legacy)', count: 1
     assert_select '#espago_form input[type=checkbox][name=cof][value=storing]', count: 1
+  end
+
+  test 'NEW should show equal order items as one line with their count' do
+    hat = f.product(:create, title: 'Hat', price: 5.00)
+    order.order_items.create!([{ product: hat, price: 5.00 }, { product: hat, price: 5.00 }, { product: hat, price: 4.00 }])
+
+    get new_payment_path(order_number: order.public_id)
+
+    rows = css_select('table tbody tr').map { |row| row.css('td').map(&:text) }
+    assert_equal [['Hat', '5.00 zł', '2', '10.00 zł'], ['Hat', '4.00 zł', '1', '4.00 zł']], rows[1..2]
+  end
+
+  test 'NEW should not offer an expired card' do
+    expired = f.card(:create, user:, year: 1.month.ago.year, month: 1.month.ago.month)
+
+    get new_payment_path(order_number: order.public_id)
+
+    assert_response :success
+    assert_select 'input[type=radio][value^=card_]', count: 1
+    assert_select 'input[type=radio][value=?]', expired.public_id, count: 0
   end
 
   test 'NEW should list the order items at the price they were ordered at' do
@@ -61,8 +82,8 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_not_requested charge
   end
 
-  test 'CREATE should charge apple pay with the encoded wallet token and store it on the payment' do
-    VCR.use_cassette('CREATE should charge apple pay with the encoded wallet token and store it on the payment') do
+  test 'CREATE should charge apple pay with the encoded wallet token' do
+    VCR.use_cassette('CREATE should charge apple pay with the encoded wallet token') do
       post payments_path, params: {
         order_number:   order.public_id,
         payment_method: 'apple_pay',
@@ -79,7 +100,6 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       token = JSON.parse(Base64.strict_decode64(body['apple_pay']))
 
       assert_equal %w[data header signature version], token.keys.sort
-      assert_equal payment.payment_means, body['apple_pay']
       assert_not_includes req.body, EspagoClient::Sandbox::WalletToken::CARD_NUMBER
       assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
@@ -104,8 +124,8 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_nil payment.espago_payment_token
   end
 
-  test 'CREATE should charge google pay with the encoded wallet token and store it on the payment' do
-    VCR.use_cassette('CREATE should charge google pay with the encoded wallet token and store it on the payment') do
+  test 'CREATE should charge google pay with the encoded wallet token' do
+    VCR.use_cassette('CREATE should charge google pay with the encoded wallet token') do
       post payments_path, params: {
         order_number:   order.public_id,
         payment_method: 'google_pay',
@@ -125,7 +145,6 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       token = JSON.parse(Base64.strict_decode64(body['google_pay']))
 
       assert_equal %w[intermediateSigningKey protocolVersion signature signedMessage], token.keys.sort
-      assert_equal payment.payment_means, body['google_pay']
       assert_not_includes req.body, EspagoClient::Sandbox::WalletToken::CARD_NUMBER
       assert_equal '10.00', body['amount']
       assert_equal 'PLN', body['currency']
@@ -204,7 +223,6 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal order.total_price, payment.amount
     assert_equal 'iframe3', payment.payment_method
     assert_nil payment.espago_channel
-    assert_nil payment.payment_means
     assert payment.espago_charge_id
     assert payment.espago_client_id
     assert_equal %w[start_iframe3], payment.requests.map(&:action)
@@ -241,7 +259,6 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal order.total_price, payment.amount
     assert_equal 'secure_web_page', payment.payment_method
     assert_nil payment.espago_channel
-    assert_nil payment.payment_means
     assert payment.espago_charge_id
     assert payment.espago_client_id
     assert_equal %w[register_web_page], payment.requests.map(&:action)
@@ -280,7 +297,6 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal order.total_price, payment.amount
     assert_equal 'iframe', payment.payment_method
     assert_equal 'elavon_cc', payment.espago_channel
-    assert_equal espago_card_token, payment.payment_means
     assert payment.espago_charge_id
     assert payment.espago_client_id
     assert_equal %w[create_charge], payment.requests.map(&:action)
@@ -330,12 +346,12 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     ::Request.skip_callback(:create, :before, failure)
   end
 
-  test 'CREATE should create cit payment when espago_client_id payment method' do
+  test 'CREATE should charge a saved card through its espago client' do
     card = user.cards.first #: as !nil
-    VCR.use_cassette('CREATE should create cit payment when espago_client_id payment method') do
+    VCR.use_cassette('CREATE should charge a saved card through its espago client') do
       post payments_path, params: {
         order_number:   order.public_id,
-        payment_method: card.espago_client_id,
+        payment_method: card.public_id,
       }
     end
     payment = ::Payment.first #: as !nil
@@ -359,9 +375,8 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal 'new', payment.state
     assert_equal order.total_price, payment.amount
-    assert_equal 'cit', payment.payment_method
+    assert_equal 'saved_card', payment.payment_method
     assert_equal 'elavon_cc', payment.espago_channel
-    assert_equal card.espago_client_id, payment.payment_means
     assert payment.espago_charge_id
     assert payment.espago_client_id
     assert_equal %w[create_charge], payment.requests.map(&:action)
@@ -375,11 +390,23 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference -> { ::Payment.count } do
       post payments_path, params: {
         order_number:   order.public_id,
-        payment_method: card.espago_client_id,
+        payment_method: card.public_id,
       }
     end
 
     assert_payment_error
+    assert_not_requested charge
+  end
+
+  test 'CREATE should not charge an expired card' do
+    charge = stub_request(:post, 'https://sandbox.espago.com/api/charges')
+    card = f.card(:create, user:, year: 1.month.ago.year, month: 1.month.ago.month)
+
+    post payments_path, params: { order_number: order.public_id, payment_method: card.public_id }
+
+    assert_redirected_to account_path
+    assert_equal 'This card has expired!', flash[:alert]
+    assert_equal 0, ::Payment.count
     assert_not_requested charge
   end
 
@@ -437,7 +464,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       .to_return(status: 201, body: { id: 'pay_1', state: 'tds_redirected', redirect_url: 'https://sandbox.espago.com/3ds' }.to_json)
     card = user.cards.first #: as !nil
 
-    ['apple_pay', card.espago_client_id].each do |payment_method|
+    ['apple_pay', card.public_id].each do |payment_method|
       order = f.order(:create, user:)
       post payments_path, params: { order_number: order.public_id, payment_method:, cof: 'storing' }
 
@@ -488,7 +515,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'Payment successful!', flash[:notice]
     assert_equal 'executed', payment.state
     assert_equal 'pay_1', payment.espago_charge_id
-    assert_equal 'Paid', order.reload.state
+    assert_equal 'Shipped', order.reload.state
   end
 
   test 'CREATE should refuse the payment when Espago does not answer before sending the customer to a page' do
@@ -537,6 +564,17 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to account_path
     assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
+  end
+
+  test 'CREATE should not start a payment with a payment method it does not know' do
+    card = user.cards.first #: as !nil
+
+    ['saved_card', 'blik', card.espago_client_id].each do |payment_method|
+      post payments_path, params: { order_number: order.public_id, payment_method: }
+
+      assert_payment_error
+    end
+    assert_equal 0, ::Payment.count
   end
 
   test 'CREATE should raise redirect_to account_path and show alert when payment_number not provided' do
@@ -655,8 +693,17 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     get pending_payment_path(payment)
 
     assert_redirected_to order_path(order)
-    assert_equal 'Payment is being processed!', flash[:alert]
+    assert_equal "You haven't finished paying for this order.", flash[:alert]
     assert_equal 'tds_redirected', payment.reload.state
+  end
+
+  test 'PENDING should say a payment is being processed while Espago works on it without the customer' do
+    payment = f.payment(:create, order:, espago_charge_id: 'pay_1')
+    stub_check(state: 'state_added_later')
+
+    get pending_payment_path(payment)
+
+    assert_equal 'Payment is being processed!', flash[:alert]
   end
 
   test 'REJECTED should check the payment and redirect its owner to the order' do
@@ -691,6 +738,16 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'Payment rejected!', flash[:alert]
   end
 
+  test 'SUCCESS should keep a payment executed when Espago says its charge was refunded' do
+    payment = f.payment(:create, :settled, order:, espago_charge_id: 'pay_1')
+    stub_check(state: 'refunded')
+
+    get success_payment_path(payment)
+
+    assert_equal 'executed', payment.reload.state
+    assert_equal 'refunded', payment.responses.sole.state
+  end
+
   test 'SUCCESS should not change the state of the payment when the check fails' do
     payment = f.payment(:create, :executed, order:, espago_charge_id: 'pay_1')
 
@@ -699,7 +756,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       get success_payment_path(payment)
 
       assert_equal 'executed', payment.reload.state
-      assert_equal 'Paid', order.reload.state
+      assert_equal 'Preparing for Shipment', order.reload.state
     end
   end
 
@@ -715,159 +772,78 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'cli_new', payment.reload.card&.espago_client_id
   end
 
-  test 'REVERSE should reverse payment' do
-    reversable_payment = f.payment(:create, :executed, espago_charge_id: 'pay_a34umN5BSYK2nMN-', order:)
-    VCR.use_cassette('REVERSE should reverse payment') do
-      post reverse_payment_path(reversable_payment)
-    end
-    assert_response :redirect
-    assert_includes response.location, 'http://www.example.com/orders/order_'
+  test 'SUCCESS should move a Saved Card to the new client when the same card is saved again' do
+    saved = user.cards.sole
+    old_client = saved.espago_client_id
+    payment = f.payment(:create, order:, espago_charge_id: 'pay_1', cof: :storing)
+    card = { card_identifier: saved.card_identifier, last4: '0006', company: 'VI', first_name: 'Jan', last_name: 'Kowalski', month: 2, year: 2031 }
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+      .to_return(status: 200, body: { id: 'pay_1', state: 'executed', client: 'cli_new', card: }.to_json)
 
-    assert_requested(:delete, 'https://sandbox.espago.com/api/charges/pay_a34umN5BSYK2nMN-', times: 1)
-
-    reversable_payment.reload
-    assert_equal 'reversed', reversable_payment.state
-    assert_equal 'Cancelled', order.reload.state
-    assert_equal 'Cancellation successful!', flash[:notice]
-
-    request = reversable_payment.requests.reverse_charge.sole
-    assert_equal 'delete', request.http_method
-    assert_equal 'api/charges/pay_a34umN5BSYK2nMN-', request.path
-    assert_nil request.raw_body
-    assert_equal 'reversed', request.response&.state
-    assert_equal %w[reverse_charge check_charge], reversable_payment.requests.map(&:action)
-  end
-
-  test 'REVERSE should redirect_to account_path and show alert when payment is not reversable' do
-    reversable_payment = f.payment(:create, order:)
-    post reverse_payment_path(reversable_payment)
-
-    assert_redirected_to account_path
-    assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
-  end
-
-  test 'REVERSE should not reverse a settled payment' do
-    payment = f.payment(:create, :settled, order:, espago_charge_id: 'pay_1')
-    post reverse_payment_path(payment)
-
-    assert_payment_error
-  end
-
-  test 'REVERSE should offer a return when Espago settled the charge in the meantime' do
-    payment = f.payment(:create, :executed, order:, espago_charge_id: 'pay_1')
-    stub_request(:delete, 'https://sandbox.espago.com/api/charges/pay_1').to_return(status: 422)
-    stub_check(state: 'executed')
-
-    post reverse_payment_path(payment)
-
-    assert_equal 'Cancellation rejected!', flash[:alert]
-    assert_predicate payment.reload, :refundable?
-    assert_predicate order.reload, :returnable?
-  end
-
-  test 'REVERSE should leave the payment executed when Espago does not answer' do
-    payment = f.payment(:create, :executed, order:, espago_charge_id: 'pay_1')
-    stub_request(:delete, 'https://sandbox.espago.com/api/charges/pay_1').to_timeout
-    stub_check(state: 'executed', reversable: true)
-
-    post reverse_payment_path(payment)
-
-    assert_redirected_to order_path(order)
-    assert_equal 'We are experiencing an issue with your cancellation!', flash[:alert]
-    assert_equal 'executed', payment.reload.state
-    assert_equal 'Paid', order.reload.state
-  end
-
-  test 'REVERSE should notice a reversal that went through without an answer' do
-    payment = f.payment(:create, :executed, order:, espago_charge_id: 'pay_1')
-    stub_request(:delete, 'https://sandbox.espago.com/api/charges/pay_1').to_timeout
-    stub_check(state: 'reversed')
-
-    post reverse_payment_path(payment)
-
-    assert_equal 'Cancellation successful!', flash[:notice]
-    assert_equal 'reversed', payment.reload.state
-  end
-
-  test 'REVERSE should not reverse a payment of another user' do
-    payment = f.payment(:create, :executed, espago_charge_id: 'pay_1')
-    reverse = stub_request(:delete, 'https://sandbox.espago.com/api/charges/pay_1')
-
-    post reverse_payment_path(payment)
-
-    assert_payment_error
-    assert_not_requested reverse
-    assert_equal 'executed', payment.reload.state
-  end
-
-  test 'REFUND should refund payment' do
-    refundable_payment = f.payment(:create, :settled, espago_charge_id: 'pay_a29zMWhroJ8j9BZv', order:)
-    VCR.use_cassette('REFUND should refund payment') do
-      post refund_payment_path(refundable_payment)
+    assert_no_difference -> { Card.count } do
+      assert_enqueued_with(job: DeleteEspagoClientJob, args: [old_client]) do
+        get success_payment_path(payment)
+      end
     end
 
-    assert_response :redirect
-    assert_includes response.location, 'http://www.example.com/orders/order_'
-
-    assert_requested(:post, 'https://sandbox.espago.com/api/charges/pay_a29zMWhroJ8j9BZv/refund', times: 1)
-
-    refundable_payment.reload
-    assert_equal 'refunded', refundable_payment.state
-    assert_equal 'Returned', order.reload.state
-    assert_equal 'Return successful!', flash[:notice]
-
-    request = refundable_payment.requests.refund_charge.sole
-    assert_equal 'post', request.http_method
-    assert_equal 'api/charges/pay_a29zMWhroJ8j9BZv/refund', request.path
-    assert_nil request.raw_body
-
-    response = request.response #: as !nil
-    assert_equal 201, response.http_status
-    assert_equal 'refunded', response.state
-    assert_equal 'executed', response.body&.last_refund&.state
-    assert_equal %w[refund_charge check_charge], refundable_payment.requests.map(&:action)
+    saved.reload
+    assert_equal 'cli_new', saved.espago_client_id
+    assert_equal [2, 2031], [saved.month, saved.year]
+    assert_equal saved, payment.reload.card
   end
 
-  test 'REFUND should redirect_to account_path and show alert when payment is not settled' do
-    post refund_payment_path(f.payment(:create, :executed, order:, espago_charge_id: 'pay_1'))
+  test 'SUCCESS should not move a Saved Card of another user that has the same card' do
+    others = f.card(:create)
+    payment = f.payment(:create, order:, espago_charge_id: 'pay_1', cof: :storing)
+    card = { card_identifier: others.card_identifier, last4: '0006', company: 'VI', month: 1, year: 2030 }
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+      .to_return(status: 200, body: { id: 'pay_1', state: 'executed', client: 'cli_new', card: }.to_json)
+    user.cards.destroy_all
 
-    assert_payment_error
+    get success_payment_path(payment)
+
+    assert_equal 'cli_new', user.cards.reload.sole.espago_client_id
+    assert_equal others.espago_client_id, others.reload.espago_client_id
+    assert_no_enqueued_jobs only: DeleteEspagoClientJob
   end
 
-  test 'REFUND should leave the payment settled when Espago rejects the refund' do
-    payment = f.payment(:create, :settled, order:, espago_charge_id: 'pay_1')
-    stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund')
-      .to_return(status: 201, body: { id: 'pay_1', state: 'executed', last_refund: { state: 'rejected' } }.to_json)
-    stub_check(state: 'executed')
+  test 'SUCCESS should link a payment with a Saved Card to that card and keep its client' do
+    saved = user.cards.sole
+    payment = f.payment(:create, order:, espago_charge_id: 'pay_1', payment_method: 'saved_card')
+    card = { card_identifier: saved.card_identifier, last4: '0006', company: 'VI', month: 1, year: 2030 }
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+      .to_return(status: 200, body: { id: 'pay_1', state: 'executed', client: saved.espago_client_id, card: }.to_json)
 
-    post refund_payment_path(payment)
+    get success_payment_path(payment)
 
-    assert_redirected_to order_path(order)
-    assert_equal 'Return rejected!', flash[:alert]
-    assert_predicate payment.reload, :refundable?
-    assert_predicate order.reload, :returnable?
+    assert_equal saved, payment.reload.card
+    assert_no_enqueued_jobs only: DeleteEspagoClientJob
   end
 
-  test 'REFUND should offer a cancellation again when Espago has not settled the charge after all' do
-    payment = f.payment(:create, :settled, order:, espago_charge_id: 'pay_1')
-    stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund').to_return(status: 422)
-    stub_check(state: 'executed', reversable: true)
+  test 'SUCCESS should record a paid payment and save a card that carries no name' do
+    payment = f.payment(:create, order:, espago_charge_id: 'pay_1', cof: :storing)
+    card = { last4: '0006', company: 'VI', first_name: nil, last_name: nil, month: 1, year: 2030 }
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+      .to_return(status: 200, body: { id: 'pay_1', state: 'executed', client: 'cli_new', card: }.to_json)
 
-    post refund_payment_path(payment)
+    get success_payment_path(payment)
 
-    assert_equal 'Return rejected!', flash[:alert]
-    assert_predicate payment.reload, :reversable?
-    assert_predicate order.reload, :cancellable?
+    assert_equal 'Payment successful!', flash[:notice]
+    assert_equal 'executed', payment.reload.state
+    assert_nil payment.card&.first_name
+    assert_equal 'cli_new', payment.card&.espago_client_id
   end
 
-  test 'REFUND should not refund a payment of another user' do
-    payment = f.payment(:create, :settled, espago_charge_id: 'pay_1')
-    refund = stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund')
+  test 'SUCCESS should record a paid payment even when its card cannot be saved' do
+    payment = f.payment(:create, order:, espago_charge_id: 'pay_1', cof: :storing)
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+      .to_return(status: 200, body: { id: 'pay_1', state: 'executed', client: 'cli_new', card: { last4: '0006' } }.to_json)
 
-    post refund_payment_path(payment)
+    assert_no_difference -> { Card.count } do
+      get success_payment_path(payment)
+    end
 
-    assert_payment_error
-    assert_not_requested refund
+    assert_equal 'Payment successful!', flash[:notice]
     assert_equal 'executed', payment.reload.state
   end
 

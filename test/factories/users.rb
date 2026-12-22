@@ -3,7 +3,6 @@
 FactoryBot.define do
   factory :user do
     sequence(:email) { |n| "jan.kowalski#{n}@example.com" }
-    sequence(:username) { |n| "example#{n}" }
     password { 'example123' }
     password_confirmation { 'example123' }
   end
@@ -11,6 +10,12 @@ FactoryBot.define do
   trait :with_order do
     after(:create) do |user|
       create(:order, user: user)
+    end
+  end
+
+  trait :with_failed_order do
+    after(:create) do |user|
+      create(:payment, order: create(:order, user: user), state: 'rejected')
     end
   end
 
