@@ -14,7 +14,7 @@ class Views::Returns::New < Views::Base
         h5(class: 'mb-2 text-center') { 'Return Items' }
         p(class: 'text-center text-muted') do
           plain 'You can return items until '
-          strong { returnable_until }
+          strong { l(@order.returnable_until) }
         end
         return_form
       end
@@ -22,12 +22,6 @@ class Views::Returns::New < Views::Base
   end
 
   private
-
-  #: -> String
-  def returnable_until
-    until_time = @order.returnable_until #: as !nil
-    until_time.strftime('%b %e, %Y %l:%M %p')
-  end
 
   #: -> void
   def return_form

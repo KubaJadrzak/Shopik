@@ -4,3 +4,6 @@ en:
       format:
         unit: "zł"
         format: "%n %u"
+  time:
+    formats:
+      default: "%b %e, %Y %l:%M %p"

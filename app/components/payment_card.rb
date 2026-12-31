@@ -17,25 +17,25 @@ class Components::PaymentCard < Components::DetailsCard
   #: (Components::DetailsGrid grid) -> void
   def add_items(grid)
     payment = @payment
-    grid.item('Payment Number') { payment.public_id }
+    grid.text('Payment Number', payment.public_id)
     grid.item('Status') do
       render Components::StatusBadge.new(outcome: payment.outcome, label: payment.state.humanize)
     end
-    grid.item('Settled') { payment.settled? ? 'Yes' : 'No' }
-    grid.item('Integration') { Integration.of(payment).label }
-    grid.item('Payment Method') { payment.payment_method&.titleize || 'N/A' }
-    grid.item('Amount') { payment.amount.to_s }
-    grid.item('Currency') { payment.currency }
-    grid.item('Reject Reason') { payment.reject_reason || 'N/A' }
-    grid.item('Issuer Response Code') { payment.issuer_response_code || 'N/A' }
-    grid.item('Behaviour') { payment.behaviour || 'N/A' }
-    grid.item('Card on File') { payment.cof || 'N/A' }
-    grid.item('Espago Charge ID') { payment.espago_charge_id || 'N/A' }
-    grid.item('Espago Client ID') { payment.espago_client_id || 'N/A' }
-    grid.item('Card Identifier') { payment.card_identifier || 'N/A' }
-    grid.item('Transaction ID') { payment.transaction_id }
+    grid.text('Settled', payment.settled? ? 'Yes' : 'No')
+    grid.text('Integration', Integration.of(payment).label)
+    grid.text('Payment Method', payment.payment_method&.titleize)
+    grid.text('Amount', number_to_currency(payment.amount))
+    grid.text('Currency', payment.currency)
+    grid.text('Reject Reason', payment.reject_reason)
+    grid.text('Issuer Response Code', payment.issuer_response_code)
+    grid.text('Behaviour', payment.behaviour)
+    grid.text('Card on File', payment.cof)
+    grid.text('Espago Charge ID', payment.espago_charge_id)
+    grid.text('Espago Client ID', payment.espago_client_id)
+    grid.text('Card Identifier', payment.card_identifier)
+    grid.text('Transaction ID', payment.transaction_id)
     grid.item('Saved Card') { card_link }
-    grid.item('Created at') { payment.created_at.strftime('%b %e, %Y %l:%M %p') }
+    grid.text('Created at', l(payment.created_at))
     grid.item('Order') do
       order = payment.order #: as !nil
       a(href: order_path(order)) { order.public_id }

@@ -44,7 +44,7 @@ This is a hobby project that only runs locally and will never be deployed, so th
   - A `Request` is one call Shopik sent: an `action` enum with Shopik's own names (`create_charge`, `start_iframe3`, `register_web_page`, `check_charge`, `find_charge`, `discard_charge`, `refund_charge`, `reverse_charge`, `find_refund`), `http_method`, `path` and the JSON `raw_body` as sent, so it holds one-time card tokens, wallet tokens and client IDs. Don't mask them in Shopik: that belongs in `espago_client`, which doesn't do it yet.
   - A `Response` is Espago's answer: `http_status`, `http_error` and `raw_body` as received. `Response#body` parses `raw_body` into an `EspagoClient::Model::Charge`, and `Response#state` is `http_error` or the charge's state. A `Response` without a `Request` is a back request.
 - Public IDs are UUIDs with a type prefix (`order_`, `pay_`, `card_`, `ret_`), stored in the `public_id` column, returned by `to_param` and used in routes (`param: :public_id`). Their models inherit from `PublicIdRecord` and supply the prefix. Espago's charge IDs (`payments.espago_charge_id`) also start with `pay_`, but they are a different thing.
-- Everything is priced in PLN, the database default of `payments.currency`. `number_to_currency` shows zł, set in `config/locales/en.yml`.
+- Everything is priced in PLN, the database default of `payments.currency`. `number_to_currency` shows zł and `l` shows a time, both in the format set in `config/locales/en.yml`.
 
 ### States
 - A payment's `state` is a plain string: the state of its charge at Espago, or one of Shopik's own while there is no charge to report on.

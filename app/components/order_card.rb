@@ -27,7 +27,7 @@ class Components::OrderCard < Components::DetailsCard
   #: (Components::DetailsGrid grid) -> void
   def add_items(grid)
     order = @order
-    grid.item('Order Number') { order.public_id }
+    grid.text('Order Number', order.public_id)
     grid.item('Status') do
       render Components::StatusBadge.new(outcome: OUTCOMES[order.state] || :neutral, label: order.state)
     end
@@ -37,7 +37,7 @@ class Components::OrderCard < Components::DetailsCard
         label:   order.last_payment&.state&.humanize || 'N/A',
       )
     end
-    grid.item('Ordered at') { order.ordered_at.strftime('%b %e, %Y %l:%M %p') }
+    grid.text('Ordered at', l(order.ordered_at))
   end
 
   # @override

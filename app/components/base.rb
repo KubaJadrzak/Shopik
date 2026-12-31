@@ -9,6 +9,7 @@ class Components::Base < Phlex::Stimulus::Components::Base
   include Phlex::Rails::Helpers::FormWith
   include Phlex::Rails::Helpers::ImageTag
   include Phlex::Rails::Helpers::ImageURL
+  include Phlex::Rails::Helpers::L
   include Phlex::Rails::Helpers::NumberToCurrency
   include Phlex::Rails::Helpers::TurboFrameTag
   include Phlex::Rails::Helpers::TurboStreamFrom

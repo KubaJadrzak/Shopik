@@ -12,6 +12,11 @@ class Components::DetailsGrid < Components::Base
     div(class: 'row', &)
   end
 
+  #: (String, String?) -> void
+  def text(title, value)
+    item(title) { value.presence || 'N/A' }
+  end
+
   #: (String) { -> void } -> void
   def item(title, &)
     row_break if @count > 0

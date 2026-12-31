@@ -82,6 +82,13 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_select '.badge', text: 'Expired', count: 1
   end
 
+  test 'SHOW should show N/A for what Espago did not say about the card' do
+    get card_path(f.card(:create, user: @user, first_name: nil, last_name: nil))
+
+    assert_select '.col', text: 'First Name: N/A', count: 1
+    assert_select '.col', text: 'Last Name: N/A', count: 1
+  end
+
   test 'SHOW should not show a card of another user' do
     get card_path(f.card(:create))
 

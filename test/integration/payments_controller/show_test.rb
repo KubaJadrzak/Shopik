@@ -27,6 +27,15 @@ module PaymentsControllerTest
       assert_select 'div:has(> strong:contains("Payment Method:"))', text: 'Payment Method: Google Pay', count: 1
     end
 
+    test 'SHOW should show the amount in zloty, and N/A for what Espago has not said yet' do
+      payment = f.payment(:create, order: @order, amount: 35.90)
+
+      get payment_path(payment)
+
+      assert_select 'div:has(> strong:contains("Amount:"))', text: 'Amount: 35.90 zł', count: 1
+      assert_select 'div:has(> strong:contains("Transaction ID:"))', text: 'Transaction ID: N/A', count: 1
+    end
+
     test 'SHOW should list requests and back requests in the order they happened' do
       payment = f.payment(:create, order: @order, state: 'refunded')
       registration = f.request(:create, payment:, action: :register_web_page, created_at: 5.minutes.ago)
