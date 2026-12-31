@@ -3,9 +3,6 @@
 
 # @abstract
 class Views::Base < Components::Base
-  #: -> ActiveSupport::Cache::Store
-  def cache_store = Rails.cache
-
   #: { -> void } -> void
   def around_template(&)
     render(Components::Layout.new) { super }

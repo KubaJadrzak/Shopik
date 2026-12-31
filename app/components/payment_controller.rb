@@ -9,7 +9,7 @@ module Components
     action :payWithWallet do
       param :wallet
     end
-    targets :form, :formBtn, :integration, :saveCard
+    targets :formBtn, :integration, :saveCard
 
     # @override
     #: ?{ -> void } -> void

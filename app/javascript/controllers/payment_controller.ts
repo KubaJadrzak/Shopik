@@ -7,14 +7,13 @@ import { TypedController } from './typed_controller'
 class PaymentController extends TypedController<
   HTMLElement,
   {
-    form: HTMLFormElement,
     formBtn: HTMLInputElement,
     integration: HTMLInputElement,
     saveCard: HTMLInputElement,
   }
 >() {
   static values = { publicKey: String, live: Boolean }
-  static targets = ['form', 'formBtn', 'integration', 'saveCard']
+  static targets = ['formBtn', 'integration', 'saveCard']
 
   declare readonly publicKeyValue: string
   declare readonly liveValue: boolean

@@ -39,7 +39,7 @@ class Views::Payments::New < Views::Base
   #: -> void
   def payment_form
     form_with url: payments_path, method: :post,
-              html: { id: 'espago_form', data: merge(PaymentController.form_target_anchor, turbo: false) } do |form|
+              html: { id: 'espago_form', data: { turbo: false } } do |form|
       hidden_field_tag :order_number, @order.public_id
       integrations
       form.submit 'Process Payment', class: 'd-none', data: PaymentController.form_btn_target_anchor

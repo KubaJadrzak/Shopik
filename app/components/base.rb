@@ -11,7 +11,6 @@ class Components::Base < Phlex::Stimulus::Components::Base
   include Phlex::Rails::Helpers::ImageURL
   include Phlex::Rails::Helpers::L
   include Phlex::Rails::Helpers::NumberToCurrency
-  include Phlex::Rails::Helpers::TurboFrameTag
   include Phlex::Rails::Helpers::TurboStreamFrom
 
   #: -> ApplicationController::HelperProxy

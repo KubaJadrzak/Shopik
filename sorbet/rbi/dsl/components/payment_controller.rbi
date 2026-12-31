@@ -27,21 +27,6 @@ class Components::PaymentController
     sig { returns(T::Hash[String, String]) }
     def form_btn_target_anchor; end
 
-    # Returns the identifier of `form`
-    # target on `"payment"` Stimulus controller
-    #
-    # Result: `"form"`
-    sig { returns(String) }
-    def form_target; end
-
-    # Returns an anchor hash for `form`
-    # target on `"payment"` Stimulus controller
-    # that can be used to attach this target to a particular DOM element.
-    #
-    # Result: `{ payment-target => "form" }`
-    sig { returns(T::Hash[String, String]) }
-    def form_target_anchor; end
-
     # Returns the identifier of `integration`
     # target on `"payment"` Stimulus controller
     #

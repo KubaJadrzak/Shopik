@@ -20,7 +20,7 @@ class Views::Orders::Show < Views::Base
 
   #: -> void
   def buttons
-    div(class: 'd-flex flex justify-content-end mb-4') do
+    div(class: 'd-flex justify-content-end mb-4') do
       a(class: 'btn btn-primary me-2', href: account_path) { 'Back to Orders' }
       payment_button
       if @order.cancellable?

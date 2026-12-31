@@ -56,6 +56,4 @@ Rails.application.routes.draw do
       post '/sign_in_before_test', to: 'users/sessions#sign_in_before_test'
     end
   end
-
-  match '*unmatched', to: 'application#raise_not_found', via: :all
 end

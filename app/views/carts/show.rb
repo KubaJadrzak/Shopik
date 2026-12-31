@@ -15,9 +15,7 @@ class Views::Carts::Show < Views::Base
     else
       items
       div(class: 'd-flex justify-content-between align-items-center') do
-        turbo_frame_tag 'cart_total_price' do
-          div { h5 { number_to_currency(@user.cart_total_price) } }
-        end
+        h5 { number_to_currency(@user.cart_total_price) }
         button_to 'Place Order', orders_path, class: 'btn btn-primary'
       end
     end

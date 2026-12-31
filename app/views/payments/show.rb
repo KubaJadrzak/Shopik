@@ -9,7 +9,7 @@ class Views::Payments::Show < Views::Base
 
   #: -> void
   def view_template
-    div(class: 'd-flex flex justify-content-end mb-4') do
+    div(class: 'd-flex justify-content-end mb-4') do
       a(class: 'btn btn-primary me-2', href: order_path(@payment.order)) { 'Back to Order' }
     end
     render Components::PaymentDetails.new(payment: @payment)
