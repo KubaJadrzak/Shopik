@@ -19,7 +19,7 @@ module Processor
       #: (EspagoClient::Request::Base[untyped, EspagoClient::Response::Charge] request, action: Symbol) -> EspagoClient::Response::Charge
       def send_request(request, action:)
         response = RequestSender.new(@payment).process(request, action:)
-        RequestManager.new(@payment, response).process
+        UpdatePayment.new(@payment, response).process
         response
       end
 

@@ -3,7 +3,7 @@
 
 module Processor
   module Charge
-    class RequestManager
+    class UpdatePayment
       ESPAGO_PAYMENT_METHODS = { 'cc' => :card, 'google_pay' => :google_pay, 'apple_pay' => :apple_pay }.freeze #: Hash[String, Symbol]
 
       #: (::Payment payment, EspagoClient::Response::Charge response) -> void
