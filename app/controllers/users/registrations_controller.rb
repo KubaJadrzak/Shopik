@@ -16,21 +16,10 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   #: -> void
   def create
-    build_resource(sign_up_params)
+    super do |resource|
+      next if resource.persisted?
 
-    resource.save
-    if resource.persisted?
-      if resource.active_for_authentication?
-        flash[:notice] = 'Welcome! You have signed up successfully.'
-        sign_up(resource_name, resource)
-        respond_with resource, location: after_sign_up_path_for(resource)
-      else
-        flash[:notice] = 'You signed up successfully but need to confirm your email address.'
-        expire_data_after_sign_in!
-        respond_with resource, location: after_inactive_sign_up_path_for(resource)
-      end
-    else
-      render Views::Devise::Registrations::New.new(resource:), status: Devise.responder.error_status
+      return render Views::Devise::Registrations::New.new(resource:), status: Devise.responder.error_status
     end
   end
 
