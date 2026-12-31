@@ -36,7 +36,6 @@ class Components::Layout < Components::Base
     csrf_meta_tags
     csp_meta_tag
     link(rel: 'apple-touch-icon', href: '/icon.png')
-    stylesheet_link_tag :app, 'data-turbo-track': 'reload'
     javascript_include_tag 'application', 'data-turbo-track': 'reload', type: 'module'
     stylesheet_link_tag 'application', 'data-turbo-track': 'reload'
     # Not `turbo_refreshes_with`: it only stores the tags with `provide :head`
