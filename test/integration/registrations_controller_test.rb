@@ -167,6 +167,23 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, user.reload.cards.count
   end
 
+  test 'DESTROY should keep the account when an unfinished payment turns out to be paid' do
+    user = f.user(:create)
+    order = f.order(:create, user:)
+    f.payment(:create, order:, state: 'tds_redirected', espago_charge_id: 'pay_1')
+    stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/discard').to_return(status: 422)
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+      .to_return(status: 200, body: { id: 'pay_1', state: 'executed', reversable: true }.to_json)
+    sign_in user
+
+    delete user_registration_path
+
+    assert_redirected_to account_path
+    assert_equal 'Some of your orders are still on their way or being refunded, so your account is still here. Please try again once they are done!', flash[:alert]
+    assert_equal 'Preparing for Shipment', order.reload.state
+    assert_equal user, order.user
+  end
+
   test 'DESTROY should keep the account while an order is on its way or a return is being refunded' do
     user = f.user(:create)
     preparing = f.payment(:create, :executed, order: f.order(:create, user:)).order #: as !nil
