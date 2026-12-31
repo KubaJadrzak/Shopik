@@ -1,12 +1,10 @@
 # typed: strict
 # frozen_string_literal: true
 
-class CancellationsController < ApplicationController
-  before_action :authenticate_user!
-
+class CancellationsController < AuthenticatedController
   #: -> void
   def create
-    order = current_user.orders.find_by(public_id: params[:order_public_id]) #: ::Order?
+    order = current_user.orders.find_by(public_id: params[:order_public_id])
     raise OrderError unless order&.cancellable?
 
     outcome = ::Processor::Cancellation::Create.new(order).process

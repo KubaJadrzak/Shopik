@@ -1,9 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-class CartsController < ApplicationController
-  before_action :authenticate_user!
-
+class CartsController < AuthenticatedController
   #: -> void
   def show
     render Views::Carts::Show.new(user: current_user)

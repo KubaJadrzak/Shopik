@@ -1,6 +1,6 @@
 # typed: strict
 class ApplicationController < ActionController::Base
-  sig { returns(T.untyped) }
+  sig { returns(T.nilable(::User)) }
   def current_user; end
 
   # The view context, where Phlex components (`Components::Base#h`) reach Devise's helpers

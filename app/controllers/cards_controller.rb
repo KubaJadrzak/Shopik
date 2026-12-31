@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 # typed: strict
 
-class CardsController < ApplicationController
-  before_action :authenticate_user!
-
+class CardsController < AuthenticatedController
   #: -> void
   def show
     render Views::Cards::Show.new(card: find_card)

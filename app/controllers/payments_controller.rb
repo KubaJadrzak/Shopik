@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 # typed: strict
 
-class PaymentsController < ApplicationController
-  before_action :authenticate_user!
-
+class PaymentsController < AuthenticatedController
   #: -> void
   def new
     order = find_order(params[:order_number])

@@ -1,9 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-class ReturnsController < ApplicationController
-  before_action :authenticate_user!
-
+class ReturnsController < AuthenticatedController
   #: -> void
   def new
     render Views::Returns::New.new(order: find_returnable_order)
@@ -24,7 +22,7 @@ class ReturnsController < ApplicationController
 
   #: -> ::Order
   def find_returnable_order
-    order = current_user.orders.includes(order_items: %i[product returns]).find_by(public_id: params[:order_public_id]) #: ::Order?
+    order = current_user.orders.includes(order_items: %i[product returns]).find_by(public_id: params[:order_public_id])
     raise OrderError unless order&.returnable?
 
     order

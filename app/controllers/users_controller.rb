@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 # typed: strict
 
-class UsersController < ApplicationController
-  before_action :authenticate_user!
+class UsersController < AuthenticatedController
   before_action :check_unfinished_payments
 
   #: -> void

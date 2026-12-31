@@ -1,9 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-class OrdersController < ApplicationController
-  before_action :authenticate_user!
-
+class OrdersController < AuthenticatedController
   #: -> void
   def show
     order = find_order
