@@ -88,9 +88,6 @@ module GeneratedUrlHelpersModule
   def payments_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def pending_payment_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def products_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }

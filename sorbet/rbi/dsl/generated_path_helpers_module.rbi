@@ -88,9 +88,6 @@ module GeneratedPathHelpersModule
   def payments_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def pending_payment_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def products_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }

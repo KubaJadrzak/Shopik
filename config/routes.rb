@@ -37,7 +37,6 @@ Rails.application.routes.draw do
   resources :payments, param: :public_id,  only: %i[new create show] do
     member do
       get :success
-      get :pending
       get :rejected
       get :iframe3
     end

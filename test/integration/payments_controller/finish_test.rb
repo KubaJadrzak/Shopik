@@ -25,24 +25,24 @@ module PaymentsControllerTest
       assert_equal 'executed', payment.reload.state
     end
 
-    test 'PENDING should check the payment and redirect its owner to the order' do
+    test 'SUCCESS should say that the customer has not finished paying while Espago waits for them' do
       payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1')
       stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
         .to_return(status: 200, body: { id: 'pay_1', state: 'tds_redirected' }.to_json)
 
-      get pending_payment_path(payment)
+      get success_payment_path(payment)
 
       assert_redirected_to order_path(@order)
       assert_equal "You haven't finished paying for this order.", flash[:alert]
       assert_equal 'tds_redirected', payment.reload.state
     end
 
-    test 'PENDING should say a payment is being processed while Espago works on it without the customer' do
+    test 'SUCCESS should say a payment is being processed while Espago works on it without the customer' do
       payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1')
       stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
         .to_return(status: 200, body: { id: 'pay_1', state: 'state_added_later' }.to_json)
 
-      get pending_payment_path(payment)
+      get success_payment_path(payment)
 
       assert_equal 'Payment is being processed!', flash[:alert]
     end
@@ -59,11 +59,11 @@ module PaymentsControllerTest
       assert_equal 'rejected', payment.reload.state
     end
 
-    test 'SUCCESS, PENDING and REJECTED should not check a payment of another user' do
+    test 'SUCCESS and REJECTED should not check a payment of another user' do
       payment = f.payment(:create, espago_charge_id: 'pay_1')
       check = stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
 
-      [success_payment_path(payment), pending_payment_path(payment), rejected_payment_path(payment)].each do |path|
+      [success_payment_path(payment), rejected_payment_path(payment)].each do |path|
         get path
 
         assert_redirected_to account_path

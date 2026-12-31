@@ -54,11 +54,6 @@ class PaymentsController < ApplicationController
   end
 
   #: -> void
-  def pending
-    finish_payment(find_payment)
-  end
-
-  #: -> void
   def rejected
     finish_payment(find_payment)
   end
