@@ -34,7 +34,7 @@ class PaymentsController < ApplicationController
 
     integration = Integration.from_param(form.integration.to_s) || payment_error!
     payment_means = integration.payment_means(order, form)
-    payment = start_payment(order, integration, form)
+    payment = order.start_payment(integration, card: integration.saved_card(order, form), save_card: form.save_card)
     return redirect_order_with_payment(order) unless payment
 
     response = ::Processor::Charge::Create.new(payment, payment_means:).process
@@ -73,17 +73,6 @@ class PaymentsController < ApplicationController
   #: (::Order) -> void
   def redirect_order_with_payment(order)
     redirect_to order_path(order), alert: 'This order already has a payment!'
-  end
-
-  #: (::Order, Integration::Base, PaymentForm) -> ::Payment?
-  def start_payment(order, integration, form)
-    order.start_payment(
-      amount:         order.total_price,
-      integration:    integration.name,
-      payment_method: integration.payment_method,
-      card:           integration.saved_card(order, form),
-      cof:            (:storing if integration.saves_cards? && form.save_card),
-    )
   end
 
   # An iFrame 3.0 charge starts in state new with a payment token, and the customer then pays on Shopik's iframe3 page.

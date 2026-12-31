@@ -82,9 +82,20 @@ class Order < PublicIdRecord
     products.each { |product| order_items.build(product:, price: product.price) }
   end
 
-  #: (**untyped) -> ::Payment?
-  def start_payment(**attributes)
-    with_lock { payments.create!(state: 'new', **attributes) if accepts_payment? }
+  #: (Integration::Base integration, ?card: ::Card?, ?save_card: bool?) -> ::Payment?
+  def start_payment(integration, card: nil, save_card: false)
+    with_lock do
+      if accepts_payment?
+        payments.create!(
+          state:          'new',
+          amount:         total_price,
+          integration:    integration.name,
+          payment_method: integration.payment_method,
+          card:,
+          cof:            (:storing if save_card && integration.saves_cards?),
+        )
+      end
+    end
   end
 
   #: -> void
