@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
+Order.destroy_all
 User.destroy_all
 Product.destroy_all
-Order.destroy_all
-OrderItem.destroy_all
-Payment.destroy_all
 
 3.times do |i|
   User.create!(

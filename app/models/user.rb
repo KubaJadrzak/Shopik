@@ -11,6 +11,8 @@ class User < ApplicationRecord
 
   has_many :payments, through: :orders
 
+  before_destroy :keep_paid_orders, prepend: true
+
   broadcasts_refreshes
 
   #: -> Hash[Product, Integer]
@@ -21,5 +23,18 @@ class User < ApplicationRecord
   #: -> BigDecimal
   def cart_total_price
     cart_products.sum(BigDecimal(0), &:price)
+  end
+
+  private
+
+  # A shop has to keep its payment records, but their Espago History holds the cardholder's name (ADR 0007).
+  #: -> void
+  def keep_paid_orders
+    paid_orders = orders.paid_for
+    paid_payments = payments.where(order: paid_orders)
+    ::Response.where(payment: paid_payments).delete_all
+    ::Request.where(payment: paid_payments).delete_all
+    paid_orders.update_all(user_id: nil)
+    orders.reset
   end
 end

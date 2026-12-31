@@ -5,10 +5,13 @@ class Order < PublicIdRecord
   DELIVERY_TIME = 1.day #: ActiveSupport::Duration
   RETURN_PERIOD = 14.days #: ActiveSupport::Duration
 
-  belongs_to :user, touch: true
+  belongs_to :user, touch: true, optional: true
   has_many :order_items, dependent: :destroy
   has_many :payments, -> { order(created_at: :desc) }, dependent: :destroy
   has_many :returns, -> { order(created_at: :desc) }, dependent: :destroy
+
+  # Also the orders whose money was given back later.
+  scope :paid_for, -> { where(id: ::Payment.successful.select(:order_id)) }
 
   validates :total_price, presence: true
   validates :ordered_at, presence: true

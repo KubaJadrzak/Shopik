@@ -122,6 +122,30 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_requested discard
     assert_not User.exists?(user.id)
     assert_not Payment.exists?(payment.id)
+    assert_not Order.exists?(payment.order_id)
+  end
+
+  test 'DESTROY should keep the orders that were paid for, but not whose they were' do
+    user = f.user(:create)
+    delivered = f.order(:create, user:)
+    payments = [
+      f.payment(:create, order: delivered, state: 'rejected'),
+      f.payment(:create, :settled, order: delivered),
+      f.payment(:create, order: f.order(:create, user:), state: 'reversed'),
+    ]
+    order_return = f.order_return(:create, order: delivered)
+    payments.each { |payment| f.response(:create, payment:, request: f.request(:create, payment:)) }
+    f.response(:create, payment: payments.first)
+    sign_in user
+
+    delete user_registration_path
+
+    assert_not User.exists?(user.id)
+    assert_equal payments, Payment.order(:id)
+    assert_equal [nil, nil], Order.pluck(:user_id)
+    assert_equal [order_return], delivered.reload.returns
+    assert_equal order_return.order_items, delivered.order_items
+    assert_equal [0, 0], [::Request.count, ::Response.count]
   end
 
   test 'DESTROY should keep the account and its cards when Espago cannot discard a charge' do

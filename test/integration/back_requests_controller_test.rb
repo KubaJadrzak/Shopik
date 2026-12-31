@@ -40,6 +40,15 @@ class BackRequestsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'executed', response.state
   end
 
+  test 'RECEIVE should not log a charge of an order whose customer deleted their account' do
+    payment = f.payment(:create, :settled, order: f.order(:create, user: nil), espago_charge_id: 'pay_1')
+
+    post back_request_path, params: { id: 'pay_1', description: payment.public_id, state: 'executed' }.to_json, headers: @headers
+
+    assert_response :ok
+    assert_equal 0, ::Response.count
+  end
+
   test 'RECEIVE should not write an old state from a late back request' do
     payment = f.payment(:create, :executed, espago_charge_id: 'pay_1')
     stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')

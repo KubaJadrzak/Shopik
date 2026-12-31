@@ -14,6 +14,8 @@ class Payment < PublicIdRecord
 
   delegate :user, to: :order
 
+  scope :successful, -> { where(state: SUCCESSFUL_STATES) }
+
   # Any state Shopik doesn't know counts as unfinished, so that it never allows a second payment.
   scope :unfinished, -> { where.not(state: SUCCESSFUL_STATES + FAILED_STATES) }
 
