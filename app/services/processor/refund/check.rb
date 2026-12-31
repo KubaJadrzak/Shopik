@@ -22,7 +22,7 @@ module Processor
         if refund
           save_refund(refund)
         elsif response.refund_not_found? && @order_return.created_at <= Charge::Check::LOOKUP_PERIOD.ago
-          @order_return.update!(refund_state: 'refused')
+          save_state_without_refund('refused')
         end
       end
     end

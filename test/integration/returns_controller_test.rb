@@ -101,6 +101,20 @@ class ReturnsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [@socks], @order.reload.returnable_items
   end
 
+  test 'CREATE should keep a refund that was found before the request for it timed out' do
+    f.payment(:create, :settled, order: @order, espago_charge_id: 'pay_1')
+    stub_request(:get, %r{/api/charges/pay_1/refunds/external_id/ret_}).to_return(status: 200, body: { id: 'rfd_1', state: 'executed' }.to_json)
+    stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund').to_return do
+      UpdatePaymentStatusJob.perform_now
+      raise Net::ReadTimeout
+    end
+
+    post order_returns_path(@order), params: { order_item_ids: [@hat.id] }
+
+    assert_equal 'Refund successful! Your money is on its way back.', flash[:notice]
+    assert_equal 'executed', @order.returns.sole.refund_state
+  end
+
   test 'CREATE should not return an item that is already being returned' do
     f.payment(:create, :settled, order: @order, espago_charge_id: 'pay_1')
     f.order_return(:create, order: @order, order_items: [@hat], refund_state: 'unconfirmed')

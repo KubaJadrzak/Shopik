@@ -21,6 +21,12 @@ module Processor
         state = refund.state
         @order_return.update!(refund_state: state, espago_refund_id: refund.id) if state
       end
+
+      # For answers without a refund. Takes a lock, because the job may have found the refund in the meantime.
+      #: (String state) -> void
+      def save_state_without_refund(state)
+        @order_return.with_lock { @order_return.update!(refund_state: state) unless @order_return.espago_refund_id }
+      end
     end
   end
 end
