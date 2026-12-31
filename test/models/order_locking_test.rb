@@ -4,7 +4,7 @@
 require 'test_helper'
 
 class OrderLockingTest < ActiveSupport::TestCase
-  # Waits between checking the order and creating its payment, so that without a lock the other request would pass the same check.
+  # Waits between checking the order and changing it, so that without a lock the other request would pass the same check.
   class SlowOrder < Order
     # @override
     #: -> bool
@@ -33,5 +33,22 @@ class OrderLockingTest < ActiveSupport::TestCase
 
     assert_equal 1, threads.filter_map(&:value).size
     assert_equal 1, Payment.where(order_id:).count
+  end
+
+  test 'an order should be cancelled or paid for, never both, when the requests come at the same moment' do
+    order_id = f.order(:create).id
+
+    cancellation = Thread.new do
+      ActiveRecord::Base.connection_pool.with_connection { SlowOrder.find(order_id).cancel }
+    end
+    payment = Thread.new do
+      ActiveRecord::Base.connection_pool.with_connection do
+        SlowOrder.find(order_id).start_payment(amount: 10, integration: :iframe, kind: :sale)
+      end
+    end
+
+    [cancellation, payment].each(&:join)
+
+    assert_equal Payment.where(order_id:).none?, Order.find(order_id).cancelled?
   end
 end

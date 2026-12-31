@@ -84,6 +84,11 @@ class Order < PublicIdRecord
     with_lock { payments.create!(state: 'new', **attributes) if accepts_payment? }
   end
 
+  #: -> void
+  def cancel
+    with_lock { update!(cancelled_at: Time.current) if accepts_payment? }
+  end
+
   #: -> bool
   def accepts_payment?
     cancelled_at.nil? && payments.all?(&:failed?)

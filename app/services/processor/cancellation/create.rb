@@ -13,15 +13,10 @@ module Processor
       def process
         @order.payments.select(&:unfinished?).each { |payment| Charge::Discard.new(payment).process }
         payment = @order.executed_payment
+        return reverse(payment) if payment
 
-        if payment
-          reverse(payment)
-        elsif @order.payments.any?(&:unfinished?)
-          :in_progress
-        else
-          @order.update!(cancelled_at: Time.current)
-          :cancelled
-        end
+        @order.cancel
+        @order.cancelled? ? :cancelled : :in_progress
       end
 
       private

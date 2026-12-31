@@ -135,6 +135,32 @@ class CancellationsControllerTest < ActionDispatch::IntegrationTest
     assert_nil @order.reload.cancelled_at
   end
 
+  test 'CREATE should not cancel an order that the customer starts to pay for in the meantime' do
+    f.payment(:create, order: @order, state: 'tds_redirected', espago_charge_id: 'pay_1')
+    stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/discard').to_return do
+      f.payment(:create, order: @order, state: 'new')
+      { status: 200, body: { id: 'pay_1', state: 'discarded' }.to_json }
+    end
+
+    post order_cancellation_path(@order)
+
+    assert_equal 'Your payment is still being processed. Please try again in a few minutes!', flash[:alert]
+    assert_equal 'Payment in Progress', @order.reload.state
+  end
+
+  test 'CREATE should say that an order is cancelled when another request cancels it in the meantime' do
+    f.payment(:create, order: @order, state: 'tds_redirected', espago_charge_id: 'pay_1')
+    stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/discard').to_return do
+      Order.where(id: @order.id).update_all(cancelled_at: 1.minute.ago)
+      { status: 200, body: { id: 'pay_1', state: 'discarded' }.to_json }
+    end
+
+    post order_cancellation_path(@order)
+
+    assert_equal 'Cancellation successful!', flash[:notice]
+    assert_equal 'Cancelled', @order.reload.state
+  end
+
   test 'CREATE should not cancel an order that is cancelled, shipped or returned' do
     cancelled = f.order(:create, user: @user, cancelled_at: Time.current)
     shipped = f.order(:create, user: @user)
