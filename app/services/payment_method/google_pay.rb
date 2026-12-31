@@ -9,8 +9,8 @@ module PaymentMethod
 
     # Shopik has no Google Pay merchant account, so Espago's sandbox makes the token the customer's wallet would.
     # @override
-    #: (::Order, ActionController::Parameters) -> String
-    def payment_means(_order, _params)
+    #: (::Order, PaymentForm) -> String
+    def payment_means(_order, _form)
       EspagoClient::Sandbox::GooglePayToken.new(env: Shopik.espago_env, scenario: :elavon_pan_only).to_s
     rescue EspagoClient::Sandbox::WalletTokenError
       payment_error!

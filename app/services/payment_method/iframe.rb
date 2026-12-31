@@ -12,8 +12,8 @@ module PaymentMethod
     def saves_cards? = true
 
     # @override
-    #: (::Order, ActionController::Parameters) -> String?
-    def payment_means(_order, params) = params[:card_token]
+    #: (::Order, PaymentForm) -> String?
+    def payment_means(_order, form) = form.card_token
 
     private
 

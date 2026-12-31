@@ -77,6 +77,10 @@ class Shale::Attribute
   # pkg:gem/shale-builder#lib/shale/attribute.rb:11
   sig { params(setter_type: T.untyped).returns(T.untyped) }
   def setter_type=(setter_type); end
+
+  # pkg:gem/shale-builder#lib/shale/builder/nested_validations.rb:103
+  sig { returns(T::Boolean) }
+  def validatable?; end
 end
 
 # It's meant to be included in subclasses of `Shale::Mapper`
@@ -242,6 +246,53 @@ module Shale::Builder::ClassMethods
   # pkg:gem/shale-builder#lib/shale/builder.rb:100
   sig { abstract.params(props: T.anything).returns(T.attached_class) }
   def new(**props); end
+end
+
+# Include in a class that already includes `Shale::Builder` to add support
+# for nested ActiveModel validations.
+#
+# pkg:gem/shale-builder#lib/shale/builder/nested_validations.rb:12
+module Shale::Builder::NestedValidations
+  requires_ancestor { Object }
+
+  mixes_in_class_methods ::Shale::Builder::NestedValidations::ClassMethods
+
+  # pkg:gem/shale-builder#lib/shale/builder/nested_validations.rb:83
+  sig { params(obj: T.nilable(::ActiveModel::Validations), name: T.nilable(T.any(::String, ::Symbol))).void }
+  def import_errors(obj, name: T.unsafe(nil)); end
+
+  # pkg:gem/shale-builder#lib/shale/builder/nested_validations.rb:60
+  sig { returns(::String) }
+  def nested_attr_name_separator; end
+
+  # pkg:gem/shale-builder#lib/shale/builder/nested_validations.rb:65
+  sig { returns(T::Boolean) }
+  def valid?; end
+
+  # pkg:gem/shale-builder#lib/shale/builder/nested_validations.rb:55
+  sig { returns(T::Array[::Symbol]) }
+  def validatable_attribute_names; end
+end
+
+# pkg:gem/shale-builder#lib/shale/builder/nested_validations.rb:20
+module Shale::Builder::NestedValidations::ClassMethods
+  requires_ancestor { T.class_of(Shale::Mapper) }
+
+  # pkg:gem/shale-builder#lib/shale/builder/nested_validations.rb:31
+  sig { returns(::String) }
+  def nested_attr_name_separator; end
+
+  # pkg:gem/shale-builder#lib/shale/builder/nested_validations.rb:28
+  sig { params(nested_attr_name_separator: ::String).returns(::String) }
+  def nested_attr_name_separator=(nested_attr_name_separator); end
+
+  # pkg:gem/shale-builder#lib/shale/builder/nested_validations.rb:48
+  sig { returns(T::Array[::Symbol]) }
+  def validatable_attribute_names; end
+
+  # pkg:gem/shale-builder#lib/shale/builder/nested_validations.rb:41
+  sig { returns(T::Hash[::Symbol, ::Shale::Attribute]) }
+  def validatable_attributes; end
 end
 
 # pkg:gem/shale-builder#lib/shale/builder.rb:50

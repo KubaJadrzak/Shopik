@@ -20,7 +20,8 @@ class ReturnsController < ApplicationController
     order = @order
     order_error! unless order&.returnable?
 
-    order_return = order.start_return(Array(params[:order_item_ids]).map(&:to_s))
+    form = ReturnForm.from_hash(params)
+    order_return = order.start_return(form.order_item_ids) if form.valid?
     return redirect_to new_order_return_path(order), alert: 'Choose the items you want to return.' unless order_return
 
     ::Processor::Refund::Create.new(order_return).process

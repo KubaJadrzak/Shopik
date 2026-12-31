@@ -21,8 +21,8 @@ module PaymentMethod
     #: -> bool
     def saves_cards? = false
 
-    #: (::Order, ActionController::Parameters) -> String?
-    def payment_means(_order, _params) = nil
+    #: (::Order, PaymentForm) -> String?
+    def payment_means(_order, _form) = nil
 
     # @abstract
     #: (::Payment payment, String? payment_means) -> EspagoClient::Request::Base[untyped, EspagoClient::Response::Charge]

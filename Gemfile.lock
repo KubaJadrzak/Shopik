@@ -447,6 +447,8 @@ DEPENDENCIES
   rails (~> 8.1.0)
   redis
   rubocop
+  shale
+  shale-builder
   sidekiq
   sidekiq-scheduler
   simplecov

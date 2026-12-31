@@ -85,6 +85,10 @@ gem 'tapioca'
 # Typed client for the Espago payment gateway API [https://github.com/KubaJadrzak/espago_client]
 gem 'espago_client', '~> 0.8.0'
 
+# Typed classes for the data that Shopik's forms send [https://github.com/Verseth/ruby-shale-builder]
+gem 'shale'
+gem 'shale-builder', require: %w[shale/builder shale/builder/nested_validations]
+
 # Ruby views and components [https://www.phlex.fun]
 gem 'phlex-rails'
 # Typed Stimulus.js controllers paired with Phlex components [https://github.com/espago/phlex-stimulus]

@@ -12,10 +12,10 @@ module PaymentMethod
     def espago_channel = :elavon_cc
 
     # @override
-    #: (::Order, ActionController::Parameters) -> String
-    def payment_means(order, params)
+    #: (::Order, PaymentForm) -> String
+    def payment_means(order, form)
       user = order.user #: as !nil
-      card = user.cards.find_by(public_id: params[:payment_method]) #: ::Card?
+      card = user.cards.find_by(public_id: form.payment_method) #: ::Card?
       payment_error! unless card
       payment_error!('This card has expired!') if card.expired?
 

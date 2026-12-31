@@ -9,8 +9,8 @@ module PaymentMethod
 
     # Shopik has no Apple Pay merchant account, so Espago's sandbox makes the token the customer's wallet would.
     # @override
-    #: (::Order, ActionController::Parameters) -> String
-    def payment_means(order, _params)
+    #: (::Order, PaymentForm) -> String
+    def payment_means(order, _form)
       EspagoClient::Sandbox::ApplePayToken.new(amount: order.total_price, scenario: :elavon_success).to_s
     rescue EspagoClient::Sandbox::WalletTokenError
       payment_error!

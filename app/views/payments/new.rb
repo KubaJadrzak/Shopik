@@ -91,13 +91,13 @@ class Views::Payments::New < Views::Base
         class: 'form-check-input',
         type:  'checkbox',
         role:  'switch',
-        id:    'save_payment_method',
-        name:  'cof',
-        value: 'storing',
+        id:    'save_card',
+        name:  'save_card',
+        value: 'true',
         data:  PaymentController.save_card_target_anchor,
       )
       whitespace
-      label(class: 'form-check-label', for: 'save_payment_method') { 'Save card information for future payments' }
+      label(class: 'form-check-label', for: 'save_card') { 'Save card information for future payments' }
     end
   end
 

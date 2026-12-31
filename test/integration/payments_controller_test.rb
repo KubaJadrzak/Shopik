@@ -24,7 +24,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
       assert_select 'label[for=?]', card.public_id, count: 1
     end
     assert_select 'label[for=iframe]', text: 'iFrame (legacy)', count: 1
-    assert_select '#espago_form input[type=checkbox][name=cof][value=storing]', count: 1
+    assert_select '#espago_form input[type=checkbox][name=save_card][value=true]', count: 1
   end
 
   test 'NEW should show equal order items as one line with their count' do
@@ -424,12 +424,12 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_not_requested register
   end
 
-  test 'CREATE should create storing payment when cof=storing' do
-    VCR.use_cassette('CREATE should create storing payment when cof=storing') do
+  test 'CREATE should create storing payment when the customer saves the card' do
+    VCR.use_cassette('CREATE should create storing payment when the customer saves the card') do
       post payments_path, params: {
         order_number:   order.public_id,
         payment_method: 'secure_web_page',
-        cof:            'storing',
+        save_card:      'true',
       }
     end
     payment = ::Payment.first #: as !nil
@@ -466,7 +466,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
 
     ['apple_pay', card.public_id].each do |payment_method|
       order = f.order(:create, user:)
-      post payments_path, params: { order_number: order.public_id, payment_method:, cof: 'storing' }
+      post payments_path, params: { order_number: order.public_id, payment_method:, save_card: 'true' }
 
       assert_nil order.payments.sole.cof
     end

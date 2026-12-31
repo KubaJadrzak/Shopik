@@ -6,13 +6,11 @@ class PaymentsController < ApplicationController
 
   before_action :authenticate_user!
   before_action :set_payment, only: %i[show success rejected pending iframe3]
-  before_action :set_order, only: %i[new create]
-  before_action :redirect_unpayable_order, only: %i[new create]
 
   #: -> void
   def new
-    order = @order
-    payment_error! unless order
+    order = find_order(params[:order_number])
+    return redirect_unpayable_order(order) unless order.payable?
 
     render Views::Payments::New.new(order:, cards: current_user.cards.unexpired, public_key: espago_public_key)
   end
@@ -35,13 +33,16 @@ class PaymentsController < ApplicationController
 
   #: -> void
   def create
-    order = @order
-    payment_method = PaymentMethod.from_param(params[:payment_method].to_s)
-    payment_error! unless order && payment_method
+    form = PaymentForm.from_hash(params)
+    payment_error! unless form.valid?
 
-    payment_means = payment_method.payment_means(order, params)
-    payment = start_payment(order, payment_method)
-    return redirect_unpayable_order unless payment
+    order = find_order(form.order_number)
+    return redirect_unpayable_order(order) unless order.payable?
+
+    payment_method = PaymentMethod.from_param(form.payment_method.to_s) || payment_error!
+    payment_means = payment_method.payment_means(order, form)
+    payment = start_payment(order, payment_method, form)
+    return redirect_unpayable_order(order) unless payment
 
     @payment = payment
     response = ::Processor::Charge::Create.new(payment, payment_means:).process
@@ -79,29 +80,23 @@ class PaymentsController < ApplicationController
     @payment = current_user.payments.find_by(public_id: params[:public_id]) #: ::Payment?
   end
 
-  #: -> void
-  def set_order
-    order_number = params[:order_number]
-    payment_error! unless order_number.present?
-
-    @order = current_user.orders.includes(order_items: :product).find_by(public_id: order_number) #: ::Order?
+  #: (String?) -> ::Order
+  def find_order(order_number)
+    current_user.orders.includes(order_items: :product).find_by(public_id: order_number) || payment_error!
   end
 
-  #: -> void
-  def redirect_unpayable_order
-    order = @order
-    return if order.nil? || order.payable?
-
+  #: (::Order) -> void
+  def redirect_unpayable_order(order)
     redirect_to order_path(order), alert: 'This order already has a payment!'
   end
 
-  #: (::Order, PaymentMethod::Base) -> ::Payment?
-  def start_payment(order, payment_method)
+  #: (::Order, PaymentMethod::Base, PaymentForm) -> ::Payment?
+  def start_payment(order, payment_method, form)
     order.start_payment(
       amount:         order.total_price,
       payment_method: payment_method.name,
       espago_channel: payment_method.espago_channel,
-      cof:            (:storing if payment_method.saves_cards? && params[:cof] == 'storing'),
+      cof:            (:storing if payment_method.saves_cards? && form.save_card),
       kind:           :sale,
     )
   end
