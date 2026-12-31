@@ -1,3 +1,6 @@
+plugins:
+  - rubocop-sorbet
+
 inherit_mode:
   merge:
   - Exclude
@@ -41,7 +44,7 @@ Metrics/AbcSize:
 Metrics/BlockLength:
   Enabled: false
 Metrics/ClassLength:
-  Max: 200
+  Max: 100
   Exclude:
     - db/migrate/*
     - test/**/*
@@ -175,3 +178,17 @@ Style/OneClassPerFile:
 Security/Eval:
   Exclude:
     - e2e/playwright/app_commands/eval.rb
+
+Sorbet:
+  Enabled: false
+Sorbet/ForbidSig:
+  Enabled: true
+Sorbet/ForbidTMust:
+  Enabled: true
+Sorbet/StrictSigil:
+  Enabled: true
+  Exclude:
+    - config.ru
+    - config/**/*
+    - e2e/**/*
+    - test/factories/**/*

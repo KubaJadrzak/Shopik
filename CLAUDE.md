@@ -106,7 +106,7 @@ Controllers raise domain errors by calling helpers from `app/controllers/concern
 
 ## Conventions
 
-- **Sorbet:** every file in `app/` and every test is `# typed: strict`.
+- **Sorbet:** every file in `app/` and every test is `# typed: strict`. RuboCop checks this, and forbids `sig` and `T.must`.
   - Write signatures as RBS comments (`--enable-experimental-rbs-comments`): `#: (String) -> void` on the line above a method, and `#: Type` after an assignment to type an ivar. Don't use `sig {}`: mark abstract methods with a `# @abstract` comment and their implementations with `# @override`, above the `#:` signature. An abstract method's body must be a bare super call: `def url = super`.
   - Put `# @requires_ancestor: Kernel` above a module that calls methods of the class it is included in, naming that class or module.
   - To narrow a nilable value, write `x = foo #: as !nil`, not `T.must`.
@@ -117,6 +117,7 @@ Controllers raise domain errors by calling helpers from `app/controllers/concern
   - trailing commas in multiline literals and arguments
   - table-aligned hash values
   - `-> {}` lambdas
+  - classes in `app/` of at most 100 lines: split a bigger one into a namespace with nested classes
 - **TypeScript:** strict mode. ESLint style: no semicolons, single quotes, 2-space indent, trailing commas.
 
 ## Testing

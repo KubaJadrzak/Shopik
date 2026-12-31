@@ -40,6 +40,7 @@ group :development, :test do
   gem 'bundler-audit', require: false
 
   gem 'rubocop', require: false
+  gem 'rubocop-sorbet', require: false
 
   gem 'factory_bot_rails'
   # Statically typed factory methods [https://github.com/Verseth/ruby-factory_bot-sorbet]
