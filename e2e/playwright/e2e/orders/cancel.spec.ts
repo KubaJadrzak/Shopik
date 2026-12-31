@@ -1,15 +1,6 @@
-import type { Page } from '@playwright/test'
 import { test, expect } from '../../support/test'
 import { app, appFactories, appEval } from '../../support/on-rails'
 import { fillCardIframe, login, iframeSuccess, placeOrder } from '../../support/command'
-
-async function cancelOrder(page: Page) {
-  page.once('dialog', dialog => dialog.accept())
-  await page.getByRole('button', { name: 'Cancel Order' }).click()
-  await expect(page.getByText('Cancellation successful!', { exact: true })).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.badge', { hasText: 'Cancelled' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Cancel Order' })).toHaveCount(0)
-}
 
 test.describe('Cancel Order', () => {
   test.beforeEach(async ({ page }) => {
@@ -28,7 +19,11 @@ test.describe('Cancel Order', () => {
     await expect(page.getByText('Payment successful!')).toBeVisible({ timeout: 20_000 })
     await expect(page.locator('.badge', { hasText: 'Preparing for Shipment' })).toBeVisible()
 
-    await cancelOrder(page)
+    page.once('dialog', dialog => dialog.accept())
+    await page.getByRole('button', { name: 'Cancel Order' }).click()
+    await expect(page.getByText('Cancellation successful!', { exact: true })).toBeVisible({ timeout: 20_000 })
+    await expect(page.locator('.badge', { hasText: 'Cancelled' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Cancel Order' })).toHaveCount(0)
 
     expect(await appEval('Payment.last.state')).toBe('reversed')
   })
@@ -39,7 +34,11 @@ test.describe('Cancel Order', () => {
     const orderNumber = await appEval('Order.last.public_id')
     await page.goto(`/orders/${orderNumber}`)
 
-    await cancelOrder(page)
+    page.once('dialog', dialog => dialog.accept())
+    await page.getByRole('button', { name: 'Cancel Order' }).click()
+    await expect(page.getByText('Cancellation successful!', { exact: true })).toBeVisible({ timeout: 20_000 })
+    await expect(page.locator('.badge', { hasText: 'Cancelled' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Cancel Order' })).toHaveCount(0)
 
     expect(await appEval('Order.last.cancelled_at')).not.toBeNull()
   })

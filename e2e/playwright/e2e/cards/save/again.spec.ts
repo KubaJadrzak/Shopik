@@ -1,15 +1,6 @@
-import type { Page } from '@playwright/test'
 import { test, expect } from '../../../support/test'
 import { app, appFactories, appEval } from '../../../support/on-rails'
 import { fillCardIframe, login, placeOrder, iframeSuccess } from '../../../support/command'
-
-async function payAndSaveCard(page: Page) {
-  await placeOrder(page)
-  await page.getByRole('switch', { name: 'Save card information for future payments' }).check()
-  await fillCardIframe(page)
-  await iframeSuccess(page)
-  await expect(page.getByText('Payment successful!')).toBeVisible({ timeout: 20_000 })
-}
 
 test.describe('Save the same card again', () => {
   test.beforeEach(async ({ page }) => {
@@ -23,10 +14,18 @@ test.describe('Save the same card again', () => {
 
   test('keeps one Saved Card and moves it to the new Espago Client', async ({ page }) => {
     test.slow()
-    await payAndSaveCard(page)
+    await placeOrder(page)
+    await page.getByRole('switch', { name: 'Save card information for future payments' }).check()
+    await fillCardIframe(page)
+    await iframeSuccess(page)
+    await expect(page.getByText('Payment successful!')).toBeVisible({ timeout: 20_000 })
     const firstClient = await appEval('Card.sole.espago_client_id')
 
-    await payAndSaveCard(page)
+    await placeOrder(page)
+    await page.getByRole('switch', { name: 'Save card information for future payments' }).check()
+    await fillCardIframe(page)
+    await iframeSuccess(page)
+    await expect(page.getByText('Payment successful!')).toBeVisible({ timeout: 20_000 })
 
     expect(await appEval('Card.count')).toBe(1)
     expect(await appEval('Card.sole.espago_client_id')).not.toBe(firstClient)
