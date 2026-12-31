@@ -5,6 +5,6 @@ FactoryBot.define do
     association :order
     order_items { order.order_items }
     amount { order_items.sum(&:price) }
-    state { 'executed' }
+    refund_state { 'executed' }
   end
 end

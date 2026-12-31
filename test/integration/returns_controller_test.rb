@@ -17,7 +17,7 @@ class ReturnsControllerTest < ActionDispatch::IntegrationTest
 
   test 'NEW should list the items of a delivered order that can still be returned' do
     f.payment(:create, :settled, order: @order, espago_charge_id: 'pay_1')
-    f.order_return(:create, order: @order, order_items: [@socks], state: 'executed')
+    f.order_return(:create, order: @order, order_items: [@socks], refund_state: 'executed')
 
     get new_order_return_path(@order)
 
@@ -35,11 +35,11 @@ class ReturnsControllerTest < ActionDispatch::IntegrationTest
     order_return = @order.returns.sole
 
     assert_redirected_to order_path(@order)
-    assert_equal 'Return successful! Your money is on its way back.', flash[:notice]
+    assert_equal 'Refund successful! Your money is on its way back.', flash[:notice]
     assert_requested(:post, 'https://sandbox.espago.com/api/charges/pay_a29zMWhroJ8j9BZv/refund', times: 1) do |req|
       assert_equal({ 'amount' => '4.00', 'external_id' => order_return.public_id }, JSON.parse(req.body))
     end
-    assert_equal 'executed', order_return.state
+    assert_equal 'executed', order_return.refund_state
     assert_equal 'rfd_tr_a34RmYSiE', order_return.espago_refund_id
     assert_equal BigDecimal('4.00'), order_return.amount
     assert_equal [@socks], order_return.order_items
@@ -53,7 +53,7 @@ class ReturnsControllerTest < ActionDispatch::IntegrationTest
 
   test 'CREATE should make the order Returned once every item is returned' do
     f.payment(:create, :settled, order: @order, espago_charge_id: 'pay_1')
-    f.order_return(:create, order: @order, order_items: [@socks], state: 'executed')
+    f.order_return(:create, order: @order, order_items: [@socks], refund_state: 'executed')
     stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund')
       .to_return(status: 201, body: { id: 'pay_1', state: 'refunded', last_refund: { id: 'rfd_1', state: 'executed' } }.to_json)
 
@@ -63,44 +63,47 @@ class ReturnsControllerTest < ActionDispatch::IntegrationTest
     assert_not_predicate @order, :returnable?
   end
 
-  test 'CREATE should free the items of a rejected return' do
+  test 'CREATE should free the items when the refund fails' do
     f.payment(:create, :settled, order: @order, espago_charge_id: 'pay_1')
-    stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund')
-      .to_return(status: 201, body: { id: 'pay_1', state: 'refunded', last_refund: { id: 'rfd_1', state: 'rejected' } }.to_json)
 
-    post order_returns_path(@order), params: { order_item_ids: [@hat.id] }
+    %w[rejected failed].each do |state|
+      stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund')
+        .to_return(status: 201, body: { id: 'pay_1', state: 'executed', last_refund: { id: 'rfd_1', state: } }.to_json)
 
-    assert_equal 'Return rejected!', flash[:alert]
-    assert_equal 'rejected', @order.returns.sole.state
-    assert_equal 'Delivered', @order.reload.state
-    assert_includes @order.returnable_items, @hat
+      post order_returns_path(@order), params: { order_item_ids: [@hat.id] }
+
+      assert_equal "We couldn't refund your items. Please try again!", flash[:alert], state
+      assert_equal state, @order.returns.reload.first&.refund_state
+      assert_equal 'Delivered', @order.reload.state, state
+      assert_includes @order.returnable_items, @hat, state
+    end
   end
 
-  test 'CREATE should refuse a return Espago processed nothing of' do
+  test 'CREATE should refuse a refund Espago processed nothing of' do
     f.payment(:create, :settled, order: @order, espago_charge_id: 'pay_1')
     stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund').to_return(status: 422)
 
     post order_returns_path(@order), params: { order_item_ids: [@hat.id] }
 
-    assert_equal "We couldn't start your return. Please try again!", flash[:alert]
-    assert_equal 'refused', @order.returns.sole.state
+    assert_equal "We couldn't refund your items. Please try again!", flash[:alert]
+    assert_equal 'refused', @order.returns.sole.refund_state
     assert_includes @order.reload.returnable_items, @hat
   end
 
-  test 'CREATE should keep the items of a return Espago did not answer' do
+  test 'CREATE should keep the items while Espago did not answer the refund' do
     f.payment(:create, :settled, order: @order, espago_charge_id: 'pay_1')
     stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund').to_timeout
 
     post order_returns_path(@order), params: { order_item_ids: [@hat.id] }
 
-    assert_equal 'We are experiencing an issue with your return!', flash[:alert]
-    assert_equal 'unconfirmed', @order.returns.sole.state
+    assert_equal 'We are experiencing an issue with your refund!', flash[:alert]
+    assert_equal 'unconfirmed', @order.returns.sole.refund_state
     assert_equal [@socks], @order.reload.returnable_items
   end
 
   test 'CREATE should not return an item that is already being returned' do
     f.payment(:create, :settled, order: @order, espago_charge_id: 'pay_1')
-    f.order_return(:create, order: @order, order_items: [@hat], state: 'unconfirmed')
+    f.order_return(:create, order: @order, order_items: [@hat], refund_state: 'unconfirmed')
     refund = stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund')
 
     post order_returns_path(@order), params: { order_item_ids: [@hat.id] }

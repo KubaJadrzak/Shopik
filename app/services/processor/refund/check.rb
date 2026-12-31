@@ -9,7 +9,7 @@ module Processor
       def process
         payment = @order_return.payment
         charge_id = payment&.espago_charge_id
-        return unless payment && charge_id && @order_return.unfinished?
+        return unless payment && charge_id && @order_return.refund_unfinished?
 
         request = EspagoClient::Request::Refund::GetByExternalId.new(
           env:         Shopik.espago_env,
@@ -22,7 +22,7 @@ module Processor
         if refund
           save_refund(refund)
         elsif response.refund_not_found? && @order_return.created_at <= Charge::Check::LOOKUP_PERIOD.ago
-          @order_return.update!(state: 'refused')
+          @order_return.update!(refund_state: 'refused')
         end
       end
     end

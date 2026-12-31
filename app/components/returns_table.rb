@@ -15,7 +15,7 @@ class Components::ReturnsTable < Components::TableCard
 
   # @override
   #: -> Array[String]
-  def columns = ['Return Number', 'Items', 'Amount', 'State']
+  def columns = ['Return Number', 'Items', 'Amount', 'Refund']
 
   # @override
   #: -> void
@@ -25,7 +25,7 @@ class Components::ReturnsTable < Components::TableCard
         td { order_return.public_id }
         td { order_return.order_items.map(&:title).join(', ') }
         td { number_to_currency(order_return.amount) }
-        td { order_return.state.humanize }
+        td { order_return.refund_state.humanize }
       end
     end
   end

@@ -518,6 +518,9 @@ class Return
     def references(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def refund_unfinished(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def regroup(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
@@ -541,9 +544,6 @@ class Return
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def structurally_compatible?(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
-    def unfinished(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def uniq!(*args, &blk); end
@@ -885,6 +885,51 @@ class Return
     sig { void }
     def public_id_will_change!; end
 
+    sig { returns(::String) }
+    def refund_state; end
+
+    sig { params(value: ::String).returns(::String) }
+    def refund_state=(value); end
+
+    sig { returns(T::Boolean) }
+    def refund_state?; end
+
+    sig { returns(T.nilable(::String)) }
+    def refund_state_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def refund_state_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def refund_state_came_from_user?; end
+
+    sig { returns(T.nilable([::String, ::String])) }
+    def refund_state_change; end
+
+    sig { returns(T.nilable([::String, ::String])) }
+    def refund_state_change_to_be_saved; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def refund_state_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def refund_state_in_database; end
+
+    sig { returns(T.nilable([::String, ::String])) }
+    def refund_state_previous_change; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def refund_state_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def refund_state_previously_was; end
+
+    sig { returns(T.nilable(::String)) }
+    def refund_state_was; end
+
+    sig { void }
+    def refund_state_will_change!; end
+
     sig { void }
     def restore_amount!; end
 
@@ -907,7 +952,7 @@ class Return
     def restore_public_id!; end
 
     sig { void }
-    def restore_state!; end
+    def restore_refund_state!; end
 
     sig { void }
     def restore_updated_at!; end
@@ -955,61 +1000,16 @@ class Return
     def saved_change_to_public_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { returns(T.nilable([::String, ::String])) }
-    def saved_change_to_state; end
+    def saved_change_to_refund_state; end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def saved_change_to_state?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+    def saved_change_to_refund_state?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { returns(T.nilable([::ActiveSupport::TimeWithZone, ::ActiveSupport::TimeWithZone])) }
     def saved_change_to_updated_at; end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def saved_change_to_updated_at?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(::String) }
-    def state; end
-
-    sig { params(value: ::String).returns(::String) }
-    def state=(value); end
-
-    sig { returns(T::Boolean) }
-    def state?; end
-
-    sig { returns(T.nilable(::String)) }
-    def state_before_last_save; end
-
-    sig { returns(T.untyped) }
-    def state_before_type_cast; end
-
-    sig { returns(T::Boolean) }
-    def state_came_from_user?; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def state_change; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def state_change_to_be_saved; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def state_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def state_in_database; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def state_previous_change; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def state_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def state_previously_was; end
-
-    sig { returns(T.nilable(::String)) }
-    def state_was; end
-
-    sig { void }
-    def state_will_change!; end
 
     sig { returns(::ActiveSupport::TimeWithZone) }
     def updated_at; end
@@ -1078,7 +1078,7 @@ class Return
     def will_save_change_to_public_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def will_save_change_to_state?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+    def will_save_change_to_refund_state?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_updated_at?(from: T.unsafe(nil), to: T.unsafe(nil)); end
@@ -1185,6 +1185,9 @@ class Return
     def references(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def refund_unfinished(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def regroup(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
@@ -1208,9 +1211,6 @@ class Return
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def structurally_compatible?(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
-    def unfinished(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def uniq!(*args, &blk); end

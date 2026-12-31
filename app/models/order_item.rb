@@ -12,8 +12,8 @@ class OrderItem < ApplicationRecord
   delegate :title, to: :product
 
   #: -> bool
-  def returned? = returns.any?(&:executed?)
+  def returned? = returns.any?(&:refunded?)
 
   #: -> bool
-  def returnable? = returns.all?(&:failed?)
+  def returnable? = returns.all?(&:refund_failed?)
 end

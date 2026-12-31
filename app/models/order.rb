@@ -52,7 +52,7 @@ class Order < PublicIdRecord
 
   #: -> bool
   def awaiting_delivery_or_refund?
-    (!executed_payment.nil? && !delivered?) || returns.any?(&:unfinished?)
+    (!executed_payment.nil? && !delivered?) || returns.any?(&:refund_unfinished?)
   end
 
   #: -> ActiveSupport::TimeWithZone?

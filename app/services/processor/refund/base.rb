@@ -19,7 +19,7 @@ module Processor
       #: (EspagoClient::Model::Refund refund) -> void
       def save_refund(refund)
         state = refund.state
-        @order_return.update!(state:, espago_refund_id: refund.id) if state
+        @order_return.update!(refund_state: state, espago_refund_id: refund.id) if state
       end
     end
   end

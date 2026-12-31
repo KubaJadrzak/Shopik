@@ -148,7 +148,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     preparing = f.payment(:create, :executed, order: f.order(:create, user:)).order #: as !nil
     shipped = f.payment(:create, :executed, order: f.order(:create, user:), settled_at: Time.current).order #: as !nil
     refunding = f.payment(:create, :settled, order: f.order(:create, user:)).order #: as !nil
-    f.order_return(:create, order: refunding, state: 'unconfirmed')
+    f.order_return(:create, order: refunding, refund_state: 'unconfirmed')
     sign_in user
 
     [preparing, shipped, refunding].each do |order|

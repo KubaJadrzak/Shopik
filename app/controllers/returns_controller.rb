@@ -19,7 +19,7 @@ class ReturnsController < ApplicationController
     return redirect_to new_order_return_path(order), alert: 'Choose the items you want to return.' unless order_return
 
     ::Processor::Refund::Create.new(order_return).process
-    redirect_to order_path(order), return_flash(order_return)
+    redirect_to order_path(order), refund_flash(order_return)
   end
 
   private
@@ -33,12 +33,10 @@ class ReturnsController < ApplicationController
   end
 
   #: (::Return) -> Hash[Symbol, String]
-  def return_flash(order_return)
-    case order_return.state
-    when 'executed' then { notice: 'Return successful! Your money is on its way back.' }
-    when 'rejected' then { alert: 'Return rejected!' }
-    when 'refused' then { alert: "We couldn't start your return. Please try again!" }
-    else { alert: 'We are experiencing an issue with your return!' }
+  def refund_flash(order_return)
+    if order_return.refunded? then { notice: 'Refund successful! Your money is on its way back.' }
+    elsif order_return.refund_failed? then { alert: "We couldn't refund your items. Please try again!" }
+    else { alert: 'We are experiencing an issue with your refund!' }
     end
   end
 end

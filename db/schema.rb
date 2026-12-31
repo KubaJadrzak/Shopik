@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_140000) do
   create_table "cards", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "company"
@@ -129,7 +129,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_130000) do
     t.integer "order_id", null: false
     t.string "public_id", null: false
     t.decimal "amount", precision: 10, scale: 2, null: false
-    t.string "state", default: "new", null: false
+    t.string "refund_state", default: "new", null: false
     t.string "espago_refund_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

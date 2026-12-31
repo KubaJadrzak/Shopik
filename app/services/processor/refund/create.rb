@@ -9,7 +9,7 @@ module Processor
       def process
         payment = @order_return.payment
         charge_id = payment&.espago_charge_id
-        return @order_return.update!(state: 'refused') unless payment&.refundable? && charge_id
+        return @order_return.update!(refund_state: 'refused') unless payment&.refundable? && charge_id
 
         request = EspagoClient::Request::Charge::Refund.new(env: Shopik.espago_env, charge_id:) do |body|
           body.amount = @order_return.amount
@@ -21,7 +21,7 @@ module Processor
         if refund
           save_refund(refund)
         else
-          @order_return.update!(state: response.request_failed? ? 'refused' : 'unconfirmed')
+          @order_return.update!(refund_state: response.request_failed? ? 'refused' : 'unconfirmed')
         end
       end
     end

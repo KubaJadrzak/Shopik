@@ -208,7 +208,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   test 'SHOW should list the returns of the order' do
     order = f.order(:create, user: @user)
     f.payment(:create, :settled, order:)
-    order_return = f.order_return(:create, order:, amount: 10.00, state: 'unconfirmed')
+    order_return = f.order_return(:create, order:, amount: 10.00, refund_state: 'unconfirmed')
 
     get order_path(order)
 
