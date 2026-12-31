@@ -28,7 +28,8 @@ module Processor
       # Espago gives a card a new client each time it is saved, so its Saved Card moves to the new client and the old one goes.
       #: (String client) -> ::Card
       def store_card(client)
-        card = find_card || @payment.user.cards.new
+        user = @payment.user #: as !nil
+        card = find_card(user) || user.cards.new
         old_client = card.espago_client_id if card.persisted?
 
         card.update!(
@@ -45,10 +46,10 @@ module Processor
         card
       end
 
-      #: -> ::Card?
-      def find_card
+      #: (::User user) -> ::Card?
+      def find_card(user)
         card_identifier = @details&.card_identifier
-        @payment.user.cards.find_by(card_identifier:) if card_identifier
+        user.cards.find_by(card_identifier:) if card_identifier
       end
     end
   end

@@ -9,7 +9,8 @@ class OrderItem < ApplicationRecord
 
   validates :price, presence: true
 
-  delegate :title, to: :product
+  #: -> String?
+  def title = product&.title
 
   #: -> bool
   def returned? = returns.any?(&:refunded?)

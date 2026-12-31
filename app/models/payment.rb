@@ -12,8 +12,6 @@ class Payment < PublicIdRecord
   has_many :requests
   has_many :responses
 
-  delegate :user, to: :order
-
   scope :successful, -> { where(state: SUCCESSFUL_STATES) }
 
   # Any state Shopik doesn't know counts as unfinished, so that it never allows a second payment.
@@ -38,6 +36,9 @@ class Payment < PublicIdRecord
       end
     end
   end
+
+  #: -> ::User?
+  def user = order&.user
 
   #: -> Symbol
   def outcome = self.class.outcome_of(state)
