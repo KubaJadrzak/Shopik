@@ -80,7 +80,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'DESTROY should delete the Espago clients of the saved cards before the account' do
-    user = f.user(:create, :with_order)
+    user = f.user(:create)
     f.card(:create, user:, espago_client_id: 'cli_1')
     f.card(:create, user:, espago_client_id: 'cli_2')
     first_deletion = stub_request(:delete, 'https://sandbox.espago.com/api/clients/cli_1').to_return(status: 204)

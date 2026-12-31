@@ -7,8 +7,6 @@ FactoryBot.define do
     state { 'new' }
     integration { 'secure_web_page' }
     currency { 'PLN' }
-    created_at { Time.current }
-    updated_at { Time.current }
 
     trait :executed do
       state { 'executed' }
