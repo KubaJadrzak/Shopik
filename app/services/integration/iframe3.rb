@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 module Integration
-  class Iframe3 < Base
+  class Iframe3 < EspagoPage
     # @override
     #: -> String
     def name = 'iframe3'
@@ -14,10 +14,6 @@ module Integration
     # @override
     #: -> Symbol
     def action = :start_iframe3
-
-    # @override
-    #: -> bool
-    def saves_cards? = true
 
     # @override
     #: (::Payment, String?) -> EspagoClient::Request::Charge::Init

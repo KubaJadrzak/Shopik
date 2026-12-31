@@ -22,12 +22,16 @@ module Integration
     #: (::Payment payment, String? payment_means) -> EspagoClient::Request::Base[untyped, EspagoClient::Response::Charge]
     def charge_request(payment, payment_means) = super
 
+    # @abstract
+    #: -> Symbol?
+    def payment_method = super
+
+    # @abstract
+    #: (::Order, PaymentForm) -> String?
+    def payment_means(order, form) = super
+
     #: (String param) -> bool
     def selected_by?(param) = param == name
-
-    # Nil where the customer picks it on Espago's page.
-    #: -> Symbol?
-    def payment_method = nil
 
     #: -> bool
     def direct_charge? = false
@@ -37,9 +41,6 @@ module Integration
 
     #: (::Order, PaymentForm) -> ::Card?
     def saved_card(_order, _form) = nil
-
-    #: (::Order, PaymentForm) -> String?
-    def payment_means(_order, _form) = nil
 
     private
 

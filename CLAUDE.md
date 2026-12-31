@@ -59,7 +59,7 @@ This is a hobby project that only runs locally and will never be deployed, so th
    - its `name` and the `label` that the pages show
    - its `payment_method`, stored in the payment's `payment_method` enum: none for `SecureWebPage` and `Iframe3`, where the customer picks it on Espago's page. For those, `RequestManager` reads it from Espago's raw answer, because `EspagoClient::Model::Charge` doesn't have it, and only once there is a transaction: until the customer pays, Espago answers `cc`.
    - whether it `saves_cards?`, the only case in which `cof: storing` is kept: Secure Web Page, iFrame and iFrame 3.0
-   - whether it is a `direct_charge?`. The direct charges subclass `Integration::DirectCharge` and supply their Espago `channel`: `elavon_cc` for `Iframe` and `SavedCard`, `elavon_google_pay` and `elavon_apple_pay` for the wallets.
+   - whether it is a `direct_charge?`. The direct charges subclass `Integration::DirectCharge` and supply their Espago `channel`: `elavon_cc` for `Iframe` and `SavedCard`, `elavon_google_pay` and `elavon_apple_pay` for the wallets. The other two subclass `Integration::EspagoPage`.
    - its `payment_means(order, form)`, what Espago charges, which Shopik doesn't store on the payment: the one-time Espago card token (`form.card_token`) for `Iframe`, the client ID of the user's card for `SavedCard`, a wallet token for `GooglePay` and `ApplePay`, and nothing for the other two
    - its `saved_card(order, form)`: the card that the customer picked, for `SavedCard` only, which the payment belongs to from the start
    - its `charge_request(payment, payment_means)` and the `action` that names the request in the Espago History

@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 module Integration
-  class SecureWebPage < Base
+  class SecureWebPage < EspagoPage
     # @override
     #: -> String
     def name = 'secure_web_page'
@@ -14,10 +14,6 @@ module Integration
     # @override
     #: -> Symbol
     def action = :register_web_page
-
-    # @override
-    #: -> bool
-    def saves_cards? = true
 
     # @override
     #: (::Payment, String?) -> EspagoClient::Request::Charge::RegisterSecureWebPage
