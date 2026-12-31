@@ -16,7 +16,7 @@ module Processor
       def process
         request = @integration.charge_request(@payment, @payment_means)
         response = send_request(request, action: @integration.action)
-        @payment.update!(state: state_without_charge(response)) unless response.request_succeeded?
+        save_state_without_charge(unconfirmed?(response) ? 'unconfirmed' : 'refused') unless response.request_succeeded?
 
         response
       end
@@ -24,10 +24,8 @@ module Processor
       private
 
       # An unanswered direct charge may have gone through, but nobody can pay on a page whose address never arrived.
-      #: (EspagoClient::Response[EspagoClient::Model::Charge]) -> String
-      def state_without_charge(response)
-        response.request_uncertain? && @integration.direct_charge? ? 'unconfirmed' : 'refused'
-      end
+      #: (EspagoClient::Response[EspagoClient::Model::Charge]) -> bool
+      def unconfirmed?(response) = response.request_uncertain? && @integration.direct_charge?
     end
   end
 end

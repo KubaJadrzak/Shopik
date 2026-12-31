@@ -24,7 +24,7 @@ module Processor
       #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
       def find_charge
         response = look_up if @payment.direct_charge?
-        @payment.update!(state: 'refused') if no_charge?(response) && @payment.created_at <= LOOKUP_PERIOD.ago
+        save_state_without_charge('refused') if no_charge?(response) && @payment.created_at <= LOOKUP_PERIOD.ago
 
         response
       end

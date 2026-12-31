@@ -22,6 +22,12 @@ module Processor
         RequestManager.new(@payment, response).process
         response
       end
+
+      # For answers without a charge. Takes a lock, because a back request or a job may have found the charge in the meantime.
+      #: (String state) -> void
+      def save_state_without_charge(state)
+        @payment.with_lock { @payment.update!(state:) unless @payment.espago_charge_id }
+      end
     end
   end
 end

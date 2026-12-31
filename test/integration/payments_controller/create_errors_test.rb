@@ -164,6 +164,19 @@ module PaymentsControllerTest
       assert_equal 'Shipped', @order.reload.state
     end
 
+    test 'CREATE should keep a charge that was found before the request for it timed out' do
+      stub_request(:post, 'https://sandbox.espago.com/api/charges').to_return do
+        @order.payments.sole.update!(state: 'executed', espago_charge_id: 'pay_1')
+        raise Net::ReadTimeout
+      end
+      stub_request(:get, %r{/api/charges/}).to_timeout
+
+      post payments_path, params: { order_number: @order.public_id, integration: 'iframe', card_token: 'cc_1' }
+
+      assert_equal 'executed', @order.payments.sole.state
+      assert_equal 'Payment successful!', flash[:notice]
+    end
+
     test 'CREATE should refuse the payment when Espago does not answer before sending the customer to a page' do
       stub_request(:post, 'https://sandbox.espago.com/api/secure_web_page_register').to_timeout
       stub_request(:post, 'https://sandbox.espago.com/api/charges/init').to_return(status: 502)

@@ -51,6 +51,18 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     assert_equal 'refused', old.reload.state
   end
 
+  test 'do not refuse a payment whose charge a back request brings while Espago is asked for it' do
+    payment = f.payment(:create, state: 'unconfirmed', integration: 'iframe', created_at: 6.minutes.ago)
+    stub_request(:get, "https://sandbox.espago.com/api/charges/external_id/#{payment.public_id}").to_return do
+      Payment.find(payment.id).update!(state: 'executed', espago_charge_id: 'pay_1')
+      { status: 404 }
+    end
+
+    UpdatePaymentStatusJob.perform_now
+
+    assert_equal 'executed', payment.reload.state
+  end
+
   test 'keep an old payment unconfirmed while Espago does not answer' do
     payment = f.payment(:create, state: 'unconfirmed', integration: 'iframe', created_at: 1.day.ago)
     stub_request(:get, "https://sandbox.espago.com/api/charges/external_id/#{payment.public_id}").to_timeout
