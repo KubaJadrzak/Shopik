@@ -10,7 +10,6 @@ class Order < PublicIdRecord
   has_many :payments, -> { order(created_at: :desc) }, dependent: :destroy
   has_many :returns, -> { order(created_at: :desc) }, dependent: :destroy
 
-  # Also the orders whose money was given back later.
   scope :paid_for, -> { where(id: ::Payment.successful.select(:order_id)) }
 
   validates :total_price, presence: true
