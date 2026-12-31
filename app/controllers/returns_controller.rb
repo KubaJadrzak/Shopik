@@ -5,21 +5,15 @@ class ReturnsController < ApplicationController
   include Errors::OrderErrors
 
   before_action :authenticate_user!
-  before_action :set_order
 
   #: -> void
   def new
-    order = @order
-    order_error! unless order&.returnable?
-
-    render Views::Returns::New.new(order:)
+    render Views::Returns::New.new(order: find_returnable_order)
   end
 
   #: -> void
   def create
-    order = @order
-    order_error! unless order&.returnable?
-
+    order = find_returnable_order
     form = ReturnForm.from_hash(params)
     order_return = order.start_return(form.order_item_ids) if form.valid?
     return redirect_to new_order_return_path(order), alert: 'Choose the items you want to return.' unless order_return
@@ -30,9 +24,12 @@ class ReturnsController < ApplicationController
 
   private
 
-  #: -> void
-  def set_order
-    @order = current_user.orders.includes(order_items: %i[product returns]).find_by(public_id: params[:order_public_id]) #: ::Order?
+  #: -> ::Order
+  def find_returnable_order
+    order = current_user.orders.includes(order_items: %i[product returns]).find_by(public_id: params[:order_public_id]) #: ::Order?
+    order_error! unless order&.returnable?
+
+    order
   end
 
   #: (::Return) -> Hash[Symbol, String]

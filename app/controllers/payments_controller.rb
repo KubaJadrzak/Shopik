@@ -5,7 +5,6 @@ class PaymentsController < ApplicationController
   include Errors::PaymentErrors
 
   before_action :authenticate_user!
-  before_action :set_payment, only: %i[show success rejected pending iframe3]
 
   #: -> void
   def new
@@ -17,18 +16,12 @@ class PaymentsController < ApplicationController
 
   #: -> void
   def show
-    payment = @payment
-    payment_error! unless payment
-
-    render Views::Payments::Show.new(payment:)
+    render Views::Payments::Show.new(payment: find_payment)
   end
 
   #: -> void
   def iframe3
-    payment = @payment
-    payment_error! unless payment
-
-    render Views::Payments::Iframe3.new(payment:, public_key: espago_public_key)
+    render Views::Payments::Iframe3.new(payment: find_payment, public_key: espago_public_key)
   end
 
   #: -> void
@@ -44,40 +37,37 @@ class PaymentsController < ApplicationController
     payment = start_payment(order, payment_method, form)
     return redirect_unpayable_order(order) unless payment
 
-    @payment = payment
     response = ::Processor::Charge::Create.new(payment, payment_means:).process
     return redirect_to iframe3_payment_path(payment) if iframe3_started?(payment, response)
 
-    continue_payment(response)
+    continue_payment(payment, response)
   end
 
   #: -> void
   def iframe3_callback
-    @payment = current_user.payments.find_by(espago_charge_id: params[:espago_charge_id]) #: ::Payment?
-
-    finish_payment
+    finish_payment(current_user.payments.find_by(espago_charge_id: params[:espago_charge_id]) || payment_error!)
   end
 
   #: -> void
   def success
-    finish_payment
+    finish_payment(find_payment)
   end
 
   #: -> void
   def pending
-    finish_payment
+    finish_payment(find_payment)
   end
 
   #: -> void
   def rejected
-    finish_payment
+    finish_payment(find_payment)
   end
 
   private
 
-  #: -> void
-  def set_payment
-    @payment = current_user.payments.find_by(public_id: params[:public_id]) #: ::Payment?
+  #: -> ::Payment
+  def find_payment
+    current_user.payments.find_by(public_id: params[:public_id]) || payment_error!
   end
 
   #: (String?) -> ::Order
@@ -110,29 +100,20 @@ class PaymentsController < ApplicationController
     charge.new? && charge.payment_token.present?
   end
 
-  #: (EspagoClient::Response[EspagoClient::Model::Charge]) -> void
-  def continue_payment(response)
+  #: (::Payment, EspagoClient::Response[EspagoClient::Model::Charge]) -> void
+  def continue_payment(payment, response)
     charge = response.body
     redirect_url = charge&.redirect_url || charge&.dcc_decision_information&.redirect_url
     return redirect_to redirect_url, allow_other_host: true if redirect_url.present?
 
-    finish_payment
+    finish_payment(payment)
   end
 
-  #: -> void
-  def finish_payment
-    payment = check_payment
+  #: (::Payment) -> void
+  def finish_payment(payment)
+    ::Processor::Charge::Check.new(payment).process
 
     redirect_to order_path(payment.order), payment_flash(payment)
-  end
-
-  #: -> ::Payment
-  def check_payment
-    payment = @payment
-    payment_error! unless payment
-
-    ::Processor::Charge::Check.new(payment).process
-    payment
   end
 
   #: (::Payment) -> Hash[Symbol, String]

@@ -5,21 +5,15 @@ class CardsController < ApplicationController
   include Errors::CardErrors
 
   before_action :authenticate_user!
-  before_action :set_card, only: %i[show destroy]
 
   #: -> void
   def show
-    card = @card
-    card_error! unless card
-
-    render Views::Cards::Show.new(card:)
+    render Views::Cards::Show.new(card: find_card)
   end
 
   #: -> void
   def destroy
-    card = @card
-    card_error! unless card
-
+    card = find_card
     ::Processor::Client::Delete.new(card.espago_client_id).process
     card.destroy!
 
@@ -30,8 +24,8 @@ class CardsController < ApplicationController
 
   private
 
-  #: -> void
-  def set_card
-    @card = current_user.cards.includes(:payments).find_by(public_id: params[:public_id]) #: ::Card?
+  #: -> ::Card
+  def find_card
+    current_user.cards.includes(:payments).find_by(public_id: params[:public_id]) || card_error!
   end
 end

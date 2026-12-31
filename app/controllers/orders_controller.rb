@@ -6,13 +6,10 @@ class OrdersController < ApplicationController
 
   before_action :authenticate_user!
   before_action :ensure_cart_has_items, only: :create
-  before_action :set_order, only: %i[show retry_payment]
 
   #: -> void
   def show
-    order = @order
-    order_error! unless order
-
+    order = find_order
     ::Processor::Charge::CheckPayments.new(order.payments.should_be_checked).process
 
     render Views::Orders::Show.new(order:)
@@ -20,22 +17,22 @@ class OrdersController < ApplicationController
 
   #: -> void
   def create
-    @order = current_user.orders.new(
+    order = current_user.orders.new(
       total_price: current_user.cart_total_price,
       ordered_at:  Time.current,
     )
-    @order.build_order_items(current_user.cart_products)
+    order.build_order_items(current_user.cart_products)
 
-    order_error! unless @order.save
+    order_error! unless order.save
 
     current_user.cart_products.clear
-    redirect_to new_payment_path(order_number: @order.public_id)
+    redirect_to new_payment_path(order_number: order.public_id)
   end
 
   #: -> void
   def retry_payment
-    order = @order
-    order_error! unless order&.retryable?
+    order = find_order
+    order_error! unless order.retryable?
 
     order.payments.select(&:unfinished?).each { |payment| ::Processor::Charge::Discard.new(payment).process }
 
@@ -50,9 +47,9 @@ class OrdersController < ApplicationController
 
   private
 
-  #: -> void
-  def set_order
-    @order = current_user.orders.includes(order_items: %i[product returns]).find_by(public_id: params[:public_id]) #: ::Order?
+  #: -> ::Order
+  def find_order
+    current_user.orders.includes(order_items: %i[product returns]).find_by(public_id: params[:public_id]) || order_error!
   end
 
   #: -> void
