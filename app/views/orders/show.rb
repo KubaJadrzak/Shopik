@@ -13,7 +13,7 @@ class Views::Orders::Show < Views::Base
     buttons
     render Components::OrderDetails.new(order: @order)
     render Components::PaymentsTable.new(payments: @order.payments)
-    render Components::ReturnsTable.new(returns: @order.returns) if @order.returns.any?
+    render Components::ReturnsTable.new(returns: @order.returns.includes(order_items: :product)) if @order.returns.any?
   end
 
   private
