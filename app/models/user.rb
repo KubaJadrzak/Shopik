@@ -6,12 +6,12 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable
 
   has_and_belongs_to_many :cart_products, class_name: 'Product', join_table: :cart_products
-  has_many :orders, dependent: :destroy
+  has_many :orders
   has_many :cards, dependent: :destroy
 
   has_many :payments, through: :orders
 
-  before_destroy :keep_paid_orders, prepend: true
+  before_destroy :keep_only_paid_orders
 
   broadcasts_refreshes
 
@@ -29,12 +29,10 @@ class User < ApplicationRecord
 
   # A shop has to keep its payment records, but their Espago History holds the cardholder's name (ADR 0007).
   #: -> void
-  def keep_paid_orders
-    paid_orders = orders.paid_for
-    paid_payments = payments.where(order: paid_orders)
-    ::Response.where(payment: paid_payments).delete_all
-    ::Request.where(payment: paid_payments).delete_all
-    paid_orders.update_all(user_id: nil)
-    orders.reset
+  def keep_only_paid_orders
+    ::Response.where(payment: payments).delete_all
+    ::Request.where(payment: payments).delete_all
+    orders.where.not(id: ::Order.paid_for).destroy_all
+    orders.update_all(user_id: nil)
   end
 end
