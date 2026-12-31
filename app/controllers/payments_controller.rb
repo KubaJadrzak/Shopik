@@ -43,17 +43,7 @@ class PaymentsController < ApplicationController
   end
 
   #: -> void
-  def iframe3_callback
-    finish_payment(current_user.payments.find_by(espago_charge_id: params[:espago_charge_id]) || raise(PaymentError))
-  end
-
-  #: -> void
-  def success
-    finish_payment(find_payment)
-  end
-
-  #: -> void
-  def rejected
+  def finish
     finish_payment(find_payment)
   end
 

@@ -34,15 +34,10 @@ Rails.application.routes.draw do
   get '/account/orders', to: 'users#account', defaults: { section: 'orders' }, as: 'account_orders'
   get '/account/cards', to: 'users#account', defaults: { section: 'cards' }, as: 'account_cards'
 
-  resources :payments, param: :public_id,  only: %i[new create show] do
+  resources :payments, param: :public_id, only: %i[new create show] do
     member do
-      get :success
-      get :rejected
       get :iframe3
-    end
-
-    collection do
-      post :iframe3_callback
+      get :finish
     end
   end
 

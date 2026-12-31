@@ -3,12 +3,13 @@
 
 module Components
   class Iframe3Controller < Controller
+    include Phlex::Rails::Helpers::Routes
+
     self.controller_name = 'iframe3'
 
-    #: (espago_charge_id: String?, espago_payment_token: String?) -> void
-    def initialize(espago_charge_id:, espago_payment_token:)
-      @espago_charge_id = espago_charge_id
-      @espago_payment_token = espago_payment_token
+    #: (payment: ::Payment) -> void
+    def initialize(payment:)
+      @payment = payment
     end
 
     # @override
@@ -20,8 +21,9 @@ module Components
           controller: self.class.controller_name,
           self.class.value_key(:public_key)           => Shopik.espago_public_key,
           self.class.value_key(:live)                 => Shopik.espago_live?.to_s,
-          self.class.value_key(:espago_charge_id)    => @espago_charge_id.to_s,
-          self.class.value_key(:espago_payment_token) => @espago_payment_token.to_s,
+          self.class.value_key(:espago_charge_id)     => @payment.espago_charge_id.to_s,
+          self.class.value_key(:espago_payment_token) => @payment.espago_payment_token.to_s,
+          self.class.value_key(:finish_path)          => finish_payment_path(@payment),
         },
         &
       )

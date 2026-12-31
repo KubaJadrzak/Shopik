@@ -24,8 +24,8 @@ module Integration
         body.kind = 'sale'
         body.title = payment.public_id
         body.description = payment.public_id
-        body.positive_url = positive_url(payment)
-        body.negative_url = negative_url(payment)
+        body.positive_url = return_url(payment)
+        body.negative_url = return_url(payment)
         body.cof = payment.cof
       end
     end

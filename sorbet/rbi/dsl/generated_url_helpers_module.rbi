@@ -43,7 +43,7 @@ module GeneratedUrlHelpersModule
   def edit_user_registration_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def iframe3_callback_payments_url(*args); end
+  def finish_payment_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def iframe3_payment_url(*args); end
@@ -172,9 +172,6 @@ module GeneratedUrlHelpersModule
   def rails_storage_redirect_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def rejected_payment_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def remove_from_cart_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -188,9 +185,6 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def sign_in_before_test_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def success_payment_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def turbo_recede_historical_location_url(*args); end

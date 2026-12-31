@@ -147,8 +147,8 @@ module PaymentsControllerTest
         assert_equal '10.00', body['amount']
         assert_equal 'PLN', body['currency']
         assert_equal payment.public_id, body['description']
-        assert body['positive_url'].end_with?('/success')
-        assert body['negative_url'].end_with?('/rejected')
+        assert body['positive_url'].end_with?(finish_payment_path(payment))
+        assert body['negative_url'].end_with?(finish_payment_path(payment))
         assert_nil body['client']
         assert_nil body['cof']
         assert_nil body['channel']
@@ -183,8 +183,8 @@ module PaymentsControllerTest
         assert_equal '10.00', body['amount']
         assert_equal 'PLN', body['currency']
         assert_equal payment.public_id, body['description']
-        assert body['positive_url'].end_with?('/success')
-        assert body['negative_url'].end_with?('/rejected')
+        assert body['positive_url'].end_with?(finish_payment_path(payment))
+        assert body['negative_url'].end_with?(finish_payment_path(payment))
         assert_equal 'cc_a34spW543uXnlCFSO', body['card']
         assert_nil body['client']
         assert_nil body['cof']
@@ -221,8 +221,8 @@ module PaymentsControllerTest
         assert_equal '10.00', body['amount']
         assert_equal 'PLN', body['currency']
         assert_equal payment.public_id, body['description']
-        assert body['positive_url'].end_with?('/success')
-        assert body['negative_url'].end_with?('/rejected')
+        assert body['positive_url'].end_with?(finish_payment_path(payment))
+        assert body['negative_url'].end_with?(finish_payment_path(payment))
         assert_equal 'cli_9d05-phkJnJOajc0', body['client']
         assert_nil body['card']
         assert_nil body['cof']
@@ -259,8 +259,8 @@ module PaymentsControllerTest
         assert_equal '10.00', body['amount']
         assert_equal 'PLN', body['currency']
         assert_equal payment.public_id, body['description']
-        assert body['positive_url'].end_with?('/success')
-        assert body['negative_url'].end_with?('/rejected')
+        assert body['positive_url'].end_with?(finish_payment_path(payment))
+        assert body['negative_url'].end_with?(finish_payment_path(payment))
         assert_nil body['client']
         assert_equal 'storing', body['cof']
       end

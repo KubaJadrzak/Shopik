@@ -20,8 +20,8 @@ module Integration
         body.currency = payment.currency
         body.description = payment.public_id
         body.external_id = payment.public_id
-        body.positive_url = positive_url(payment)
-        body.negative_url = negative_url(payment)
+        body.positive_url = return_url(payment)
+        body.negative_url = return_url(payment)
         body.channel = channel
         body.cof = payment.cof
         pay_with(body, payment_means)

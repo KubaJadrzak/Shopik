@@ -8,12 +8,14 @@ class Iframe3Controller extends Controller<HTMLElement> {
     live: Boolean,
     espagoPaymentToken: String,
     espagoChargeId: String,
+    finishPath: String,
   }
 
   declare readonly publicKeyValue: string
   declare readonly liveValue: boolean
   declare readonly espagoPaymentTokenValue: string
   declare readonly espagoChargeIdValue: string
+  declare readonly finishPathValue: string
 
   connect() {
     loadEspagoMain()
@@ -35,47 +37,9 @@ class Iframe3Controller extends Controller<HTMLElement> {
     })
     await espagoFrame.init()
 
-    // Rails reads this key as a param, so it stays snake_case.
-    const onPaymentResult = () =>
-      this.submitIframe3Result({ 'espago_charge_id': this.espagoChargeIdValue })
+    const finish = () => window.location.assign(this.finishPathValue)
 
-    const onError = () =>
-      this.submitIframe3Result({ 'espago_charge_id': this.espagoChargeIdValue })
-
-    const onClose = () =>
-      this.submitIframe3Result({ 'espago_charge_id': this.espagoChargeIdValue })
-
-    espagoFrame.open({
-      onPaymentResult,
-      onError,
-      onClose,
-    })
-  }
-
-  submitIframe3Result(payload: Record<string, string> = {}) {
-    const form = document.createElement('form')
-    form.method = 'POST'
-    form.action = '/payments/iframe3_callback'
-
-    Object.entries(payload).forEach(([name, value]) => {
-      const input = document.createElement('input')
-      input.type = 'hidden'
-      input.name = name
-      input.value = value
-      form.appendChild(input)
-    })
-
-    const csrfToken = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content
-
-    if (csrfToken) {
-      const csrf = document.createElement('input')
-      csrf.type = 'hidden'
-      csrf.name = 'authenticity_token'
-      csrf.value = csrfToken
-      form.appendChild(csrf)
-    }
-    document.body.appendChild(form)
-    form.submit()
+    espagoFrame.open({ onPaymentResult: finish, onError: finish, onClose: finish })
   }
 }
 

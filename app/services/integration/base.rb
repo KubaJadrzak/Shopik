@@ -46,10 +46,8 @@ module Integration
 
     private
 
+    # One page for both outcomes, because only Espago's answer to a check says how the payment ended.
     #: (::Payment) -> String
-    def positive_url(payment) = Rails.application.routes.url_helpers.success_payment_url(public_id: payment.public_id)
-
-    #: (::Payment) -> String
-    def negative_url(payment) = Rails.application.routes.url_helpers.rejected_payment_url(public_id: payment.public_id)
+    def return_url(payment) = Rails.application.routes.url_helpers.finish_payment_url(payment)
   end
 end

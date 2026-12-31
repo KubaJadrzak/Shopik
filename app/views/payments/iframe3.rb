@@ -9,10 +9,7 @@ class Views::Payments::Iframe3 < Views::Base
 
   #: -> void
   def view_template
-    render Components::Iframe3Controller.new(
-      espago_charge_id:     @payment.espago_charge_id,
-      espago_payment_token: @payment.espago_payment_token,
-    ) do
+    render Components::Iframe3Controller.new(payment: @payment) do
       div { p { 'Your payment is being processed...' } }
     end
   end
