@@ -62,10 +62,13 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
     assert_not_requested :delete, "https://sandbox.espago.com/api/clients/#{card.espago_client_id}"
   end
 
-  test 'SHOW should show the card to its owner' do
-    get card_path(f.card(:create, user: @user))
+  test 'SHOW should show the card to its owner and ask before deleting it' do
+    card = f.card(:create, user: @user)
+
+    get card_path(card)
 
     assert_response :success
+    assert_select 'form[action=?][data-turbo-confirm] button', card_path(card), text: 'Delete', count: 1
   end
 
   test 'SHOW should say when the card expires and whether it has' do

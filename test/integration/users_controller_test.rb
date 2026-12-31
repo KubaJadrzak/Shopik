@@ -28,6 +28,14 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'executed', payment.reload.state
   end
 
+  test 'ACCOUNT should ask before deleting the account' do
+    sign_in f.user(:create)
+
+    get account_path
+
+    assert_select 'form[action=?][data-turbo-confirm] button', user_registration_path, text: 'Delete Account', count: 1
+  end
+
   test 'signing in should not check any payment' do
     user = f.user(:create)
     f.payment(:create, order: f.order(:create, user:), state: 'new', espago_charge_id: 'pay_mine')

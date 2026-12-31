@@ -36,7 +36,8 @@ class Views::Users::Account < Views::Base
       button_to 'Logout', destroy_user_session_path,
                 method: :delete, class: 'list-group-item list-group-item-action text-danger'
       button_to 'Delete Account', user_registration_path,
-                method: :delete, class: 'list-group-item list-group-item-action text-danger'
+                method: :delete, class: 'list-group-item list-group-item-action text-danger',
+                form: { data: { turbo_confirm: "Delete your account? This can't be undone." } }
     end
   end
 

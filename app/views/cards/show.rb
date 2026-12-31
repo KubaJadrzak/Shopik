@@ -15,7 +15,8 @@ class Views::Cards::Show < Views::Base
     render Components::CardDetails.new(card: @card)
     render Components::PaymentsTable.new(payments: @card.payments)
     div(class: 'd-flex flex justify-content-end mt-4') do
-      button_to 'Delete', @card, method: :delete, class: 'btn btn-secondary me-2'
+      button_to 'Delete', @card,
+                method: :delete, class: 'btn btn-secondary me-2', form: { data: { turbo_confirm: 'Delete this Saved Card?' } }
     end
   end
 end
