@@ -25,13 +25,6 @@ class Components::Layout < Components::Base
     end
   end
 
-  # Nothing may come before the doctype.
-  #: -> void
-  def before_template = nil
-
-  #: -> void
-  def after_template = nil
-
   private
 
   #: -> void

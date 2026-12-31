@@ -7,11 +7,4 @@ class Views::Base < Components::Base
   def around_template(&)
     render(Components::Layout.new) { super }
   end
-
-  # A view renders the whole document, so the development comments of `Components::Base` would land outside `<html>`.
-  #: -> void
-  def before_template = nil
-
-  #: -> void
-  def after_template = nil
 end
