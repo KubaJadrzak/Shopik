@@ -9,13 +9,13 @@ class DeleteEspagoClientJob
   class << self
     sig do
       params(
-        client_id: T.untyped,
+        client_id: ::String,
         block: T.nilable(T.proc.params(job: DeleteEspagoClientJob).void)
       ).returns(T.any(DeleteEspagoClientJob, FalseClass))
     end
     def perform_later(client_id, &block); end
 
-    sig { params(client_id: T.untyped).returns(T.untyped) }
+    sig { params(client_id: ::String).void }
     def perform_now(client_id); end
   end
 end

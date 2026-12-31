@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 # typed: strict
 
-class Order < ApplicationRecord
+class Order < PublicIdRecord
   DELIVERY_TIME = 1.day #: ActiveSupport::Duration
   RETURN_PERIOD = 14.days #: ActiveSupport::Duration
 
@@ -13,14 +13,7 @@ class Order < ApplicationRecord
   validates :total_price, presence: true
   validates :ordered_at, presence: true
 
-  before_create :generate_public_id
-
   broadcasts_refreshes
-
-  #: -> String
-  def to_param
-    public_id
-  end
 
   #: -> String
   def state
@@ -125,8 +118,7 @@ class Order < ApplicationRecord
 
   private
 
-  #: -> void
-  def generate_public_id
-    self.public_id = "order_#{SecureRandom.uuid}"
-  end
+  # @override
+  #: -> String
+  def public_id_prefix = 'order'
 end

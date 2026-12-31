@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 # typed: strict
 
-class Payment < ApplicationRecord
+class Payment < PublicIdRecord
   SUCCESSFUL_STATES = %w[executed reversed refunded].freeze #: Array[String]
   # Espago leaves a charge in these states until the customer finishes paying, and ends it if they never do.
   WAITING_FOR_CUSTOMER_STATES = %w[new dcc_decision tds_redirected].freeze #: Array[String]
@@ -11,8 +11,6 @@ class Payment < ApplicationRecord
   belongs_to :card, optional: true, touch: true
   has_many :requests
   has_many :responses
-
-  before_create :generate_public_id
 
   delegate :user, to: :order
 
@@ -38,11 +36,6 @@ class Payment < ApplicationRecord
         :unfinished
       end
     end
-  end
-
-  #: -> String
-  def to_param
-    public_id
   end
 
   #: -> Symbol
@@ -86,8 +79,7 @@ class Payment < ApplicationRecord
 
   private
 
-  #: -> void
-  def generate_public_id
-    self.public_id = "pay_#{SecureRandom.uuid}"
-  end
+  # @override
+  #: -> String
+  def public_id_prefix = 'pay'
 end

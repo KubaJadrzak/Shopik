@@ -445,12 +445,6 @@ class Request
     sig { params(value: T.nilable(::Payment)).void }
     def payment=(value); end
 
-    sig { returns(T::Boolean) }
-    def payment_changed?; end
-
-    sig { returns(T::Boolean) }
-    def payment_previously_changed?; end
-
     sig { returns(T.nilable(::Payment)) }
     def reload_payment; end
 
