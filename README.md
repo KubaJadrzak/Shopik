@@ -117,7 +117,7 @@ The seeds create 12 products and three users, `user1@example.com`, `user2@exampl
 
 Espago reports payment status changes by sending back requests (webhooks) to `POST /back_request`, authenticated with `login_basic_auth` and `password_basic_auth`. Shopik answers 503 when it couldn't ask Espago for the charge, so that Espago tries again later, and 200 otherwise. Espago can only reach a public HTTPS address and Shopik is only ever run locally, so in practice no back request arrives. The endpoint is there because a complete integration needs one, and the tests cover it.
 
-Instead, Shopik asks Espago for the state of payments that can still change: a Sidekiq job checks all of them every five minutes, opening the account page checks your unfinished ones, and opening an order's page checks that order's. Those pages don't wait for the answer: they refresh themselves when a payment changes. A payment checked in the last ten seconds is skipped.
+Instead, Shopik asks Espago for the state of payments that can still change: a Sidekiq job checks all of them every five minutes, opening one of the account pages checks your unfinished ones, and opening an order's page checks that order's. Those pages don't wait for the answer: they refresh themselves when a payment changes. A payment checked in the last ten seconds is skipped.
 
 ## Tests
 

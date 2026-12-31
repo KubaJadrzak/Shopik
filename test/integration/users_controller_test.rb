@@ -28,6 +28,29 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'executed', payment.reload.state
   end
 
+  test 'ACCOUNT should list the orders of the signed-in user, the newest first' do
+    user = f.user(:create)
+    older = f.order(:create, user:, created_at: 1.day.ago)
+    newer = f.order(:create, user:)
+    f.order(:create)
+    sign_in user
+
+    get account_path
+
+    assert_equal([order_path(newer), order_path(older)], css_select('.col-lg-9 a').map { |link| link['href'] })
+  end
+
+  test 'ACCOUNT_CARDS should list the Saved Cards of the signed-in user' do
+    user = f.user(:create)
+    card = f.card(:create, user:)
+    f.card(:create)
+    sign_in user
+
+    get account_cards_path
+
+    assert_equal([card_path(card)], css_select('.col-lg-9 a').map { |link| link['href'] })
+  end
+
   test 'ACCOUNT should ask before deleting the account' do
     sign_in f.user(:create)
 

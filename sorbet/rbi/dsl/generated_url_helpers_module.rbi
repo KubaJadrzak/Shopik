@@ -13,9 +13,6 @@ module GeneratedUrlHelpersModule
   def account_cards_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def account_orders_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def account_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }

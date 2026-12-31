@@ -30,9 +30,8 @@ Rails.application.routes.draw do
 
   resources :cards, param: :public_id, only: %i[show destroy]
 
-  get 'account', to: 'users#account', as: 'account'
-  get '/account/orders', to: 'users#account', defaults: { section: 'orders' }, as: 'account_orders'
-  get '/account/cards', to: 'users#account', defaults: { section: 'cards' }, as: 'account_cards'
+  get 'account', to: 'users#orders', as: 'account'
+  get 'account/cards', to: 'users#cards', as: 'account_cards'
 
   resources :payments, param: :public_id, only: %i[new create show] do
     member do

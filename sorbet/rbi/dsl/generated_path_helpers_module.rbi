@@ -13,9 +13,6 @@ module GeneratedPathHelpersModule
   def account_cards_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def account_orders_path(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def account_path(*args); end
 
   sig { params(args: T.untyped).returns(String) }
