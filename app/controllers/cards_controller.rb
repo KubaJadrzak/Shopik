@@ -2,8 +2,6 @@
 # typed: strict
 
 class CardsController < ApplicationController
-  include Errors::CardErrors
-
   before_action :authenticate_user!
 
   #: -> void
@@ -19,13 +17,13 @@ class CardsController < ApplicationController
 
     redirect_to account_path, notice: 'We have successfully deleted your Saved Card!'
   rescue ::Processor::Client::Delete::ClientNotDeleted
-    card_error!('We could not delete your Saved Card. Please try again!')
+    raise CardError, 'We could not delete your Saved Card. Please try again!'
   end
 
   private
 
   #: -> ::Card
   def find_card
-    current_user.cards.includes(:payments).find_by(public_id: params[:public_id]) || card_error!
+    current_user.cards.includes(:payments).find_by(public_id: params[:public_id]) || raise(CardError)
   end
 end

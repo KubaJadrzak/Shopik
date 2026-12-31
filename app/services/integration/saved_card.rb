@@ -24,8 +24,8 @@ module Integration
     def saved_card(order, form)
       user = order.user #: as !nil
       card = user.cards.find_by(public_id: form.integration) #: ::Card?
-      payment_error! unless card
-      payment_error!('This card has expired!') if card.expired?
+      raise PaymentError unless card
+      raise PaymentError, 'This card has expired!' if card.expired?
 
       card
     end

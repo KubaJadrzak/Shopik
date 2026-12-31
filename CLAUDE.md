@@ -105,7 +105,7 @@ There are no ERB views apart from the Devise mailer templates. Controllers set `
 `PaymentForm` and `ReturnForm` in `app/forms/` are Shale mappers that hold what the payment and return forms send. They inherit from `ApplicationForm`, which sets up building and validation. A controller builds one with `from_hash(params)`, which keeps only the declared attributes, and checks `valid?` before using it. Single IDs in a URL stay plain `params`, and the account forms belong to Devise.
 
 ### Errors
-Controllers raise domain errors by calling helpers from `app/controllers/concerns/errors/`, such as `payment_error!` and `order_error!`. They return `bot`, so after `find_by(…) || order_error!` Sorbet knows the record is there. `ApplicationController` rescues their base class, `ApplicationError`, and redirects to the account page with a flash alert.
+Controllers and Integrations raise a domain error, such as `raise PaymentError` or `find_by(…) || raise(OrderError)`, whose class in `app/errors/` holds the message the customer sees unless the call gives another. `ApplicationController` rescues their base class, `ApplicationError`, and redirects to the account page with a flash alert.
 
 ## Conventions
 

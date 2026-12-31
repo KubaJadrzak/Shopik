@@ -2,8 +2,6 @@
 # typed: strict
 
 class PaymentsController < ApplicationController
-  include Errors::PaymentErrors
-
   before_action :authenticate_user!
 
   #: -> void
@@ -27,12 +25,12 @@ class PaymentsController < ApplicationController
   #: -> void
   def create
     form = PaymentForm.from_hash(params)
-    payment_error! unless form.valid?
+    raise PaymentError unless form.valid?
 
     order = find_order(form.order_number)
     return redirect_order_with_payment(order) unless order.accepts_payment?
 
-    integration = Integration.from_param(form.integration.to_s) || payment_error!
+    integration = Integration.from_param(form.integration.to_s) || raise(PaymentError)
     payment_means = integration.payment_means(order, form)
     payment = order.start_payment(integration, card: integration.saved_card(order, form), save_card: form.save_card)
     return redirect_order_with_payment(order) unless payment
@@ -45,7 +43,7 @@ class PaymentsController < ApplicationController
 
   #: -> void
   def iframe3_callback
-    finish_payment(current_user.payments.find_by(espago_charge_id: params[:espago_charge_id]) || payment_error!)
+    finish_payment(current_user.payments.find_by(espago_charge_id: params[:espago_charge_id]) || raise(PaymentError))
   end
 
   #: -> void
@@ -62,12 +60,12 @@ class PaymentsController < ApplicationController
 
   #: -> ::Payment
   def find_payment
-    current_user.payments.find_by(public_id: params[:public_id]) || payment_error!
+    current_user.payments.find_by(public_id: params[:public_id]) || raise(PaymentError)
   end
 
   #: (String?) -> ::Order
   def find_order(order_number)
-    current_user.orders.includes(order_items: :product).find_by(public_id: order_number) || payment_error!
+    current_user.orders.includes(order_items: :product).find_by(public_id: order_number) || raise(PaymentError)
   end
 
   #: (::Order) -> void

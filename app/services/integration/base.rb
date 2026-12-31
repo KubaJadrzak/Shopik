@@ -4,8 +4,6 @@
 module Integration
   # @abstract
   class Base
-    include Errors::PaymentErrors
-
     # @abstract
     #: -> String
     def name = super

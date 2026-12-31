@@ -21,7 +21,7 @@ module Integration
     def payment_means(_order, _form)
       EspagoClient::Sandbox::GooglePayToken.new(env: Shopik.espago_env, scenario: :elavon_pan_only).to_s
     rescue EspagoClient::Sandbox::WalletTokenError
-      payment_error!
+      raise PaymentError
     end
 
     private

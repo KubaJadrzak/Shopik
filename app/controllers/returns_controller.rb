@@ -2,8 +2,6 @@
 # frozen_string_literal: true
 
 class ReturnsController < ApplicationController
-  include Errors::OrderErrors
-
   before_action :authenticate_user!
 
   #: -> void
@@ -27,7 +25,7 @@ class ReturnsController < ApplicationController
   #: -> ::Order
   def find_returnable_order
     order = current_user.orders.includes(order_items: %i[product returns]).find_by(public_id: params[:order_public_id]) #: ::Order?
-    order_error! unless order&.returnable?
+    raise OrderError unless order&.returnable?
 
     order
   end
