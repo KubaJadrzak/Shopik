@@ -70,6 +70,16 @@ module PaymentsControllerTest
       assert_select '.espago-history-entry summary.text-body-secondary', count: 2
     end
 
+    test 'SHOW should grey out the requests that only look something up' do
+      payment = f.payment(:create, order: @order)
+      %i[refund_charge check_charge find_charge find_refund].each { |action| f.request(:create, payment:, action:) }
+
+      get payment_path(payment)
+
+      greyed_out = css_select('.espago-history-entry summary.text-body-secondary > span:nth-child(2)').map(&:text)
+      assert_equal ['Check charge', 'Find charge', 'Find refund'], greyed_out
+    end
+
     test 'SHOW should pretty-print JSON bodies and show other bodies as they are' do
       payment = f.payment(:create, order: @order)
       request = f.request(:create, payment:, action: :create_charge, http_method: 'post', path: 'api/charges', raw_body: '{"amount":"10.00"}')

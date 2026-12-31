@@ -2,6 +2,8 @@
 # frozen_string_literal: true
 
 class Components::EspagoHistoryEntry < Components::Base
+  LOOKUP_ACTIONS = %w[check_charge find_charge find_refund].freeze #: Array[String]
+
   #: (request: ::Request?, response: ::Response?) -> void
   def initialize(request:, response:)
     @request = request
@@ -17,7 +19,7 @@ class Components::EspagoHistoryEntry < Components::Base
   #: -> void
   def view_template
     details(class: 'espago-history-entry') do
-      summary(class: routine? ? 'text-body-secondary' : nil) do
+      summary(class: lookup? ? 'text-body-secondary' : nil) do
         span { recorded_at.strftime('%b %e, %Y %H:%M:%S') }
         span { @request ? @request.action.humanize : 'Back request' }
         span { http_status }
@@ -32,9 +34,7 @@ class Components::EspagoHistoryEntry < Components::Base
   private
 
   #: -> bool
-  def routine?
-    @request&.check_charge? || @request&.find_charge? || false
-  end
+  def lookup? = LOOKUP_ACTIONS.include?(@request&.action)
 
   #: -> String?
   def http_status
