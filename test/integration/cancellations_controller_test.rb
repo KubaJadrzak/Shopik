@@ -130,7 +130,7 @@ class CancellationsControllerTest < ActionDispatch::IntegrationTest
 
     post order_cancellation_path(@order)
 
-    assert_equal 'Your payment is still being processed. Please try again in a few minutes!', flash[:alert]
+    assert_equal 'Your payment is not finished yet. Please try again in a few minutes!', flash[:alert]
     assert_equal 'tds_redirected', payment.reload.state
     assert_nil @order.reload.cancelled_at
   end
@@ -144,7 +144,7 @@ class CancellationsControllerTest < ActionDispatch::IntegrationTest
 
     post order_cancellation_path(@order)
 
-    assert_equal 'Your payment is still being processed. Please try again in a few minutes!', flash[:alert]
+    assert_equal 'Your payment is not finished yet. Please try again in a few minutes!', flash[:alert]
     assert_equal 'Payment in Progress', @order.reload.state
   end
 

@@ -15,7 +15,7 @@ class Components::PaymentsTable < Components::TableCard
 
   # @override
   #: -> Array[String]
-  def columns = ['Payment Number', 'State']
+  def columns = ['Payment Number', 'Status']
 
   # @override
   #: -> void

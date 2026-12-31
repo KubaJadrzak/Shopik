@@ -18,7 +18,7 @@ class CancellationsController < AuthenticatedController
     case outcome
     when :cancelled then { notice: 'Cancellation successful!' }
     when :shipped then { alert: 'Your order has already shipped, so it can no longer be cancelled.' }
-    when :in_progress then { alert: 'Your payment is still being processed. Please try again in a few minutes!' }
+    when :in_progress then { alert: 'Your payment is not finished yet. Please try again in a few minutes!' }
     when :uncertain then { alert: 'We are experiencing an issue with your cancellation!' }
     else { alert: 'Cancellation rejected!' }
     end

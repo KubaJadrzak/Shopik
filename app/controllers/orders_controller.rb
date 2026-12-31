@@ -27,7 +27,7 @@ class OrdersController < AuthenticatedController
     if order.accepts_payment?
       redirect_to new_payment_path(order_number: order.public_id)
     elsif order.payable?
-      redirect_to order_path(order), alert: 'Your last payment is still being processed. Please try again in a few minutes!'
+      redirect_to order_path(order), alert: 'Your last payment is not finished yet. Please try again in a few minutes!'
     else
       redirect_to order_path(order), notice: 'Your last payment went through, so there is nothing left to pay!'
     end

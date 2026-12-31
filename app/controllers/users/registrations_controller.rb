@@ -35,7 +35,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
   #: -> void
   def destroy
     if !discard_unfinished_payments
-      redirect_to account_path, alert: 'One of your payments is still being processed, so your account is still here. Please try again in a few minutes!'
+      redirect_to account_path, alert: 'One of your payments is not finished yet, so your account is still here. Please try again in a few minutes!'
     elsif resource.orders.includes(:payments, :returns).any?(&:awaiting_delivery_or_refund?)
       redirect_to account_path, alert: 'Some of your orders are still on their way or being refunded, so your account is still here. Please try again once they are done!'
     elsif !delete_saved_cards

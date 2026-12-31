@@ -162,7 +162,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     delete user_registration_path
 
     assert_redirected_to account_path
-    assert_equal 'One of your payments is still being processed, so your account is still here. Please try again in a few minutes!', flash[:alert]
+    assert_equal 'One of your payments is not finished yet, so your account is still here. Please try again in a few minutes!', flash[:alert]
     assert_not_requested delete_client
     assert_equal 'tds2_challenge', payment.reload.state
     assert_equal 1, user.reload.cards.count

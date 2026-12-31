@@ -79,7 +79,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     post retry_payment_order_path(order)
 
     assert_redirected_to order_path(order)
-    assert_equal 'Your last payment is still being processed. Please try again in a few minutes!', flash[:alert]
+    assert_equal 'Your last payment is not finished yet. Please try again in a few minutes!', flash[:alert]
     assert_equal 'tds2_challenge', payment.reload.state
   end
 

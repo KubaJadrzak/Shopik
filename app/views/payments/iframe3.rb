@@ -10,7 +10,7 @@ class Views::Payments::Iframe3 < Views::Base
   #: -> void
   def view_template
     render Components::Iframe3Controller.new(payment: @payment) do
-      div { p { 'Your payment is being processed...' } }
+      div { p { 'You can pay in the window that opens here.' } }
     end
   end
 end
