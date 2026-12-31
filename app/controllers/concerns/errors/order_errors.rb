@@ -1,8 +1,8 @@
 # typed: strict
 # frozen_string_literal: true
 
+# @requires_ancestor: Kernel
 module Errors::OrderErrors
-  include Kernel
   extend ActiveSupport::Concern
 
   #: (?String) -> bot

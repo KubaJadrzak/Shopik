@@ -54,11 +54,11 @@ This is a hobby project that only runs locally and will never be deployed, so th
 - `payments.settled_at` is when Shopik first saw an executed charge without Espago's `reversable: true`, which means Espago has settled it. It decides between `reversable?` (a cancellation) and `refundable?` (a return), and Espago refuses the other one.
 
 ### Payment flow (synchronous, inside the request)
-1. `PaymentsController#create` picks the Payment Method with `PaymentMethod.from_param(params[:payment_method])`. Each Payment Method is a class in `app/services/payment_method/`: `SecureWebPage`, `Iframe`, `Iframe3`, `GooglePay`, `ApplePay` and `SavedCard`, whose param is the card's `card_…` public ID. `PaymentMethod.of(payment)` finds a payment's own from its `payment_method` enum. A class knows:
+1. `PaymentsController#create` reads its params into a `PaymentForm` and picks the Payment Method with `PaymentMethod.from_param`. Each Payment Method is a class in `app/services/payment_method/`: `SecureWebPage`, `Iframe`, `Iframe3`, `GooglePay`, `ApplePay` and `SavedCard`, whose param is the card's `card_…` public ID. `PaymentMethod.of(payment)` finds a payment's own from its `payment_method` enum. A class knows:
    - its `espago_channel`: `elavon_cc` for `Iframe` and `SavedCard`, `elavon_google_pay` and `elavon_apple_pay` for the wallets, none for `Iframe3` and `SecureWebPage`, where the customer picks the method on Espago's page
    - whether it `saves_cards?`, the only case in which `cof: storing` is kept: Secure Web Page, iFrame and iFrame 3.0
    - whether it is a `direct_charge?`. The direct charges subclass `PaymentMethod::DirectCharge`.
-   - its `payment_means(order, params)`, what Espago charges, which Shopik doesn't store on the payment: the one-time Espago card token (`params[:card_token]`) for `Iframe`, the client ID of the user's card for `SavedCard`, a wallet token for `GooglePay` and `ApplePay`, and nothing for the other two
+   - its `payment_means(order, form)`, what Espago charges, which Shopik doesn't store on the payment: the one-time Espago card token (`form.card_token`) for `Iframe`, the client ID of the user's card for `SavedCard`, a wallet token for `GooglePay` and `ApplePay`, and nothing for the other two
    - its `charge_request(payment, payment_means)` and the `action` that names the request in the Espago History
 
    `GooglePay` and `ApplePay` get a Base64-encoded encrypted wallet token from the gem's `EspagoClient::Sandbox::GooglePayToken` or `ApplePayToken`, before the payment is created. These call Espago's sandbox payload generator (`start.espago.com/api/{apple,google}_pay_token`), so the tokens work only against Espago's sandbox. Their required `scenario:` is one of the generator's presets. Shopik uses `:elavon_success` for Apple Pay, which executes, and `:elavon_pan_only` for Google Pay, which goes through 3-D Secure. `GooglePayToken` takes `Shopik.espago_env`, because the token must carry the account's `app_id` or Espago rejects the charge. A `WalletTokenError` becomes a payment error. Shopik never sends Espago decrypted wallet data or card numbers.
@@ -98,13 +98,17 @@ There are no ERB views apart from the Devise mailer templates. Controllers set `
   The Ruby side generates helpers that views use instead of raw `data-` strings: `FooController.bar_action`, `FooController.bar_on('change')`, `FooController.baz_target_anchor` and `FooController.value_key(:name)`. Keep action and target names in sync between the two files, then run `bin/types` so Sorbet knows the generated helpers.
 - **Styling:** Bootstrap 5 through Sass in [app/assets/stylesheets/application.bootstrap.scss](app/assets/stylesheets/application.bootstrap.scss). `yarn build` and `yarn build:css` output to `app/assets/builds/`.
 
+### Forms
+`PaymentForm` and `ReturnForm` in `app/forms/` are Shale mappers that hold what the payment and return forms send. A controller builds one with `from_hash(params)`, which keeps only the declared attributes, and checks `valid?` before using it. Single IDs in a URL stay plain `params`, and the account forms belong to Devise.
+
 ### Errors
-Controllers raise domain errors through helpers from `app/controllers/concerns/errors/`, such as `raise payment_error!` and `raise order_error!`. `ApplicationController` rescues `PaymentError`, `OrderError` and `CardError` and redirects to the account page with a flash alert.
+Controllers raise domain errors by calling helpers from `app/controllers/concerns/errors/`, such as `payment_error!` and `order_error!`. They return `bot`, so after `find_by(…) || order_error!` Sorbet knows the record is there. `ApplicationController` rescues `PaymentError`, `OrderError` and `CardError` and redirects to the account page with a flash alert.
 
 ## Conventions
 
-- **Sorbet:** almost every file in `app/` is `# typed: strict`.
+- **Sorbet:** every file in `app/` and every test is `# typed: strict`.
   - Write signatures as RBS comments (`--enable-experimental-rbs-comments`): `#: (String) -> void` on the line above a method, and `#: Type` after an assignment to type an ivar. Don't use `sig {}`: mark abstract methods with a `# @abstract` comment and their implementations with `# @override`, above the `#:` signature. An abstract method's body must be a bare super call: `def url = super`.
+  - Put `# @requires_ancestor: Kernel` above a module that calls methods of the class it is included in, naming that class or module.
   - To narrow a nilable value, write `x = foo #: as !nil`, not `T.must`.
   - RBIs Tapioca cannot generate are written by hand in `sorbet/rbi/model/`, `sorbet/rbi/controllers/` and `sorbet/rbi/shims/`.
   - [sorbet/tapioca/compilers/phlex_controller.rb](sorbet/tapioca/compilers/phlex_controller.rb) patches the phlex-stimulus Tapioca compiler so it skips abstract components.
