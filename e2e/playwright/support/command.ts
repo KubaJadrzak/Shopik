@@ -7,15 +7,9 @@ async function openTestCards(scope: Page | FrameLocator) {
 }
 
 export async function login(page: Page) {
-  try {
-    const response = await page.request.post('/sign_in_before_test')
-    if (!response.ok()) {
-      throw new Error(`Login failed with status: ${response.status()}`)
-    }
-  } catch (error) {
-    console.error('Login failed:', error)
-    throw error
-  }
+  const email = await appEval('User.first.email')
+  const response = await page.request.post('/users/sign_in', { form: { 'user[email]': email, 'user[password]': 'example123' } })
+  expect(response.ok()).toBeTruthy()
 }
 
 export async function swpSuccess(page: Page) {
