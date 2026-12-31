@@ -10,7 +10,7 @@ class ReturnsController < ApplicationController
   #: -> void
   def new
     order = @order
-    raise order_error! unless order&.returnable?
+    order_error! unless order&.returnable?
 
     render Views::Returns::New.new(order:)
   end
@@ -18,7 +18,7 @@ class ReturnsController < ApplicationController
   #: -> void
   def create
     order = @order
-    raise order_error! unless order&.returnable?
+    order_error! unless order&.returnable?
 
     order_return = order.start_return(Array(params[:order_item_ids]).map(&:to_s))
     return redirect_to new_order_return_path(order), alert: 'Choose the items you want to return.' unless order_return

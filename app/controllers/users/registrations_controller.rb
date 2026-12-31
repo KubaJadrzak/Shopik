@@ -1,21 +1,24 @@
+# typed: strict
 # frozen_string_literal: true
 
 class Users::RegistrationsController < Devise::RegistrationsController
+  #: -> void
   def new
     super do |resource|
       return render Views::Devise::Registrations::New.new(resource:)
     end
   end
 
+  #: -> void
   def edit
-    render Views::Devise::Registrations::Edit.new(resource:, minimum_password_length: @minimum_password_length)
+    render Views::Devise::Registrations::Edit.new(resource:, minimum_password_length: Devise.password_length.min)
   end
 
+  #: -> void
   def create
     build_resource(sign_up_params)
 
     resource.save
-    yield resource if block_given?
     if resource.persisted?
       if resource.active_for_authentication?
         flash[:notice] = 'Welcome! You have signed up successfully.'
@@ -31,21 +34,17 @@ class Users::RegistrationsController < Devise::RegistrationsController
     end
   end
 
+  #: -> void
   def update
-    self.resource = resource_class.to_adapter.get!(send(:"current_#{resource_name}").to_key)
-
-    resource_updated = update_resource(resource, account_update_params)
-    yield resource if block_given?
-    if resource_updated
-      flash[:notice] = 'Account updated successfully.'
-      bypass_sign_in resource, scope: resource_name if sign_in_after_change_password?
-      respond_with resource, location: after_update_path_for
+    if resource.update_with_password(account_update_params)
+      bypass_sign_in resource
+      redirect_to account_path, notice: 'Account updated successfully.', status: :see_other
     else
-      flash[:alert] = resource.errors.full_messages.join(', ')
-      redirect_to edit_user_registration_path
+      redirect_to edit_user_registration_path, alert: resource.errors.full_messages.join(', ')
     end
   end
 
+  #: -> void
   def destroy
     if resource.orders.includes(:payments, :returns).any?(&:awaiting_delivery_or_refund?)
       redirect_to account_path, alert: 'Some of your orders are still on their way or being refunded, so your account is still here. Please try again once they are done!'
@@ -60,6 +59,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   private
 
+  #: -> bool
   def discard_unfinished_payments
     resource.payments.unfinished.all? do |payment|
       ::Processor::Charge::Discard.new(payment).process
@@ -67,6 +67,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
     end
   end
 
+  #: -> bool
   def delete_saved_cards
     resource.cards.find_each.all? do |card|
       ::Processor::Client::Delete.new(card.espago_client_id).process
@@ -74,9 +75,5 @@ class Users::RegistrationsController < Devise::RegistrationsController
     rescue ::Processor::Client::Delete::ClientNotDeleted
       false
     end
-  end
-
-  def after_update_path_for
-    account_path
   end
 end

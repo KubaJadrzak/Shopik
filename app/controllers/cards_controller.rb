@@ -10,7 +10,7 @@ class CardsController < ApplicationController
   #: -> void
   def show
     card = @card
-    raise card_error! unless card
+    card_error! unless card
 
     render Views::Cards::Show.new(card:)
   end
@@ -18,14 +18,14 @@ class CardsController < ApplicationController
   #: -> void
   def destroy
     card = @card
-    raise card_error! unless card
+    card_error! unless card
 
     ::Processor::Client::Delete.new(card.espago_client_id).process
     card.destroy!
 
     redirect_to account_path, notice: 'We have successfully deleted your Saved Card!'
   rescue ::Processor::Client::Delete::ClientNotDeleted
-    raise card_error!('We could not delete your Saved Card. Please try again!')
+    card_error!('We could not delete your Saved Card. Please try again!')
   end
 
   private

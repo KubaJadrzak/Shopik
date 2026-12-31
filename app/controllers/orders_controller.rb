@@ -11,7 +11,7 @@ class OrdersController < ApplicationController
   #: -> void
   def show
     order = @order
-    raise order_error! unless order
+    order_error! unless order
 
     ::Processor::Charge::CheckPayments.new(order.payments.should_be_checked).process
 
@@ -26,7 +26,7 @@ class OrdersController < ApplicationController
     )
     @order.build_order_items(current_user.cart_products)
 
-    raise order_error! unless @order.save
+    order_error! unless @order.save
 
     current_user.cart_products.clear
     redirect_to new_payment_path(order_number: @order.public_id)
@@ -35,7 +35,7 @@ class OrdersController < ApplicationController
   #: -> void
   def retry_payment
     order = @order
-    raise order_error! unless order&.retryable?
+    order_error! unless order&.retryable?
 
     order.payments.select(&:unfinished?).each { |payment| ::Processor::Charge::Discard.new(payment).process }
 
@@ -57,6 +57,6 @@ class OrdersController < ApplicationController
 
   #: -> void
   def ensure_cart_has_items
-    raise order_error! if current_user.cart_products.empty?
+    order_error! if current_user.cart_products.empty?
   end
 end

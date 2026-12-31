@@ -9,7 +9,7 @@ class CancellationsController < ApplicationController
   #: -> void
   def create
     order = current_user.orders.find_by(public_id: params[:order_public_id]) #: ::Order?
-    raise order_error! unless order&.cancellable?
+    order_error! unless order&.cancellable?
 
     outcome = ::Processor::Cancellation::Create.new(order).process
     redirect_to order_path(order), cancellation_flash(outcome)

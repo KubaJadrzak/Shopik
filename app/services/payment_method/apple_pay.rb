@@ -13,7 +13,7 @@ module PaymentMethod
     def payment_means(order, _params)
       EspagoClient::Sandbox::ApplePayToken.new(amount: order.total_price, scenario: :elavon_success).to_s
     rescue EspagoClient::Sandbox::WalletTokenError
-      raise payment_error!
+      payment_error!
     end
 
     private

@@ -12,7 +12,7 @@ class PaymentsController < ApplicationController
   #: -> void
   def new
     order = @order
-    raise payment_error! unless order
+    payment_error! unless order
 
     render Views::Payments::New.new(order:, cards: current_user.cards.unexpired, public_key: espago_public_key)
   end
@@ -20,7 +20,7 @@ class PaymentsController < ApplicationController
   #: -> void
   def show
     payment = @payment
-    raise payment_error! unless payment
+    payment_error! unless payment
 
     render Views::Payments::Show.new(payment:)
   end
@@ -28,7 +28,7 @@ class PaymentsController < ApplicationController
   #: -> void
   def iframe3
     payment = @payment
-    raise payment_error! unless payment
+    payment_error! unless payment
 
     render Views::Payments::Iframe3.new(payment:, public_key: espago_public_key)
   end
@@ -37,7 +37,7 @@ class PaymentsController < ApplicationController
   def create
     order = @order
     payment_method = PaymentMethod.from_param(params[:payment_method].to_s)
-    raise payment_error! unless order && payment_method
+    payment_error! unless order && payment_method
 
     payment_means = payment_method.payment_means(order, params)
     payment = start_payment(order, payment_method)
@@ -82,7 +82,7 @@ class PaymentsController < ApplicationController
   #: -> void
   def set_order
     order_number = params[:order_number]
-    raise payment_error! unless order_number.present?
+    payment_error! unless order_number.present?
 
     @order = current_user.orders.includes(order_items: :product).find_by(public_id: order_number) #: ::Order?
   end
@@ -134,7 +134,7 @@ class PaymentsController < ApplicationController
   #: -> ::Payment
   def check_payment
     payment = @payment
-    raise payment_error! unless payment
+    payment_error! unless payment
 
     ::Processor::Charge::Check.new(payment).process
     payment

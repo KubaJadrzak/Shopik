@@ -16,8 +16,8 @@ module PaymentMethod
     def payment_means(order, params)
       user = order.user #: as !nil
       card = user.cards.find_by(public_id: params[:payment_method]) #: ::Card?
-      raise payment_error! unless card
-      raise payment_error!('This card has expired!') if card.expired?
+      payment_error! unless card
+      payment_error!('This card has expired!') if card.expired?
 
       card.espago_client_id
     end
