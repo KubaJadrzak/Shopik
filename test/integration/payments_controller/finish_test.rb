@@ -133,7 +133,7 @@ module PaymentsControllerTest
     end
 
     test 'SUCCESS should not let an answer that arrives late undo a newer one' do
-      [%w[executed tds_redirected], %w[reversed executed]].each do |newer, late|
+      [%w[executed tds_redirected], %w[executed rejected], %w[reversed executed]].each do |newer, late|
         payment = f.payment(:create, order: f.order(:create, user: @user), espago_charge_id: 'pay_1')
         stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1').to_return do
           Payment.find(payment.id).update!(state: newer)

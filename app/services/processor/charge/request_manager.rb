@@ -17,29 +17,22 @@ module Processor
       #: -> void
       def process
         charge = @charge
-        state = charge&.state
-        return unless charge && state
+        return if charge.nil? || charge.state.nil?
 
-        @payment.with_lock { save_charge(charge, state) unless outdated?(state) }
+        @payment.with_lock { save_charge(charge) unless outdated?(charge) }
       end
 
       private
 
-      # Answers can overtake each other, but at Espago a successful charge never becomes unfinished again, and a reversed one stays reversed.
-      #: (String state) -> bool
-      def outdated?(state)
-        @payment.reversed? || (@payment.executed? && ::Payment.outcome_of(state) == :unfinished)
+      # Answers can overtake each other, but at Espago a successful charge can only be refunded or reversed, and a reversed one stays reversed.
+      #: (EspagoClient::Model::Charge) -> bool
+      def outdated?(charge)
+        @payment.reversed? || (@payment.executed? && ::Payment.outcome_of(charge.state) != :success)
       end
 
-      #: (EspagoClient::Model::Charge charge, String state) -> void
-      def save_charge(charge, state)
-        # What was refunded belongs to the order's returns (ADR 0002), and a refunded charge carries its refund's transaction.
-        if state == 'refunded'
-          @payment.state = 'executed'
-        else
-          @payment.state = state
-          assign_charge_details(charge)
-        end
+      #: (EspagoClient::Model::Charge) -> void
+      def save_charge(charge)
+        assign_charge(charge)
         # Espago sends reversable: true with an executed charge until it settles it, and then leaves the field out.
         @payment.settled_at ||= Time.current if @payment.executed? && !charge.reversable
         @payment.save!
@@ -47,8 +40,10 @@ module Processor
       end
 
       #: (EspagoClient::Model::Charge) -> void
-      def assign_charge_details(charge)
+      def assign_charge(charge)
         @payment.assign_attributes(
+          # What was refunded belongs to the order's returns (ADR 0002).
+          state:                charge.refunded? ? 'executed' : charge.state,
           reject_reason:        charge.reject_reason,
           issuer_response_code: charge.issuer_response_code,
           behaviour:            charge.behaviour,
@@ -56,19 +51,18 @@ module Processor
             espago_charge_id:     charge.id,
             espago_client_id:     charge.client,
             card_identifier:      charge.card&.card_identifier,
-            transaction_id:       charge.transaction_id,
             espago_payment_token: charge.payment_token,
+            # A refunded charge carries the transaction of its refund instead of its own.
+            transaction_id:       (charge.transaction_id unless charge.refunded?),
+            payment_method:       Integration.of(@payment).payment_method || reported_payment_method(charge),
           }.compact,
         )
-        # Until there is a transaction, Espago answers `cc`, whatever the customer will pick.
-        assign_payment_method if charge.transaction_id && !@payment.direct_charge?
       end
 
-      # Read from Espago's raw answer, because the gem's charge leaves it out.
-      #: -> void
-      def assign_payment_method
-        payment_method = ESPAGO_PAYMENT_METHODS[JSON.parse(@raw_body.to_s)['payment_method']]
-        @payment.payment_method = payment_method if payment_method
+      # Read from Espago's raw answer, because the gem's charge leaves it out. Until there is a transaction, it is `cc`, whatever the customer will pick.
+      #: (EspagoClient::Model::Charge) -> Symbol?
+      def reported_payment_method(charge)
+        ESPAGO_PAYMENT_METHODS[JSON.parse(@raw_body.to_s)['payment_method']] if charge.transaction_id
       end
     end
   end

@@ -14,4 +14,5 @@ While Espago has no charge to report on, the payment has one of Shopik's own sta
 ## Consequences
 
 - A state Shopik doesn't recognise counts as unfinished, so it never allows a second payment.
+- Two checks of one payment can overlap, so the older answer can arrive last. That's why a payment that succeeded ignores everything but a reversal, and a reversed one ignores everything.
 - An unconfirmed direct charge is looked up by its `external_id`, which is the payment's `public_id`. Espago ignores `external_id` for Secure Web Page and iFrame 3.0, so an unanswered request there makes the payment `refused` straight away. That is safe, because the customer never received the page address or token they would need to pay.
