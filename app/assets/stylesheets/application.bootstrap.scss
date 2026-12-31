@@ -242,6 +242,10 @@ a.text-reset:hover > .card {
   text-transform: uppercase;
 }
 
+.status-badge {
+  min-width: 50%;
+}
+
 .alert {
   font-size: .8125rem;
 }
@@ -482,8 +486,8 @@ pre {
       display: none;
     }
 
-    .badge {
-      width: 100% !important;
+    .status-badge {
+      width: 100%;
     }
 
     .bi {

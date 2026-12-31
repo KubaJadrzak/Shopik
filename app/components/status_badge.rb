@@ -12,6 +12,6 @@ class Components::StatusBadge < Components::Base
 
   #: -> void
   def view_template
-    span(class: "badge #{COLORS[@outcome]} w-50") { @label }
+    span(class: "badge status-badge #{COLORS[@outcome]}") { @label }
   end
 end
