@@ -3,13 +3,9 @@
 
 module Processor
   module Charge
-    class Discard
-      #: (::Payment) -> void
-      def initialize(payment)
-        @payment = payment
-      end
-
-      #: -> void
+    class Discard < Base
+      # @override
+      #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
       def process
         Check.new(@payment).process unless @payment.espago_charge_id
 
@@ -17,10 +13,10 @@ module Processor
         return unless charge_id && @payment.unfinished?
 
         request = EspagoClient::Request::Charge::Discard.new(env: Shopik.espago_env, charge_id:)
-        response = RequestSender.new(@payment).process(request, action: :discard_charge)
-        RequestManager.new(@payment, response, charge_details: false).process
-
+        response = send_request(request, action: :discard_charge, charge_details: false)
         Check.new(@payment).process unless response.request_succeeded?
+
+        response
       end
     end
   end

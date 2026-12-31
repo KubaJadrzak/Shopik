@@ -3,12 +3,8 @@
 
 module Processor
   module Refund
-    class Create
-      #: (::Return order_return) -> void
-      def initialize(order_return)
-        @order_return = order_return
-      end
-
+    class Create < Base
+      # @override
       #: -> void
       def process
         payment = @order_return.payment
@@ -23,7 +19,7 @@ module Processor
 
         refund = response.body&.last_refund
         if refund
-          RefundManager.new(@order_return, refund).process
+          save_refund(refund)
         else
           @order_return.update!(state: response.request_failed? ? 'refused' : 'unconfirmed')
         end

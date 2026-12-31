@@ -3,23 +3,15 @@
 
 module Processor
   module Charge
-    class Reverse
-      #: (::Payment) -> void
-      def initialize(payment)
-        @payment = payment
-      end
-
+    class Reverse < Base
+      # @override
       #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
       def process
         charge_id = @payment.espago_charge_id
         return unless charge_id
 
         request = EspagoClient::Request::Charge::Reverse.new(env: Shopik.espago_env, charge_id:)
-        response = RequestSender.new(@payment).process(request, action: :reverse_charge)
-
-        RequestManager.new(@payment, response, charge_details: false).process
-
-        response
+        send_request(request, action: :reverse_charge, charge_details: false)
       end
     end
   end

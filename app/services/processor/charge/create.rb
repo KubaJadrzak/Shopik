@@ -3,24 +3,20 @@
 
 module Processor
   module Charge
-    class Create
+    class Create < Base
       #: (::Payment payment, payment_means: String?) -> void
       def initialize(payment, payment_means:)
-        @payment = payment
+        super(payment)
         @payment_means = payment_means
         @payment_method = PaymentMethod.of(payment) #: PaymentMethod::Base
       end
 
+      # @override
       #: -> EspagoClient::Response[EspagoClient::Model::Charge]
       def process
         request = @payment_method.charge_request(@payment, @payment_means)
-        response = RequestSender.new(@payment).process(request, action: @payment_method.action)
-
-        if response.request_succeeded?
-          RequestManager.new(@payment, response).process
-        else
-          @payment.update!(state: state_without_charge(response))
-        end
+        response = send_request(request, action: @payment_method.action)
+        @payment.update!(state: state_without_charge(response)) unless response.request_succeeded?
 
         response
       end

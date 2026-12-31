@@ -3,12 +3,8 @@
 
 module Processor
   module Refund
-    class Check
-      #: (::Return order_return) -> void
-      def initialize(order_return)
-        @order_return = order_return
-      end
-
+    class Check < Base
+      # @override
       #: -> void
       def process
         payment = @order_return.payment
@@ -24,7 +20,7 @@ module Processor
         refund = response.body
 
         if refund
-          RefundManager.new(@order_return, refund).process
+          save_refund(refund)
         elsif response.refund_not_found? && @order_return.created_at <= Charge::Check::LOOKUP_PERIOD.ago
           @order_return.update!(state: 'refused')
         end
