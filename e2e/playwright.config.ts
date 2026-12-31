@@ -1,12 +1,8 @@
-// @ts-check
 import path from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
 import { serverPort, serverURL, workers } from './playwright/support/servers'
 
-/**
- * @see https://playwright.dev/docs/test-configuration
- */
-module.exports = defineConfig({
+export default defineConfig({
   testDir: './playwright/e2e',
   fullyParallel: true,
   retries: 2,

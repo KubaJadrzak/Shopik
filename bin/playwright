@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -e
 
-exec npx playwright test --config=e2e/playwright.config.js "$@"
+exec npx playwright test --config=e2e/playwright.config.ts "$@"
