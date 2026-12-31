@@ -1,6 +1,6 @@
 import { test, expect } from '../../../support/test'
 import { app, appFactories, appEval } from '../../../support/on-rails'
-import { fillCardIframe, login, iframeFail, iframeSuccess } from '../../../support/command'
+import { confirm3DSecure, fillCardIframe, login, reject3DSecure } from '../../../support/command'
 
 test.describe('Order Retry with iFrame', () => {
   test.beforeEach(async ({ page }) => {
@@ -20,7 +20,7 @@ test.describe('Order Retry with iFrame', () => {
 
     await fillCardIframe(page)
 
-    await iframeSuccess(page)
+    await confirm3DSecure(page)
 
     await expect(page.getByText('Payment successful!')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText(orderNumber)).toBeVisible()
@@ -34,7 +34,7 @@ test.describe('Order Retry with iFrame', () => {
 
     await fillCardIframe(page)
 
-    await iframeFail(page)
+    await reject3DSecure(page)
 
     await expect(page.getByText('Payment rejected!')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText(orderNumber)).toBeVisible()

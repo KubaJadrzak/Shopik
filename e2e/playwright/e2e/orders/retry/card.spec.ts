@@ -1,6 +1,6 @@
 import { test, expect } from '../../../support/test'
 import { app, appFactories, appEval } from '../../../support/on-rails'
-import { login, iframeFail, iframeSuccess, withCard } from '../../../support/command'
+import { confirm3DSecure, login, payWithSavedCard, reject3DSecure } from '../../../support/command'
 
 test.describe('Order Retry with Saved Card', () => {
   test.beforeEach(async ({ page }) => {
@@ -19,9 +19,9 @@ test.describe('Order Retry with Saved Card', () => {
     await page.goto(`/orders/${orderNumber}`)
     await page.getByText('Retry Payment').click()
 
-    await withCard(page)
+    await payWithSavedCard(page)
 
-    await iframeSuccess(page)
+    await confirm3DSecure(page)
 
     await expect(page.getByText('Payment successful!')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText(orderNumber)).toBeVisible()
@@ -33,9 +33,9 @@ test.describe('Order Retry with Saved Card', () => {
     await page.goto(`/orders/${orderNumber}`)
     await page.getByText('Retry Payment').click()
 
-    await withCard(page)
+    await payWithSavedCard(page)
 
-    await iframeFail(page)
+    await reject3DSecure(page)
 
     await expect(page.getByText('Payment rejected!')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText(orderNumber)).toBeVisible()

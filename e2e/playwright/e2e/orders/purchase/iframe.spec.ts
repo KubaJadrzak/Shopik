@@ -1,6 +1,6 @@
 import { test, expect } from '../../../support/test'
 import { app, appFactories, appEval } from '../../../support/on-rails'
-import { fillCardIframe, login, iframeFail, iframeSuccess } from '../../../support/command'
+import { confirm3DSecure, fillCardIframe, login, placeOrder, reject3DSecure } from '../../../support/command'
 
 test.describe('Order Purchase with iFrame', () => {
   test.beforeEach(async ({ page }) => {
@@ -14,15 +14,7 @@ test.describe('Order Purchase with iFrame', () => {
   })
 
   test('success', async ({ page }) => {
-    await page.goto('/')
-    await page.getByText('Add to Cart').first().click()
-    await page.getByText('Add to Cart').nth(1).click()
-    await page.getByAltText('Cart').click()
-    await expect(page.getByText('Your Cart')).toBeVisible()
-    await expect(page.getByText('First Product')).toBeVisible()
-    await expect(page.getByText('Second Product')).toBeVisible()
-
-    await page.getByText('Place Order').click()
+    await placeOrder(page, ['First Product', 'Second Product'])
 
     await expect(page.getByText('Order Summary')).toBeVisible()
     await expect(page.getByRole('cell', { name: 'First Product' })).toBeVisible()
@@ -30,7 +22,7 @@ test.describe('Order Purchase with iFrame', () => {
 
     await fillCardIframe(page)
 
-    await iframeSuccess(page)
+    await confirm3DSecure(page)
 
     const orderNumber = await appEval('Order.last.public_id')
     await expect(page.getByText('Payment successful!')).toBeVisible({ timeout: 20_000 })
@@ -38,19 +30,11 @@ test.describe('Order Purchase with iFrame', () => {
   })
 
   test('fail', async ({ page }) => {
-    await page.goto('/products')
-    await page.getByText('Add to Cart').first().click()
-    await page.getByText('Add to Cart').nth(1).click()
-    await page.getByAltText('Cart').click()
-    await expect(page.getByText('Your Cart')).toBeVisible()
-    await expect(page.getByText('First Product')).toBeVisible()
-    await expect(page.getByText('Second Product')).toBeVisible()
-
-    await page.getByText('Place Order').click()
+    await placeOrder(page, ['First Product', 'Second Product'])
 
     await fillCardIframe(page)
 
-    await iframeFail(page)
+    await reject3DSecure(page)
 
     const orderNumber = await appEval('Order.last.public_id')
     await expect(page.getByText('Payment rejected!')).toBeVisible({ timeout: 20_000 })

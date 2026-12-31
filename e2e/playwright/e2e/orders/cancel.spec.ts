@@ -1,6 +1,6 @@
 import { test, expect } from '../../support/test'
 import { app, appFactories, appEval } from '../../support/on-rails'
-import { fillCardIframe, login, iframeSuccess, placeOrder } from '../../support/command'
+import { fillCardIframe, login, confirm3DSecure, placeOrder } from '../../support/command'
 
 test.describe('Cancel Order', () => {
   test.beforeEach(async ({ page }) => {
@@ -15,7 +15,7 @@ test.describe('Cancel Order', () => {
   test('paid, before it ships', async ({ page }) => {
     await placeOrder(page)
     await fillCardIframe(page)
-    await iframeSuccess(page)
+    await confirm3DSecure(page)
     await expect(page.getByText('Payment successful!')).toBeVisible({ timeout: 20_000 })
     await expect(page.locator('.badge', { hasText: 'Preparing for Shipment' })).toBeVisible()
 

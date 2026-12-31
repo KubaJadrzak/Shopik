@@ -1,6 +1,6 @@
 import { test, expect } from '../../../support/test'
 import { app, appFactories, appEval } from '../../../support/on-rails'
-import {  iframe3Fail, iframe3Success, login } from '../../../support/command'
+import { iframe3Fail, iframe3Success, login } from '../../../support/command'
 
 test.describe('Order Retry with iFrame 3.0', () => {
   test.beforeEach(async ({ page }) => {

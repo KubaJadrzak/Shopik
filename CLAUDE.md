@@ -134,7 +134,7 @@ Controllers and Integrations raise a domain error, such as `raise PaymentError` 
   - Specs call the real Espago sandbox (no VCR), so they need `.env.test` and valid credentials.
   - They run in parallel: 4 workers by default (`E2E_WORKERS`), 2 retries, `fullyParallel`. Each worker has its own Rails server, started by `webServer` in `e2e/playwright.config.ts`: worker N uses port `3001 + N`, the database `storage/e2e-N.sqlite3` and a matching `APP_HOST_URL`, so Espago redirects back to the right server. `app('clean')` and `User.first` therefore only touch that worker's data, and nothing reaches the Minitest database.
   - Specs import `test` and `expect` from `e2e/playwright/support/test.ts`, not from `@playwright/test`: its fixture points `baseURL` at the worker's server. Port numbers live in `e2e/playwright/support/servers.ts`.
-  - Shared steps (`login`, `fillCardIframe`, `iframeSuccess` and others) are in `e2e/playwright/support/command.ts`. They are the one place where tests share code: most of them click through Espago's own pages, so a change there needs one fix. A step that only one spec file needs is written out in its tests.
+  - Shared steps (`login`, `placeOrder`, `confirm3DSecure` and others) are in `e2e/playwright/support/command.ts`. They are the one place where tests share code: most of them click through Espago's own pages, so a change there needs one fix. A step that only one spec file needs is written out in its tests.
 
 ## Configuration
 

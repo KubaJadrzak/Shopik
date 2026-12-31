@@ -1,6 +1,6 @@
 import { test, expect } from '../../../support/test'
 import { app, appFactories, appEval } from '../../../support/on-rails'
-import { login, iframe3Success, iframe3Fail } from '../../../support/command'
+import { iframe3Fail, iframe3Success, login, placeOrder } from '../../../support/command'
 
 test.describe('Order Purchase with iFrame 3.0', () => {
   test.beforeEach(async ({ page }) => {
@@ -14,15 +14,7 @@ test.describe('Order Purchase with iFrame 3.0', () => {
   })
 
   test('success', async ({ page }) => {
-    await page.goto('/')
-    await page.getByText('Add to Cart').first().click()
-    await page.getByText('Add to Cart').nth(1).click()
-    await page.getByAltText('Cart').click()
-    await expect(page.getByText('Your Cart')).toBeVisible()
-    await expect(page.getByText('First Product')).toBeVisible()
-    await expect(page.getByText('Second Product')).toBeVisible()
-
-    await page.getByText('Place Order').click()
+    await placeOrder(page, ['First Product', 'Second Product'])
 
     await iframe3Success(page)
 
@@ -32,15 +24,7 @@ test.describe('Order Purchase with iFrame 3.0', () => {
   })
 
   test('fail', async ({ page }) => {
-    await page.goto('/')
-    await page.getByText('Add to Cart').first().click()
-    await page.getByText('Add to Cart').nth(1).click()
-    await page.getByAltText('Cart').click()
-    await expect(page.getByText('Your Cart')).toBeVisible()
-    await expect(page.getByText('First Product')).toBeVisible()
-    await expect(page.getByText('Second Product')).toBeVisible()
-
-    await page.getByText('Place Order').click()
+    await placeOrder(page, ['First Product', 'Second Product'])
 
     await iframe3Fail(page)
 
