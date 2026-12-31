@@ -1,44 +1,27 @@
-import globals from 'globals'
 import pluginJs from '@eslint/js'
 import tseslint from 'typescript-eslint'
 import stylistic from '@stylistic/eslint-plugin'
 import playwright from 'eslint-plugin-playwright'
 
 export default [
-  // Generated files
-  { ignores: ['app/assets/builds/**', 'coverage/**', 'vendor/**'] },
+  { ignores: ['app/assets/builds/**', 'coverage/**'] },
+  pluginJs.configs.recommended,
+  ...tseslint.configs.recommended,
   {
     ...playwright.configs['flat/recommended'],
-    files: ['e2e/playwright/**/*.{js,mjs,cjs,ts}'],
-    rules: {
-      ...playwright.configs['flat/recommended'].rules,
-    },
-  },
-  ...tseslint.configs.recommended.map((config) => ({
-    ...config,
-    files: ['**/*.{js,mjs,cjs,ts,tsx}'],
-  })),
-  {
-    ...pluginJs.configs.recommended,
-    files: ['**/*.{js,mjs,cjs,ts,tsx}'],
+    files: ['e2e/**/*.ts'],
   },
   {
-    files: ['**/*.{js,mjs,cjs,ts,tsx}'],
-    ignores: ['app/javascript/controllers/index.js'],
     plugins: {
       '@stylistic': stylistic,
     },
-    languageOptions: {
-      globals: globals.browser,
-    },
     rules: {
-      // Built-in ESLint rules
       'default-param-last': ['warn'],
       'eqeqeq': ['warn', 'smart'],
       'no-constructor-return': ['error'],
       'no-empty': ['warn'],
       'no-empty-pattern': ['error', { 'allowObjectPatternsAsParameters': true }],
-      'no-unused-vars': ['warn', { 'args': 'none' }],
+      '@typescript-eslint/no-unused-vars': ['warn', { 'args': 'none' }],
       'no-lonely-if': ['warn'],
       'no-nested-ternary': ['error'],
       'no-shadow': ['error'],
