@@ -27,9 +27,7 @@ module Integration
     end
 
     # @override
-    #: (::Payment, EspagoClient::Model::Charge) -> String?
-    def next_page(payment, charge)
-      Rails.application.routes.url_helpers.iframe3_payment_path(payment) if charge.new? && charge.payment_token.present?
-    end
+    #: (::Payment, EspagoClient::Model::Charge) -> String
+    def next_page(payment, _charge) = Rails.application.routes.url_helpers.iframe3_payment_path(payment)
   end
 end
