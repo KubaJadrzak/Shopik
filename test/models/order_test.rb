@@ -15,20 +15,25 @@ class OrderTest < ActiveSupport::TestCase
       %w[executed rejected] => 'Preparing for Shipment',
       %w[rejected executed] => 'Preparing for Shipment',
       %w[rejected reversed] => 'Cancelled',
-    }.each do |payment_states, state|
-      assert_equal state, order_with_payments(payment_states).state, "payments: #{payment_states}"
+    }.each do |payment_states, order_state|
+      order = f.order(:create)
+      payment_states.each_with_index do |state, index|
+        f.payment(:create, order:, state:, created_at: index.minutes.from_now)
+      end
+
+      assert_equal order_state, order.reload.state, "payments: #{payment_states}"
     end
   end
 
   test 'a paid order should ship when Espago settles its payment and be delivered a day later' do
-    order = order_with_payments(['executed'])
-    payment = order.executed_payment #: as !nil
+    order = f.order(:create)
+    payment = f.payment(:create, :executed, order:)
 
-    assert_equal 'Preparing for Shipment', order.state
+    assert_equal 'Preparing for Shipment', order.reload.state
 
     travel_to Time.zone.local(2027, 3, 1, 23, 0) do
       payment.update!(settled_at: Time.current)
-      assert_equal 'Shipped', order.state
+      assert_equal 'Shipped', order.reload.state
 
       travel 1.day - 1.second
       assert_equal 'Shipped', order.state
@@ -40,40 +45,37 @@ class OrderTest < ActiveSupport::TestCase
   end
 
   test 'a cancelled order should stay cancelled and not be paid for' do
-    order = order_with_payments(%w[rejected new])
-    order.update!(cancelled_at: Time.current)
+    order = f.order(:create, cancelled_at: Time.current)
+    f.payment(:create, order:, state: 'rejected')
+    f.payment(:create, order:, state: 'new')
 
-    assert_equal 'Cancelled', order.state
+    assert_equal 'Cancelled', order.reload.state
     assert_not_predicate order, :payable?
     assert_not_predicate order, :retryable?
   end
 
   test 'an order should be payable only when every payment failed' do
-    assert_predicate order_with_payments([]), :payable?
-    assert_predicate order_with_payments(%w[rejected refused]), :payable?
+    order = f.order(:create)
+    assert_predicate order, :payable?
+
+    f.payment(:create, order:, state: 'rejected')
+    f.payment(:create, order:, state: 'refused')
+    assert_predicate order.reload, :payable?
 
     (EspagoClient::Model::Charge::STATES - EspagoClient::Model::Charge::DECLINED_STATES + %w[unconfirmed state_added_later]).each do |state|
-      assert_not_predicate order_with_payments([state]), :payable?, state
+      order = f.payment(:create, state:).order #: as !nil
+
+      assert_not_predicate order.reload, :payable?, state
     end
   end
 
   test 'touching a payment should refresh the order page' do
-    order = order_with_payments(['new'])
+    order = f.order(:create)
+    payment = f.payment(:create, order:, state: 'new')
     order.update_columns(updated_at: 1.day.ago)
 
-    order.payments.sole.update!(state: 'executed')
+    payment.update!(state: 'executed')
 
     assert_operator order.reload.updated_at, :>, 1.minute.ago
-  end
-
-  private
-
-  #: (Array[String]) -> Order
-  def order_with_payments(states)
-    order = f.order(:create)
-    states.each_with_index do |state, index|
-      f.payment(:build, order:, state:, created_at: index.minutes.from_now).save!(validate: false)
-    end
-    order.reload
   end
 end

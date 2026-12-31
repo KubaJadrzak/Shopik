@@ -39,6 +39,17 @@ module FactoryBot::Sorbet
   end
   def order_item(strategy, *args, &block); end
 
+  sig { params(strategy: Symbol, args: T.anything, block: NilClass).returns(Return) }
+  sig do
+    type_parameters(:R)
+      .params(
+        strategy: Symbol,
+        args: T.anything,
+        block: T.proc.params(arg0: Return).returns(T.type_parameter(:R))
+      ).returns(T.type_parameter(:R))
+  end
+  def order_return(strategy, *args, &block); end
+
   sig { params(strategy: Symbol, args: T.anything, block: NilClass).returns(Payment) }
   sig do
     type_parameters(:R)
@@ -60,6 +71,28 @@ module FactoryBot::Sorbet
       ).returns(T.type_parameter(:R))
   end
   def product(strategy, *args, &block); end
+
+  sig { params(strategy: Symbol, args: T.anything, block: NilClass).returns(Request) }
+  sig do
+    type_parameters(:R)
+      .params(
+        strategy: Symbol,
+        args: T.anything,
+        block: T.proc.params(arg0: Request).returns(T.type_parameter(:R))
+      ).returns(T.type_parameter(:R))
+  end
+  def request(strategy, *args, &block); end
+
+  sig { params(strategy: Symbol, args: T.anything, block: NilClass).returns(Response) }
+  sig do
+    type_parameters(:R)
+      .params(
+        strategy: Symbol,
+        args: T.anything,
+        block: T.proc.params(arg0: Response).returns(T.type_parameter(:R))
+      ).returns(T.type_parameter(:R))
+  end
+  def response(strategy, *args, &block); end
 
   sig { params(strategy: Symbol, args: T.anything, block: NilClass).returns(User) }
   sig do

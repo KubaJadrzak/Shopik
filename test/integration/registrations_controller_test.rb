@@ -82,12 +82,14 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     user = f.user(:create, :with_order)
     f.card(:create, user:, espago_client_id: 'cli_1')
     f.card(:create, user:, espago_client_id: 'cli_2')
-    deletions = %w[cli_1 cli_2].map { |id| stub_delete_client(id).to_return(status: 204) }
+    first_deletion = stub_request(:delete, 'https://sandbox.espago.com/api/clients/cli_1').to_return(status: 204)
+    second_deletion = stub_request(:delete, 'https://sandbox.espago.com/api/clients/cli_2').to_return(status: 204)
     sign_in user
 
     delete user_registration_path
 
-    deletions.each { |deletion| assert_requested deletion }
+    assert_requested first_deletion
+    assert_requested second_deletion
     assert_not User.exists?(user.id)
     assert_equal 0, Card.count
   end
@@ -96,8 +98,8 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     user = f.user(:create)
     f.card(:create, user:, espago_client_id: 'cli_1')
     remaining = f.card(:create, user:, espago_client_id: 'cli_2')
-    stub_delete_client('cli_1').to_return(status: 204)
-    stub_delete_client('cli_2').to_timeout
+    stub_request(:delete, 'https://sandbox.espago.com/api/clients/cli_1').to_return(status: 204)
+    stub_request(:delete, 'https://sandbox.espago.com/api/clients/cli_2').to_timeout
     sign_in user
 
     delete user_registration_path
@@ -111,7 +113,8 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     user = f.user(:create)
     payment = f.payment(:create, order: f.order(:create, user:), espago_charge_id: 'pay_1')
     f.payment(:create, :settled, order: f.order(:create, user:), espago_charge_id: 'pay_2')
-    discard = stub_discard('pay_1').to_return(status: 200, body: { id: 'pay_1', state: 'discarded' }.to_json)
+    discard = stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/discard')
+              .to_return(status: 200, body: { id: 'pay_1', state: 'discarded' }.to_json)
     sign_in user
 
     delete user_registration_path
@@ -125,10 +128,10 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     user = f.user(:create)
     f.card(:create, user:, espago_client_id: 'cli_1')
     payment = f.payment(:create, order: f.order(:create, user:), state: 'tds2_challenge', espago_charge_id: 'pay_1')
-    stub_discard('pay_1').to_return(status: 422)
+    stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/discard').to_return(status: 422)
     stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
       .to_return(status: 200, body: { id: 'pay_1', state: 'tds2_challenge' }.to_json)
-    delete_client = stub_delete_client('cli_1')
+    delete_client = stub_request(:delete, 'https://sandbox.espago.com/api/clients/cli_1')
     sign_in user
 
     delete user_registration_path
@@ -145,7 +148,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     preparing = f.payment(:create, :executed, order: f.order(:create, user:)).order #: as !nil
     shipped = f.payment(:create, :executed, order: f.order(:create, user:), settled_at: Time.current).order #: as !nil
     refunding = f.payment(:create, :settled, order: f.order(:create, user:)).order #: as !nil
-    refunding.returns.create!(amount: 10.00, state: 'unconfirmed', order_items: refunding.order_items)
+    f.order_return(:create, order: refunding, state: 'unconfirmed')
     sign_in user
 
     [preparing, shipped, refunding].each do |order|
@@ -159,17 +162,5 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
 
     delete user_registration_path
     assert_not User.exists?(user.id)
-  end
-
-  private
-
-  #: (String) -> WebMock::RequestStub
-  def stub_discard(id)
-    stub_request(:post, "https://sandbox.espago.com/api/charges/#{id}/discard")
-  end
-
-  #: (String) -> WebMock::RequestStub
-  def stub_delete_client(id)
-    stub_request(:delete, "https://sandbox.espago.com/api/clients/#{id}")
   end
 end

@@ -8,12 +8,12 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
   setup do
-    sign_in user
+    @user = f.user(:create) #: User
+    sign_in @user
   end
 
   test 'DELETE should delete Espago Client and delete Card' do
-    card = f.card(:create, user: user, espago_client_id: 'cli_a34pqoBJZ1WAhoCB')
-    user.save
+    card = f.card(:create, user: @user, espago_client_id: 'cli_a34pqoBJZ1WAhoCB')
 
     assert_difference -> { Card.count }, -1 do
       VCR.use_cassette('DELETE should delete Espago Client and delete Card') do
@@ -27,7 +27,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'DELETE should delete the card when Espago no longer has its client' do
-    card = f.card(:create, user: user, espago_client_id: 'cli_1')
+    card = f.card(:create, user: @user, espago_client_id: 'cli_1')
     stub_request(:delete, 'https://sandbox.espago.com/api/clients/cli_1').to_return(status: 404)
 
     assert_difference -> { Card.count }, -1 do
@@ -39,7 +39,7 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'DELETE should keep the card when Espago does not answer' do
-    card = f.card(:create, user: user, espago_client_id: 'cli_1')
+    card = f.card(:create, user: @user, espago_client_id: 'cli_1')
     stub_request(:delete, 'https://sandbox.espago.com/api/clients/cli_1').to_timeout
 
     assert_no_difference -> { Card.count } do
@@ -63,18 +63,18 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'SHOW should show the card to its owner' do
-    get card_path(f.card(:create, user: user))
+    get card_path(f.card(:create, user: @user))
 
     assert_response :success
   end
 
   test 'SHOW should say when the card expires and whether it has' do
-    get card_path(f.card(:create, user:, year: 2030, month: 4))
+    get card_path(f.card(:create, user: @user, year: 2030, month: 4))
 
     assert_select '.col', text: 'Expires: 04/2030', count: 1
     assert_select '.badge', text: 'Valid', count: 1
 
-    get card_path(f.card(:create, user:, year: 1.month.ago.year, month: 1.month.ago.month))
+    get card_path(f.card(:create, user: @user, year: 1.month.ago.year, month: 1.month.ago.month))
 
     assert_select '.badge', text: 'Expired', count: 1
   end
@@ -87,18 +87,11 @@ class CardsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'SHOW should redirect to sign in when signed out' do
-    card = f.card(:create, user: user)
-    sign_out user
+    card = f.card(:create, user: @user)
+    sign_out @user
 
     get card_path(card)
 
     assert_redirected_to new_user_session_path
-  end
-
-  private
-
-  #: -> User
-  def user
-    @user ||= f.user(:create) #: User?
   end
 end
