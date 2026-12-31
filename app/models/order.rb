@@ -93,22 +93,13 @@ class Order < PublicIdRecord
   end
 
   #: -> bool
-  def accepts_payment?
-    cancelled_at.nil? && payments.all?(&:failed?)
-  end
+  def accepts_payment? = !cancelled? && payments.all?(&:failed?)
 
   #: -> bool
-  def payable?
-    cancelled_at.nil? && payments.none?(&:successful?)
-  end
+  def payable? = !cancelled? && payments.none?(&:successful?)
 
   #: -> bool
-  def cancellable?
-    payment = executed_payment
-    if payment then payment.reversable?
-    else cancelled_at.nil? && payments.none?(&:successful?)
-    end
-  end
+  def cancellable? = payable? || payments.any?(&:reversable?)
 
   #: -> bool
   def returnable?
