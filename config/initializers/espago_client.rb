@@ -13,6 +13,9 @@ module Shopik
       ) #: EspagoClient::Env?
     end
 
+    #: -> String
+    def espago_public_key = Rails.application.credentials.dig(:espago, :public_key)
+
     # Espago's docs name only the address of the sandbox, so any other one counts as live.
     #: -> bool
     def espago_live? = URI(ENV.fetch('ESPAGO_BASE_URL')).host != 'sandbox.espago.com'

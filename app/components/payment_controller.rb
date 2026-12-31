@@ -11,18 +11,13 @@ module Components
     end
     targets :form, :formBtn, :integration, :saveCard
 
-    #: (public_key: String) -> void
-    def initialize(public_key:)
-      @public_key = public_key
-    end
-
     # @override
     #: ?{ -> void } -> void
     def view_template(&)
       div(
         data:  {
           controller: self.class.controller_name,
-          self.class.value_key(:public_key) => @public_key,
+          self.class.value_key(:public_key) => Shopik.espago_public_key,
           self.class.value_key(:live)       => Shopik.espago_live?.to_s,
         },
         class: 'container',

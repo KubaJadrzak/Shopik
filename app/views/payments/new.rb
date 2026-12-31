@@ -7,16 +7,15 @@ class Views::Payments::New < Views::Base
   PaymentController = Components::PaymentController
   ESPAGO_FORMS = [Integration::SecureWebPage.new, Integration::Iframe3.new, Integration::Iframe.new].freeze #: Array[Integration::Base]
 
-  #: (order: ::Order, cards: Enumerable[::Card], public_key: String) -> void
-  def initialize(order:, cards:, public_key:)
+  #: (order: ::Order, cards: Enumerable[::Card]) -> void
+  def initialize(order:, cards:)
     @order = order
     @cards = cards
-    @public_key = public_key
   end
 
   #: -> void
   def view_template
-    render PaymentController.new(public_key: @public_key) do
+    render PaymentController.new do
       div(class: 'card p-4') do
         h5(class: 'mb-4 text-center') { 'Order Summary' }
         render Components::OrderItemsTable.new(order: @order)

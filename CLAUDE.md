@@ -140,5 +140,5 @@ Controllers raise domain errors by calling helpers from `app/controllers/concern
 - **Rails credentials** (`bin/rails credentials:edit`), keys under `espago:`:
   - `app_id` and `password`: API Basic Auth
   - `login_basic_auth` and `password_basic_auth`: webhook auth
-  - `public_key`: Espago public key, rendered into the payment pages
+  - `public_key`: Espago public key, rendered into the payment pages (`Shopik.espago_public_key`)
 - **CI:** needs the `RAILS_MASTER_KEY` secret, matching `config/master.key`. After re-keying the credentials, update it with `gh secret set RAILS_MASTER_KEY < config/master.key`.

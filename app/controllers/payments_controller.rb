@@ -11,7 +11,7 @@ class PaymentsController < ApplicationController
     order = find_order(params[:order_number])
     return redirect_order_with_payment(order) unless order.accepts_payment?
 
-    render Views::Payments::New.new(order:, cards: current_user.cards.unexpired, public_key: espago_public_key)
+    render Views::Payments::New.new(order:, cards: current_user.cards.unexpired)
   end
 
   #: -> void
@@ -21,7 +21,7 @@ class PaymentsController < ApplicationController
 
   #: -> void
   def iframe3
-    render Views::Payments::Iframe3.new(payment: find_payment, public_key: espago_public_key)
+    render Views::Payments::Iframe3.new(payment: find_payment)
   end
 
   #: -> void
@@ -128,10 +128,5 @@ class PaymentsController < ApplicationController
     else
       { alert: 'Payment is being processed!' }
     end
-  end
-
-  #: -> String
-  def espago_public_key
-    Rails.application.credentials.dig(:espago, :public_key)
   end
 end
