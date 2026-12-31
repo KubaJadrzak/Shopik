@@ -7,7 +7,7 @@ class PaymentsController < ApplicationController
   #: -> void
   def new
     order = find_order(params[:order_number])
-    return redirect_order_with_payment(order) unless order.accepts_payment?
+    return payment_not_accepted(order) unless order.accepts_payment?
 
     render Views::Payments::New.new(order:, cards: current_user.cards.unexpired)
   end
@@ -28,12 +28,12 @@ class PaymentsController < ApplicationController
     raise PaymentError unless form.valid?
 
     order = find_order(form.order_number)
-    return redirect_order_with_payment(order) unless order.accepts_payment?
+    return payment_not_accepted(order) unless order.accepts_payment?
 
     integration = Integration.from_param(form.integration.to_s) || raise(PaymentError)
     payment_means = integration.payment_means(order, form)
     payment = order.start_payment(integration, card: integration.saved_card(order, form), save_card: form.save_card)
-    return redirect_order_with_payment(order) unless payment
+    return payment_not_accepted(order) unless payment
 
     response = ::Processor::Charge::Create.new(payment, payment_means:).process
     return redirect_to iframe3_payment_path(payment) if iframe3_started?(payment, response)
@@ -69,8 +69,8 @@ class PaymentsController < ApplicationController
   end
 
   #: (::Order) -> void
-  def redirect_order_with_payment(order)
-    redirect_to order_path(order), alert: 'This order already has a payment!'
+  def payment_not_accepted(order)
+    redirect_to order_path(order), alert: order.cancelled? ? 'This order was cancelled!' : 'This order already has a payment!'
   end
 
   # An iFrame 3.0 charge starts in state new with a payment token, and the customer then pays on Shopik's iframe3 page.

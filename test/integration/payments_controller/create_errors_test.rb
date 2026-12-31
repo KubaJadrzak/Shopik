@@ -68,6 +68,18 @@ module PaymentsControllerTest
       assert_not_requested charge
     end
 
+    test 'CREATE should not pay for an order that was cancelled in the meantime' do
+      @order.update!(cancelled_at: Time.current)
+      charge = stub_request(:post, 'https://sandbox.espago.com/api/charges')
+
+      post payments_path, params: { order_number: @order.public_id, integration: 'iframe', card_token: 'cc_1' }
+
+      assert_redirected_to order_path(@order)
+      assert_equal 'This order was cancelled!', flash[:alert]
+      assert_equal 0, @order.payments.count
+      assert_not_requested charge
+    end
+
     test 'CREATE should not charge a card of another user' do
       card = f.card(:create, espago_client_id: 'cli_another_user')
       charge = stub_request(:post, 'https://sandbox.espago.com/api/charges')

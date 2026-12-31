@@ -93,5 +93,14 @@ module PaymentsControllerTest
         assert_equal 'This order already has a payment!', flash[:alert]
       end
     end
+
+    test 'NEW should go to the order when it was cancelled' do
+      @order.update!(cancelled_at: Time.current)
+
+      get new_payment_path(order_number: @order.public_id)
+
+      assert_redirected_to order_path(@order)
+      assert_equal 'This order was cancelled!', flash[:alert]
+    end
   end
 end
