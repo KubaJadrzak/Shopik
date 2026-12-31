@@ -136,7 +136,7 @@ Controllers raise domain errors by calling helpers from `app/controllers/concern
 
 ## Configuration
 
-- **Environment** (dotenv, in `.env` and `.env.test`): `APP_HOST_URL`, `ESPAGO_BASE_URL`, and optionally `REDIS_URL`.
+- **Environment** (dotenv, in `.env` and `.env.test`): `APP_HOST_URL`, `ESPAGO_BASE_URL`, and optionally `REDIS_URL`. `ESPAGO_BASE_URL` decides between Espago's sandbox and live for the requests and, through `Shopik.espago_live?`, for the scripts of the iFrame and iFrame 3.0.
 - **Rails credentials** (`bin/rails credentials:edit`), keys under `espago:`:
   - `app_id` and `password`: API Basic Auth
   - `login_basic_auth` and `password_basic_auth`: webhook auth

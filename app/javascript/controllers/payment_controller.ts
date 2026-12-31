@@ -1,6 +1,6 @@
 import type { ActionEvent } from '@hotwired/stimulus'
 import { must } from '../utils/misc'
-import { loadScript } from '../utils/requests'
+import { loadEspagoMain, loadScript } from '../utils/requests'
 import { application } from './application'
 import { TypedController } from './typed_controller'
 
@@ -13,20 +13,17 @@ class PaymentController extends TypedController<
     saveCard: HTMLInputElement,
   }
 >() {
-  static values = { publicKey: String }
+  static values = { publicKey: String, live: Boolean }
   static targets = ['form', 'formBtn', 'integration', 'saveCard']
 
   declare readonly publicKeyValue: string
+  declare readonly liveValue: boolean
 
   connect() {
-    this.loadEspagoMain()
+    loadEspagoMain()
       .then(() => this.loadIframe())
       .then(() => this.updateSaveCard())
       .catch(error => console.error('Error:', error))
-  }
-
-  loadEspagoMain() {
-    return loadScript('https://js.espago.com/espago-1.3.js')
   }
 
   loadIframe() {
@@ -34,7 +31,7 @@ class PaymentController extends TypedController<
       'async': 'true',
       'data-id': 'EspagoFrameScript',
       'data-key': this.publicKeyValue,
-      'data-live': 'false',
+      'data-live': String(this.liveValue),
       'data-button': 'Pay',
     })
   }

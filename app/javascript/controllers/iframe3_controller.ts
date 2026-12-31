@@ -1,27 +1,25 @@
 import { Controller } from '@hotwired/stimulus'
-import { loadScript } from '../utils/requests'
+import { loadEspagoMain, loadScript } from '../utils/requests'
 import { application } from './application'
 
 class Iframe3Controller extends Controller<HTMLElement> {
   static values = {
     publicKey: String,
+    live: Boolean,
     espagoPaymentToken: String,
     espagoChargeId: String,
   }
 
   declare readonly publicKeyValue: string
+  declare readonly liveValue: boolean
   declare readonly espagoPaymentTokenValue: string
   declare readonly espagoChargeIdValue: string
 
   connect() {
-    this.loadEspagoMain()
+    loadEspagoMain()
       .then(() => this.loadIframe3())
       .then(() => this.showIframe3())
       .catch(error => console.error('Error:', error))
-  }
-
-  loadEspagoMain() {
-    return loadScript('https://js.espago.com/espago-1.3.js')
   }
 
   loadIframe3() {
@@ -31,7 +29,7 @@ class Iframe3Controller extends Controller<HTMLElement> {
   async showIframe3() {
     const espagoFrame = new EspagoFrame({
       key: this.publicKeyValue,
-      env: 'sandbox',
+      env: this.liveValue ? 'production' : 'sandbox',
       payment: this.espagoChargeIdValue,
       token: this.espagoPaymentTokenValue,
     })

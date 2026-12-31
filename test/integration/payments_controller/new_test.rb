@@ -28,6 +28,20 @@ module PaymentsControllerTest
       assert_select '#espago_form input[type=checkbox][name=save_card][value=true]', count: 1
     end
 
+    test 'NEW should run the scripts of Espago against the environment that ESPAGO_BASE_URL names' do
+      base_url = ENV.fetch('ESPAGO_BASE_URL')
+
+      { 'https://sandbox.espago.com' => 'false', 'https://live.example.com' => 'true' }.each do |url, live|
+        ENV['ESPAGO_BASE_URL'] = url
+
+        get new_payment_path(order_number: @order.public_id)
+
+        assert_select '[data-controller=payment][data-payment-live-value=?]', live, count: 1
+      end
+    ensure
+      ENV['ESPAGO_BASE_URL'] = base_url
+    end
+
     test 'NEW should show equal order items as one line with their count' do
       hat = f.product(:create, title: 'Hat')
       f.order_item(:create, order: @order, product: hat, price: 5.00)

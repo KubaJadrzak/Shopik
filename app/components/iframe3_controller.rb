@@ -20,6 +20,7 @@ module Components
         data:  {
           controller: self.class.controller_name,
           self.class.value_key(:public_key)           => @public_key,
+          self.class.value_key(:live)                 => Shopik.espago_live?.to_s,
           self.class.value_key(:espago_charge_id)    => @espago_charge_id.to_s,
           self.class.value_key(:espago_payment_token) => @espago_payment_token.to_s,
         },

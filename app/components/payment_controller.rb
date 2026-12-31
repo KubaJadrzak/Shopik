@@ -23,6 +23,7 @@ module Components
         data:  {
           controller: self.class.controller_name,
           self.class.value_key(:public_key) => @public_key,
+          self.class.value_key(:live)       => Shopik.espago_live?.to_s,
         },
         class: 'container',
         style: 'max-width: 480px',

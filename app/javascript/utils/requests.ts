@@ -16,3 +16,7 @@ export function loadScript(src: string, attrs: Record<string, string> = {}): Pro
     document.body.appendChild(script)
   })
 }
+
+export function loadEspagoMain(): Promise<void> {
+  return loadScript('https://js.espago.com/espago-1.3.js')
+}

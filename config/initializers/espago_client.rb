@@ -12,5 +12,9 @@ module Shopik
         password: Rails.application.credentials.dig(:espago, :password),
       ) #: EspagoClient::Env?
     end
+
+    # Espago's docs name only the address of the sandbox, so any other one counts as live.
+    #: -> bool
+    def espago_live? = URI(ENV.fetch('ESPAGO_BASE_URL')).host != 'sandbox.espago.com'
   end
 end
