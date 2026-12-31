@@ -3,12 +3,12 @@
 
 require 'test_helper'
 
-class UpdatePaymentStatusJobTest < ActiveJob::TestCase
+class CheckPaymentsAndRefundsJobTest < ActiveJob::TestCase
   test 'update payment status of payment with awaiting state' do
     payment = f.payment(:create, state: 'new', espago_charge_id: 'pay_9d0vezjGTyA9iUYd')
 
     VCR.use_cassette('update payment status of payment with awaiting state') do
-      UpdatePaymentStatusJob.perform_now
+      CheckPaymentsAndRefundsJob.perform_now
     end
 
     assert_equal 'executed', payment.reload.state
@@ -22,7 +22,7 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
       .to_return(status: 200, body: { id: 'pay_1', state: 'executed' }.to_json)
 
-    UpdatePaymentStatusJob.perform_now
+    CheckPaymentsAndRefundsJob.perform_now
 
     assert_equal 'new', broken.reload.state
     assert_equal 'executed', payment.reload.state
@@ -33,7 +33,7 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     stub_request(:get, "https://sandbox.espago.com/api/charges/external_id/#{payment.public_id}")
       .to_return(status: 200, body: { id: 'pay_1', state: 'rejected' }.to_json)
 
-    UpdatePaymentStatusJob.perform_now
+    CheckPaymentsAndRefundsJob.perform_now
 
     assert_equal 'rejected', payment.reload.state
     assert_equal 'pay_1', payment.espago_charge_id
@@ -45,7 +45,7 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     stub_request(:get, "https://sandbox.espago.com/api/charges/external_id/#{recent.public_id}").to_return(status: 404)
     stub_request(:get, "https://sandbox.espago.com/api/charges/external_id/#{old.public_id}").to_return(status: 404)
 
-    UpdatePaymentStatusJob.perform_now
+    CheckPaymentsAndRefundsJob.perform_now
 
     assert_equal 'unconfirmed', recent.reload.state
     assert_equal 'refused', old.reload.state
@@ -58,7 +58,7 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
       { status: 404 }
     end
 
-    UpdatePaymentStatusJob.perform_now
+    CheckPaymentsAndRefundsJob.perform_now
 
     assert_equal 'executed', payment.reload.state
   end
@@ -67,7 +67,7 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     payment = f.payment(:create, state: 'unconfirmed', integration: 'iframe', created_at: 1.day.ago)
     stub_request(:get, "https://sandbox.espago.com/api/charges/external_id/#{payment.public_id}").to_timeout
 
-    UpdatePaymentStatusJob.perform_now
+    CheckPaymentsAndRefundsJob.perform_now
 
     assert_equal 'unconfirmed', payment.reload.state
   end
@@ -76,7 +76,7 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     recent = f.payment(:create, state: 'new', created_at: 4.minutes.ago)
     old = f.payment(:create, state: 'new', created_at: 6.minutes.ago)
 
-    UpdatePaymentStatusJob.perform_now
+    CheckPaymentsAndRefundsJob.perform_now
 
     assert_equal 'new', recent.reload.state
     assert_equal 'refused', old.reload.state
@@ -87,7 +87,7 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
       .to_return(status: 200, body: { id: 'pay_1', state: 'executed', reversable: true }.to_json)
 
-    UpdatePaymentStatusJob.perform_now
+    CheckPaymentsAndRefundsJob.perform_now
 
     assert_not_predicate payment.reload, :settled?
 
@@ -95,7 +95,7 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     check = stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
             .to_return(status: 200, body: { id: 'pay_1', state: 'executed' }.to_json)
     2.times do
-      UpdatePaymentStatusJob.perform_now
+      CheckPaymentsAndRefundsJob.perform_now
       travel 5.minutes
     end
 
@@ -107,7 +107,7 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     f.payment(:create, :settled, espago_charge_id: 'pay_1')
     %w[reversed refunded rejected refused].each { |state| f.payment(:create, state:, espago_charge_id: 'pay_1') }
 
-    UpdatePaymentStatusJob.perform_now
+    CheckPaymentsAndRefundsJob.perform_now
 
     assert_equal 0, ::Request.count
   end
@@ -118,7 +118,7 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     stub_request(:get, "https://sandbox.espago.com/api/charges/pay_1/refunds/external_id/#{order_return.public_id}")
       .to_return(status: 200, body: { id: 'rfd_1', state: 'executed' }.to_json)
 
-    UpdatePaymentStatusJob.perform_now
+    CheckPaymentsAndRefundsJob.perform_now
 
     assert_equal 'executed', order_return.reload.refund_state
     assert_equal 'rfd_1', order_return.espago_refund_id
@@ -133,7 +133,7 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     stub_request(:get, "https://sandbox.espago.com/api/charges/pay_1/refunds/external_id/#{recent.public_id}").to_return(status: 404)
     stub_request(:get, "https://sandbox.espago.com/api/charges/pay_2/refunds/external_id/#{old.public_id}").to_return(status: 404)
 
-    UpdatePaymentStatusJob.perform_now
+    CheckPaymentsAndRefundsJob.perform_now
 
     assert_equal 'unconfirmed', recent.reload.refund_state
     assert_equal 'refused', old.reload.refund_state
@@ -144,7 +144,7 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     f.payment(:create, :settled, order: order_return.order, espago_charge_id: 'pay_1')
     stub_request(:get, "https://sandbox.espago.com/api/charges/pay_1/refunds/external_id/#{order_return.public_id}").to_timeout
 
-    UpdatePaymentStatusJob.perform_now
+    CheckPaymentsAndRefundsJob.perform_now
 
     assert_equal 'unconfirmed', order_return.reload.refund_state
   end
@@ -154,7 +154,7 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
     f.payment(:create, :settled, order:, espago_charge_id: 'pay_1')
     %w[executed rejected failed refused].each { |refund_state| f.order_return(:create, order:, refund_state:) }
 
-    UpdatePaymentStatusJob.perform_now
+    CheckPaymentsAndRefundsJob.perform_now
 
     assert_equal 0, ::Request.count
   end

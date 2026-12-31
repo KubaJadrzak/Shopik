@@ -1,7 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-class UpdatePaymentStatusJob < ApplicationJob
+class CheckPaymentsAndRefundsJob < ApplicationJob
   queue_as :default
 
   #: -> void

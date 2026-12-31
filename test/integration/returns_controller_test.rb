@@ -105,7 +105,7 @@ class ReturnsControllerTest < ActionDispatch::IntegrationTest
     f.payment(:create, :settled, order: @order, espago_charge_id: 'pay_1')
     stub_request(:get, %r{/api/charges/pay_1/refunds/external_id/ret_}).to_return(status: 200, body: { id: 'rfd_1', state: 'executed' }.to_json)
     stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund').to_return do
-      UpdatePaymentStatusJob.perform_now
+      CheckPaymentsAndRefundsJob.perform_now
       raise Net::ReadTimeout
     end
 
