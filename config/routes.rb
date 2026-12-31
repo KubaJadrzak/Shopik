@@ -22,29 +22,21 @@ Rails.application.routes.draw do
   resources :orders, param: :public_id, only: %i[create show] do
     member do
       post :retry_payment
-      get  :cancel
-      get  :return
     end
+
+    resource :cancellation, only: :create
+    resources :returns, only: %i[new create]
   end
 
   resources :cards, param: :public_id, only: %i[show destroy]
 
-  get 'account', to: 'users#account', as: 'account'
-  get '/account/orders', to: 'users#account', defaults: { section: 'orders' }, as: 'account_orders'
-  get '/account/cards', to: 'users#account', defaults: { section: 'cards' }, as: 'account_cards'
+  get 'account', to: 'users#orders', as: 'account'
+  get 'account/cards', to: 'users#cards', as: 'account_cards'
 
-  resources :payments, param: :public_id,  only: %i[new create show] do
+  resources :payments, param: :public_id, only: %i[new create show] do
     member do
-      post :reverse
-      post :refund
-      get :success
-      get :pending
-      get :rejected
       get :iframe3
-    end
-
-    collection do
-      post :iframe3_callback
+      get :finish
     end
   end
 
@@ -58,12 +50,4 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
-
-  if Rails.env.test? || Rails.env.development?
-    devise_scope :user do
-      post '/sign_in_before_test', to: 'users/sessions#sign_in_before_test'
-    end
-  end
-
-  match '*unmatched', to: 'application#raise_not_found', via: :all
 end

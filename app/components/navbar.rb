@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# Top navigation with links to the shop, the cart and the account.
 class Components::Navbar < Components::Base
   #: (user: User?) -> void
   def initialize(user:)

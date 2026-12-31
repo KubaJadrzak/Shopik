@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# A simulated "Buy with Apple Pay" button that looks like the one Apple Pay JS renders.
 class Components::ApplePayButton < Components::Base
   #: -> void
   def view_template

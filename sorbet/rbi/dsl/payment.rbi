@@ -22,10 +22,7 @@ class Payment
     def cofs; end
 
     sig { returns(T::Hash[T.any(String, Symbol), Integer]) }
-    def espago_channels; end
-
-    sig { returns(T::Hash[T.any(String, Symbol), Integer]) }
-    def kinds; end
+    def integrations; end
 
     sig { params(attributes: T.untyped, block: T.nilable(T.proc.params(object: ::Payment).void)).returns(::Payment) }
     def new(attributes = nil, &block); end
@@ -381,30 +378,6 @@ class Payment
     def apple_pay?; end
 
     sig { void }
-    def cit!; end
-
-    sig { returns(T::Boolean) }
-    def cit?; end
-
-    sig { void }
-    def elavon_apple_pay!; end
-
-    sig { returns(T::Boolean) }
-    def elavon_apple_pay?; end
-
-    sig { void }
-    def elavon_cc!; end
-
-    sig { returns(T::Boolean) }
-    def elavon_cc?; end
-
-    sig { void }
-    def elavon_google_pay!; end
-
-    sig { returns(T::Boolean) }
-    def elavon_google_pay?; end
-
-    sig { void }
     def google_pay!; end
 
     sig { returns(T::Boolean) }
@@ -423,10 +396,10 @@ class Payment
     def iframe?; end
 
     sig { void }
-    def sale!; end
+    def saved_card!; end
 
     sig { returns(T::Boolean) }
-    def sale?; end
+    def saved_card?; end
 
     sig { void }
     def secure_web_page!; end
@@ -542,9 +515,6 @@ class Payment
     def arel_columns(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
-    def cit(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def create_with(*args, &blk); end
 
     sig { params(value: T::Boolean).returns(PrivateAssociationRelation) }
@@ -552,15 +522,6 @@ class Payment
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def eager_load(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
-    def elavon_apple_pay(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
-    def elavon_cc(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
-    def elavon_google_pay(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def except(*args, &blk); end
@@ -626,18 +587,6 @@ class Payment
     def not_apple_pay(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
-    def not_cit(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
-    def not_elavon_apple_pay(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
-    def not_elavon_cc(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
-    def not_elavon_google_pay(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def not_google_pay(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
@@ -647,7 +596,7 @@ class Payment
     def not_iframe3(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
-    def not_sale(*args, &blk); end
+    def not_saved_card(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def not_secure_web_page(*args, &blk); end
@@ -698,7 +647,7 @@ class Payment
     def rewhere(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
-    def sale(*args, &blk); end
+    def saved_card(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def secure_web_page(*args, &blk); end
@@ -718,6 +667,9 @@ class Payment
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def structurally_compatible?(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
+    def successful(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateAssociationRelation) }
     def unfinished(*args, &blk); end
@@ -1067,55 +1019,6 @@ class Payment
     def currency_will_change!; end
 
     sig { returns(T.nilable(::String)) }
-    def espago_channel; end
-
-    sig do
-      params(
-        value: T.nilable(T.any(::String, ::Symbol, ::Integer))
-      ).returns(T.nilable(T.any(::String, ::Symbol, ::Integer)))
-    end
-    def espago_channel=(value); end
-
-    sig { returns(T::Boolean) }
-    def espago_channel?; end
-
-    sig { returns(T.nilable(::String)) }
-    def espago_channel_before_last_save; end
-
-    sig { returns(T.untyped) }
-    def espago_channel_before_type_cast; end
-
-    sig { returns(T::Boolean) }
-    def espago_channel_came_from_user?; end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def espago_channel_change; end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def espago_channel_change_to_be_saved; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def espago_channel_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def espago_channel_in_database; end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def espago_channel_previous_change; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def espago_channel_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def espago_channel_previously_was; end
-
-    sig { returns(T.nilable(::String)) }
-    def espago_channel_was; end
-
-    sig { void }
-    def espago_channel_will_change!; end
-
-    sig { returns(T.nilable(::String)) }
     def espago_charge_id; end
 
     sig { params(value: T.nilable(::String)).returns(T.nilable(::String)) }
@@ -1340,6 +1243,51 @@ class Payment
     sig { void }
     def id_will_change!; end
 
+    sig { returns(::String) }
+    def integration; end
+
+    sig { params(value: T.any(::String, ::Symbol, ::Integer)).returns(T.any(::String, ::Symbol, ::Integer)) }
+    def integration=(value); end
+
+    sig { returns(T::Boolean) }
+    def integration?; end
+
+    sig { returns(T.nilable(::String)) }
+    def integration_before_last_save; end
+
+    sig { returns(T.untyped) }
+    def integration_before_type_cast; end
+
+    sig { returns(T::Boolean) }
+    def integration_came_from_user?; end
+
+    sig { returns(T.nilable([::String, ::String])) }
+    def integration_change; end
+
+    sig { returns(T.nilable([::String, ::String])) }
+    def integration_change_to_be_saved; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def integration_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def integration_in_database; end
+
+    sig { returns(T.nilable([::String, ::String])) }
+    def integration_previous_change; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def integration_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { returns(T.nilable(::String)) }
+    def integration_previously_was; end
+
+    sig { returns(T.nilable(::String)) }
+    def integration_was; end
+
+    sig { void }
+    def integration_will_change!; end
+
     sig { returns(T.nilable(::String)) }
     def issuer_response_code; end
 
@@ -1384,51 +1332,6 @@ class Payment
 
     sig { void }
     def issuer_response_code_will_change!; end
-
-    sig { returns(::String) }
-    def kind; end
-
-    sig { params(value: T.any(::String, ::Symbol, ::Integer)).returns(T.any(::String, ::Symbol, ::Integer)) }
-    def kind=(value); end
-
-    sig { returns(T::Boolean) }
-    def kind?; end
-
-    sig { returns(T.nilable(::String)) }
-    def kind_before_last_save; end
-
-    sig { returns(T.untyped) }
-    def kind_before_type_cast; end
-
-    sig { returns(T::Boolean) }
-    def kind_came_from_user?; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def kind_change; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def kind_change_to_be_saved; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def kind_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def kind_in_database; end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def kind_previous_change; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def kind_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def kind_previously_was; end
-
-    sig { returns(T.nilable(::String)) }
-    def kind_was; end
-
-    sig { void }
-    def kind_will_change!; end
 
     sig { returns(::Integer) }
     def order_id; end
@@ -1476,54 +1379,13 @@ class Payment
     def order_id_will_change!; end
 
     sig { returns(T.nilable(::String)) }
-    def payment_means; end
-
-    sig { params(value: T.nilable(::String)).returns(T.nilable(::String)) }
-    def payment_means=(value); end
-
-    sig { returns(T::Boolean) }
-    def payment_means?; end
-
-    sig { returns(T.nilable(::String)) }
-    def payment_means_before_last_save; end
-
-    sig { returns(T.untyped) }
-    def payment_means_before_type_cast; end
-
-    sig { returns(T::Boolean) }
-    def payment_means_came_from_user?; end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def payment_means_change; end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def payment_means_change_to_be_saved; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def payment_means_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def payment_means_in_database; end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def payment_means_previous_change; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def payment_means_previously_changed?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable(::String)) }
-    def payment_means_previously_was; end
-
-    sig { returns(T.nilable(::String)) }
-    def payment_means_was; end
-
-    sig { void }
-    def payment_means_will_change!; end
-
-    sig { returns(::String) }
     def payment_method; end
 
-    sig { params(value: T.any(::String, ::Symbol, ::Integer)).returns(T.any(::String, ::Symbol, ::Integer)) }
+    sig do
+      params(
+        value: T.nilable(T.any(::String, ::Symbol, ::Integer))
+      ).returns(T.nilable(T.any(::String, ::Symbol, ::Integer)))
+    end
     def payment_method=(value); end
 
     sig { returns(T::Boolean) }
@@ -1538,10 +1400,10 @@ class Payment
     sig { returns(T::Boolean) }
     def payment_method_came_from_user?; end
 
-    sig { returns(T.nilable([::String, ::String])) }
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
     def payment_method_change; end
 
-    sig { returns(T.nilable([::String, ::String])) }
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
     def payment_method_change_to_be_saved; end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
@@ -1550,7 +1412,7 @@ class Payment
     sig { returns(T.nilable(::String)) }
     def payment_method_in_database; end
 
-    sig { returns(T.nilable([::String, ::String])) }
+    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
     def payment_method_previous_change; end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
@@ -1677,9 +1539,6 @@ class Payment
     def restore_currency!; end
 
     sig { void }
-    def restore_espago_channel!; end
-
-    sig { void }
     def restore_espago_charge_id!; end
 
     sig { void }
@@ -1695,16 +1554,13 @@ class Payment
     def restore_id_value!; end
 
     sig { void }
+    def restore_integration!; end
+
+    sig { void }
     def restore_issuer_response_code!; end
 
     sig { void }
-    def restore_kind!; end
-
-    sig { void }
     def restore_order_id!; end
-
-    sig { void }
-    def restore_payment_means!; end
 
     sig { void }
     def restore_payment_method!; end
@@ -1770,12 +1626,6 @@ class Payment
     def saved_change_to_currency?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def saved_change_to_espago_channel; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def saved_change_to_espago_channel?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
     def saved_change_to_espago_charge_id; end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
@@ -1805,17 +1655,17 @@ class Payment
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def saved_change_to_id_value?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
+    sig { returns(T.nilable([::String, ::String])) }
+    def saved_change_to_integration; end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def saved_change_to_integration?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
     sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
     def saved_change_to_issuer_response_code; end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def saved_change_to_issuer_response_code?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable([::String, ::String])) }
-    def saved_change_to_kind; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def saved_change_to_kind?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { returns(T.nilable([::Integer, ::Integer])) }
     def saved_change_to_order_id; end
@@ -1824,12 +1674,6 @@ class Payment
     def saved_change_to_order_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { returns(T.nilable([T.nilable(::String), T.nilable(::String)])) }
-    def saved_change_to_payment_means; end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def saved_change_to_payment_means?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { returns(T.nilable([::String, ::String])) }
     def saved_change_to_payment_method; end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
@@ -2073,9 +1917,6 @@ class Payment
     def will_save_change_to_currency?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def will_save_change_to_espago_channel?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_espago_charge_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
@@ -2091,16 +1932,13 @@ class Payment
     def will_save_change_to_id_value?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
+    def will_save_change_to_integration?(from: T.unsafe(nil), to: T.unsafe(nil)); end
+
+    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_issuer_response_code?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def will_save_change_to_kind?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_order_id?(from: T.unsafe(nil), to: T.unsafe(nil)); end
-
-    sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
-    def will_save_change_to_payment_means?(from: T.unsafe(nil), to: T.unsafe(nil)); end
 
     sig { params(from: T.untyped, to: T.untyped).returns(T::Boolean) }
     def will_save_change_to_payment_method?(from: T.unsafe(nil), to: T.unsafe(nil)); end
@@ -2141,9 +1979,6 @@ class Payment
     def arel_columns(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
-    def cit(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def create_with(*args, &blk); end
 
     sig { params(value: T::Boolean).returns(PrivateRelation) }
@@ -2151,15 +1986,6 @@ class Payment
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def eager_load(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
-    def elavon_apple_pay(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
-    def elavon_cc(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
-    def elavon_google_pay(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def except(*args, &blk); end
@@ -2225,18 +2051,6 @@ class Payment
     def not_apple_pay(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
-    def not_cit(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
-    def not_elavon_apple_pay(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
-    def not_elavon_cc(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
-    def not_elavon_google_pay(*args, &blk); end
-
-    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def not_google_pay(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
@@ -2246,7 +2060,7 @@ class Payment
     def not_iframe3(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
-    def not_sale(*args, &blk); end
+    def not_saved_card(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def not_secure_web_page(*args, &blk); end
@@ -2297,7 +2111,7 @@ class Payment
     def rewhere(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
-    def sale(*args, &blk); end
+    def saved_card(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def secure_web_page(*args, &blk); end
@@ -2317,6 +2131,9 @@ class Payment
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def structurally_compatible?(*args, &blk); end
+
+    sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
+    def successful(*args, &blk); end
 
     sig { params(args: T.untyped, blk: T.untyped).returns(PrivateRelation) }
     def unfinished(*args, &blk); end

@@ -40,6 +40,7 @@ group :development, :test do
   gem 'bundler-audit', require: false
 
   gem 'rubocop', require: false
+  gem 'rubocop-sorbet', require: false
 
   gem 'factory_bot_rails'
   # Statically typed factory methods [https://github.com/Verseth/ruby-factory_bot-sorbet]
@@ -74,6 +75,8 @@ gem 'sidekiq'
 
 gem 'sidekiq-scheduler'
 
+gem 'redis'
+
 gem 'byebug'
 
 gem 'sorbet'
@@ -82,6 +85,10 @@ gem 'tapioca'
 
 # Typed client for the Espago payment gateway API [https://github.com/KubaJadrzak/espago_client]
 gem 'espago_client', '~> 0.8.0'
+
+# Typed classes for the data that Shopik's forms send [https://github.com/Verseth/ruby-shale-builder]
+gem 'shale'
+gem 'shale-builder', require: %w[shale/builder shale/builder/nested_validations]
 
 # Ruby views and components [https://www.phlex.fun]
 gem 'phlex-rails'

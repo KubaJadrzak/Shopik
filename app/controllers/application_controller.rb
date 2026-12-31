@@ -1,35 +1,16 @@
+# typed: strict
 # frozen_string_literal: true
-# typed: true
 
 class ApplicationController < ActionController::Base
-  extend T::Sig
-
   allow_browser versions: :modern
-  # Pages are Phlex views (app/views) that render Components::Layout themselves
+  # Every page is a Phlex view that renders Components::Layout itself.
   layout false
-  rescue_from PaymentError, with: :handle_payment_error
-  rescue_from CardError, with: :handle_card_error
-  rescue_from OrderError, with: :handle_order_error
+  rescue_from ApplicationError, with: :redirect_to_account
 
   private
 
-  def handle_payment_error(error)
-    redirect_url = account_path
-    alert_message = error.message
-
-    if request.xhr? || request.format.json?
-      render json: { redirect_url: redirect_url, alert: alert_message }, status: :unprocessable_entity
-    else
-
-      redirect_to redirect_url, alert: alert_message
-    end
-  end
-
-  def handle_card_error(error)
-    redirect_to account_path, alert: error.message
-  end
-
-  def handle_order_error(error)
+  #: (ApplicationError) -> void
+  def redirect_to_account(error)
     redirect_to account_path, alert: error.message
   end
 end

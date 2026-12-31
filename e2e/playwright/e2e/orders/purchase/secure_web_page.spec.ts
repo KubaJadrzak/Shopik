@@ -1,6 +1,6 @@
 import { test, expect } from '../../../support/test'
 import { app, appFactories, appEval } from '../../../support/on-rails'
-import { login, swpSuccess, swpFail } from '../../../support/command'
+import { login, placeOrder, swpFail, swpSuccess } from '../../../support/command'
 
 test.describe('Order Purchase with Secure Web Page', () => {
   test.beforeEach(async ({ page }) => {
@@ -15,15 +15,7 @@ test.describe('Order Purchase with Secure Web Page', () => {
   })
 
   test('success', async ({ page }) => {
-    await page.goto('/products')
-    await page.getByText('Add to Cart').first().click()
-    await page.getByText('Add to Cart').nth(1).click()
-    await page.getByAltText('Cart').click()
-    await expect(page.getByText('Your Cart')).toBeVisible()
-    await expect(page.getByText('First Product')).toBeVisible()
-    await expect(page.getByText('Second Product')).toBeVisible()
-
-    await page.getByText('Place Order').click()
+    await placeOrder(page, ['First Product', 'Second Product'])
 
     await swpSuccess(page)
 
@@ -33,15 +25,7 @@ test.describe('Order Purchase with Secure Web Page', () => {
   })
 
   test('fail', async ({ page }) => {
-    await page.goto('/products')
-    await page.getByText('Add to Cart').first().click()
-    await page.getByText('Add to Cart').nth(1).click()
-    await page.getByAltText('Cart').click()
-    await expect(page.getByText('Your Cart')).toBeVisible()
-    await expect(page.getByText('First Product')).toBeVisible()
-    await expect(page.getByText('Second Product')).toBeVisible()
-
-    await page.getByText('Place Order').click()
+    await placeOrder(page, ['First Product', 'Second Product'])
 
     await swpFail(page)
 

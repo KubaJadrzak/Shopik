@@ -1,39 +1,35 @@
 # typed: strict
 # frozen_string_literal: true
 
-# Sets a new password using the token from the reset instructions email.
-class Views::Devise::Passwords::Edit < Views::Base
-  #: (resource: ::User, minimum_password_length: Integer?) -> void
-  def initialize(resource:, minimum_password_length:)
-    @resource = resource
-    @minimum_password_length = minimum_password_length
-  end
-
+class Views::Devise::Passwords::Edit < Views::Devise::Base
   #: -> void
   def view_template
-    h2 { 'Change your password' }
-    form_for @resource, as: :user, url: user_password_path, html: { method: :put } do |f|
-      render Components::DeviseErrorMessages.new(resource: @resource)
-      f.hidden_field :reset_password_token
-      div(class: 'field') do
-        f.label :password, 'New password'
-        br
-        if @minimum_password_length
-          em { "(#{@minimum_password_length} characters minimum)" }
-          br
-        end
-        f.password_field :password, autofocus: true, autocomplete: 'new-password'
+    render Components::DeviseCard.new(title: 'Change Your Password') do
+      render Components::FormErrors.new(errors: @resource.errors)
+      password_form
+      div(class: 'mt-3 text-center') do
+        a(class: 'text-muted d-block', href: new_user_registration_path) { 'Sign up' }
+        a(class: 'text-muted d-block', href: new_user_session_path) { 'Log in' }
       end
-      div(class: 'field') do
-        f.label :password_confirmation, 'Confirm new password'
-        br
-        f.password_field :password_confirmation, autocomplete: 'new-password'
-      end
-      div(class: 'actions') { f.submit 'Change my password' }
     end
-    a(href: new_user_session_path) { 'Log in' }
-    br
-    a(href: new_user_registration_path) { 'Sign up' }
-    br
+  end
+
+  private
+
+  #: -> void
+  def password_form
+    form_for @resource, as: :user, url: user_password_path, html: { method: :put }, data: { turbo: 'false' } do |f|
+      f.hidden_field :reset_password_token
+      div(class: 'form-group') do
+        f.label :password, 'New password', class: 'form-label'
+        f.password_field :password, autofocus: true, autocomplete: 'new-password', class: 'form-control'
+        small(class: 'form-text text-muted') { "#{minimum_password_length} characters minimum" }
+      end
+      div(class: 'form-group mt-3') do
+        f.label :password_confirmation, 'Confirm new password', class: 'form-label'
+        f.password_field :password_confirmation, autocomplete: 'new-password', class: 'form-control'
+      end
+      div(class: 'form-group text-center mt-3') { f.submit 'Change my password', class: 'btn btn-primary' }
+    end
   end
 end

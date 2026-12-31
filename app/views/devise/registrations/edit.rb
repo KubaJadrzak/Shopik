@@ -1,17 +1,11 @@
 # typed: strict
 # frozen_string_literal: true
 
-# The form for changing the email address or the password.
-class Views::Devise::Registrations::Edit < Views::Base
-  #: (resource: ::User, minimum_password_length: Integer?) -> void
-  def initialize(resource:, minimum_password_length:)
-    @resource = resource
-    @minimum_password_length = minimum_password_length
-  end
-
+class Views::Devise::Registrations::Edit < Views::Devise::Base
   #: -> void
   def view_template
     render Components::DeviseCard.new(title: 'Edit Account') do
+      render Components::FormErrors.new(errors: @resource.errors)
       edit_form
       div(class: 'text-center') { a(class: 'text-muted', href: account_path) { 'Back' } }
     end
@@ -37,7 +31,6 @@ class Views::Devise::Registrations::Edit < Views::Base
     end
   end
 
-  # @param f is the form builder
   #: (untyped) -> void
   def password_fields(f)
     div(class: 'form-group mt-3') do
@@ -45,9 +38,7 @@ class Views::Devise::Registrations::Edit < Views::Base
       whitespace
       small(class: 'form-text text-muted') { "(leave blank if you don't want to change it)" }
       f.password_field :password, autocomplete: 'new-password', class: 'form-control'
-      if @minimum_password_length
-        small(class: 'form-text text-muted') { "#{@minimum_password_length} characters minimum" }
-      end
+      small(class: 'form-text text-muted') { "#{minimum_password_length} characters minimum" }
     end
     div(class: 'form-group mt-3') do
       f.label :password_confirmation, class: 'form-label'

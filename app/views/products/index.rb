@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# The shop front with all products.
 class Views::Products::Index < Views::Base
   #: (products: Enumerable[::Product]) -> void
   def initialize(products:)

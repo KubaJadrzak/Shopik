@@ -10,6 +10,8 @@
 # LINK: app/javascript/controllers/iframe3_controller.ts
 class Components::Iframe3Controller
   extend PhlexControllerMethods
+  include GeneratedUrlHelpersModule
+  include GeneratedPathHelpersModule
 
   module PhlexControllerMethods; end
 end

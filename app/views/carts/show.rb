@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# The current user's cart.
 class Views::Carts::Show < Views::Base
   #: (user: ::User) -> void
   def initialize(user:)
@@ -14,32 +13,17 @@ class Views::Carts::Show < Views::Base
     if @user.cart_products.empty?
       p { 'Your cart is empty.' }
     else
-      items
+      render Components::Table.new(columns: ['Product', 'Price', 'Quantity', '']) do
+        @user.cart_quantities.each { |product, quantity| item_row(product, quantity) }
+      end
       div(class: 'd-flex justify-content-between align-items-center') do
-        turbo_frame_tag 'cart_total_price' do
-          div { h5 { number_to_currency(@user.cart_total_price) } }
-        end
+        h5 { number_to_currency(@user.cart_total_price) }
         button_to 'Place Order', orders_path, class: 'btn btn-primary'
       end
     end
   end
 
   private
-
-  #: -> void
-  def items
-    table(class: 'table table-striped') do
-      thead do
-        tr do
-          th { 'Product' }
-          th { 'Price' }
-          th { 'Quantity' }
-          th
-        end
-      end
-      tbody { @user.cart_quantities.each { |product, quantity| item_row(product, quantity) } }
-    end
-  end
 
   #: (::Product, Integer) -> void
   def item_row(product, quantity)

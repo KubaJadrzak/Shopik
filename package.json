@@ -5,13 +5,10 @@
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.0",
     "@stylistic/eslint-plugin": "^6.1.0",
-    "@types/bootstrap": "^5.2.11",
     "@types/node": "^24.19.5",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-plugin-playwright": "^2.12.3",
-    "globals": "^17.15.0",
-    "playwright": "^1.66.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0"
   },

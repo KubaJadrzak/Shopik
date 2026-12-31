@@ -1,22 +1,18 @@
 # typed: strict
 # frozen_string_literal: true
 
-# Hosts the Espago iFrame 3.0 while a payment is being processed.
 class Views::Payments::Iframe3 < Views::Base
-  #: (payment: ::Payment, public_key: String) -> void
-  def initialize(payment:, public_key:)
+  #: (payment: ::Payment) -> void
+  def initialize(payment:)
     @payment = payment
-    @public_key = public_key
   end
 
   #: -> void
   def view_template
-    render Components::Iframe3Controller.new(
-      public_key:           @public_key,
-      espago_charge_id:     @payment.espago_charge_id,
-      espago_payment_token: @payment.espago_payment_token,
-    ) do
-      div { p { 'Your payment is being processed...' } }
+    render Components::Iframe3Controller.new(payment: @payment) do
+      p { 'You can pay in the window that opens here.' }
     end
+    # Not `async`, because the controller needs `EspagoFrame` as soon as it connects.
+    script(src: 'https://js.espago.com/espagoFrame.js')
   end
 end

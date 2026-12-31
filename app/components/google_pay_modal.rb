@@ -1,31 +1,31 @@
 # typed: strict
 # frozen_string_literal: true
 
-# The Google Pay payment sheet simulation opened by `Components::GooglePayButton`.
-class Components::GooglePayModal < Components::Base
+class Components::GooglePayModal < Components::WalletModal
   ID = 'googlePayModal'
 
-  #: (amount: BigDecimal, email: String) -> void
-  def initialize(amount:, email:)
-    @amount = amount
-    @email = email
-  end
-
-  #: -> void
-  def view_template
-    div(class: 'modal fade', id: ID, tabindex: '-1', aria_label: 'Google Pay') do
-      div(class: 'modal-dialog modal-dialog-centered google-pay-sheet') do
-        div(class: 'modal-content') do
-          top_bar
-          account_row
-          card_row
-          bottom_bar
-        end
-      end
-    end
-  end
-
   private
+
+  # @override
+  #: -> String
+  def modal_id = ID
+
+  # @override
+  #: -> Integration::GooglePay
+  def integration = Integration::GooglePay.new
+
+  # @override
+  #: -> String
+  def sheet_class = 'google-pay-sheet'
+
+  # @override
+  #: -> void
+  def sheet
+    top_bar
+    account_row
+    card_row
+    bottom_bar
+  end
 
   #: -> void
   def top_bar
@@ -37,9 +37,10 @@ class Components::GooglePayModal < Components::Base
 
   #: -> void
   def account_row
+    user = @order.user #: as !nil
     div(class: 'google-pay-sheet-row') do
-      span(class: 'google-pay-sheet-avatar') { @email.first.to_s.upcase }
-      span { @email }
+      span(class: 'google-pay-sheet-avatar') { user.email.first.to_s.upcase }
+      span { user.email }
     end
   end
 
@@ -56,13 +57,9 @@ class Components::GooglePayModal < Components::Base
     div(class: 'google-pay-sheet-bottom-bar') do
       div do
         div(class: 'google-pay-sheet-muted') { 'Total' }
-        div(class: 'fw-medium') { number_to_currency(@amount) }
+        div(class: 'fw-medium') { number_to_currency(@order.total_price) }
       end
-      button(
-        type:  'button',
-        class: 'google-pay-sheet-continue',
-        data:  Components::PaymentController.pay_with_wallet_on('click', wallet: 'google_pay'),
-      ) { 'Continue' }
+      pay_button('Continue', 'google-pay-sheet-continue')
     end
   end
 end

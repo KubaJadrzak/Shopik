@@ -1,6 +1,6 @@
 :scheduler:
   :schedule:
-    update_payment_status_job:
+    check_payments_and_refunds_job:
       cron: "0 */5 * * * *"
-      class: UpdatePaymentStatusJob
+      class: CheckPaymentsAndRefundsJob
       queue: default

@@ -9,31 +9,28 @@ class Components::OrderItemsTable < Components::Base
 
   #: -> void
   def view_template
-    table(class: 'table table-striped') do
-      thead do
-        tr do
-          th { 'Product' }
-          th { 'Price' }
-          th { 'Quantity' }
-          th { 'Total' }
-        end
-      end
-      tbody do
-        @order.order_items.each { |order_item| item_row(order_item) }
-        total_row
-      end
+    render Components::Table.new(columns: %w[Product Price Quantity Total]) do
+      lines.each { |order_items| item_row(order_items) }
+      total_row
     end
   end
 
   private
 
-  #: (::OrderItem) -> void
-  def item_row(order_item)
+  #: -> Array[Array[::OrderItem]]
+  def lines
+    lines = @order.order_items.group_by { |order_item| [order_item.product_id, order_item.price] }
+    lines.values
+  end
+
+  #: (Array[::OrderItem] order_items) -> void
+  def item_row(order_items)
+    order_item = order_items.first #: as !nil
     tr do
       td { order_item.title }
       td { number_to_currency(order_item.price) }
-      td { order_item.quantity.to_s }
-      td { number_to_currency(order_item.total_price) }
+      td { order_items.size.to_s }
+      td { number_to_currency(order_items.sum(BigDecimal(0), &:price)) }
     end
   end
 

@@ -1,94 +1,90 @@
 # frozen_string_literal: true
 # typed: strict
 
-class PaymentsController < ApplicationController
-  include Errors::PaymentErrors
-  include Paymentable
-
-  before_action :authenticate_user!
-  before_action :set_payment, only: %i[show reverse refund success rejected pending iframe3]
-  before_action :set_order, only: %i[new create]
-  before_action :redirect_unpayable_order, only: %i[new create]
-  before_action :set_cards, only: %i[new]
-
+class PaymentsController < AuthenticatedController
   #: -> void
   def new
-    order = @order
-    raise payment_error! unless order
+    order = find_order(params[:order_number])
+    return payment_not_accepted(order) unless order.accepts_payment?
 
-    render Views::Payments::New.new(
-      order:,
-      cards:      @cards || [],
-      public_key: espago_public_key,
-    )
+    render Views::Payments::New.new(order:, cards: current_user.cards.unexpired)
   end
 
   #: -> void
   def show
-    payment = @payment
-    raise payment_error! unless payment
-
-    render Views::Payments::Show.new(payment:)
+    render Views::Payments::Show.new(payment: find_payment)
   end
 
   #: -> void
   def iframe3
-    payment = @payment
-    raise payment_error! unless payment
-
-    render Views::Payments::Iframe3.new(payment:, public_key: espago_public_key)
+    render Views::Payments::Iframe3.new(payment: find_payment)
   end
 
   #: -> void
   def create
-    raise payment_error! unless @order
+    form = PaymentForm.from_hash(params)
+    raise PaymentError unless form.valid?
 
-    set_payment_params
+    order = find_order(form.order_number)
+    return payment_not_accepted(order) unless order.accepts_payment?
 
-    create_payment
-    return redirect_unpayable_order unless @payment
+    integration = Integration.from_param(form.integration.to_s) || raise(PaymentError)
+    payment_means = integration.payment_means(order, form)
+    payment = order.start_payment(integration, card: integration.saved_card(order, form), save_card: form.save_card)
+    return payment_not_accepted(order) unless payment
 
-    response = charge_payment
-    return redirect_to iframe3_payment_path(@payment) if iframe3_started?(response)
+    charge = ::Processor::Charge::Create.new(payment, payment_means:).process.body
+    next_page = integration.next_page(payment, charge) if charge
+    return redirect_to next_page, allow_other_host: true if next_page.present?
 
-    continue_payment(response)
+    finish_payment(payment)
   end
 
   #: -> void
-  def reverse
-    raise payment_error! unless @payment&.reversable?
-
-    response = ::Processor::Charge::Reverse.new(@payment).process
-    finish_giving_back('Cancellation', response, &:reversed?)
+  def finish
+    finish_payment(find_payment)
   end
 
-  #: -> void
-  def refund
-    raise payment_error! unless @payment&.refundable?
+  private
 
-    response = ::Processor::Charge::Refund.new(@payment).process
-    finish_giving_back('Return', response, &:refunded?)
+  #: -> ::Payment
+  def find_payment
+    current_user.payments.find_by(public_id: params[:public_id]) || raise(PaymentError)
   end
 
-  #: -> void
-  def iframe3_callback
-    @payment = current_user.payments.find_by(espago_charge_id: params[:espago_charge_id]) #: ::Payment?
-
-    finish_payment
+  #: (String?) -> ::Order
+  def find_order(order_number)
+    current_user.orders.includes(order_items: :product).find_by(public_id: order_number) || raise(PaymentError)
   end
 
-  #: -> void
-  def success
-    finish_payment
+  #: (::Order) -> void
+  def payment_not_accepted(order)
+    redirect_to order_path(order), alert: order.cancelled? ? 'This order was cancelled!' : 'This order already has a payment!'
   end
 
-  #: -> void
-  def pending
-    finish_payment
+  #: (::Payment) -> void
+  def finish_payment(payment)
+    ::Processor::Charge::Check.new(payment).process
+
+    redirect_to order_path(payment.order), payment_flash(payment)
   end
 
-  #: -> void
-  def rejected
-    finish_payment
+  #: (::Payment) -> Hash[Symbol, String]
+  def payment_flash(payment)
+    if payment.card_not_saved?
+      { notice: "Payment successful, but we couldn't save your card." }
+    elsif payment.successful?
+      { notice: 'Payment successful!' }
+    elsif payment.refused?
+      { alert: "We couldn't start your payment. Please try again!" }
+    elsif payment.failed?
+      { alert: 'Payment rejected!' }
+    elsif payment.unconfirmed?
+      { alert: 'We are experiencing an issue with your payment!' }
+    elsif payment.waiting_for_customer?
+      { alert: "You haven't finished paying for this order." }
+    else
+      { alert: 'Payment is being processed!' }
+    end
   end
 end

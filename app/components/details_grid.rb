@@ -1,15 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# A grid of "Title: value" rows used by the detail cards.
-#
-# The first row takes the full width, the following rows are laid out
-# in pairs on large screens and one per line on smaller ones.
-#
-#     render Components::DetailsGrid.new do |grid|
-#       grid.item('Order Number') { order.public_id }
-#       grid.item('Status') { render Components::StatusBadge.new(...) }
-#     end
 class Components::DetailsGrid < Components::Base
   #: -> void
   def initialize
@@ -19,6 +10,11 @@ class Components::DetailsGrid < Components::Base
   #: { (Components::DetailsGrid) -> void } -> void
   def view_template(&)
     div(class: 'row', &)
+  end
+
+  #: (String, String?) -> void
+  def text(title, value)
+    item(title) { value.presence || 'N/A' }
   end
 
   #: (String) { -> void } -> void

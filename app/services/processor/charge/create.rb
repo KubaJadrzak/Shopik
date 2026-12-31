@@ -3,45 +3,29 @@
 
 module Processor
   module Charge
-    class Create
-      #: (payment: ::Payment) -> void
-      def initialize(payment:)
-        @payment = payment
+    class Create < Base
+      #: (::Payment payment, payment_means: String?) -> void
+      def initialize(payment, payment_means:)
+        super(payment)
+        @payment_means = payment_means
+        @integration = Integration.of(payment) #: Integration::Base
       end
 
-      #: -> EspagoClient::Response[EspagoClient::Model::Charge]
+      # @override
+      #: -> EspagoClient::Response::Charge
       def process
-        builder = request_builder
-        response = RequestSender.new(@payment, builder.build, action: builder.action).process
-
-        if response.request_succeeded?
-          RequestManager.new(@payment, response).process
-        else
-          @payment.update!(state: state_without_charge(response))
-        end
+        request = @integration.charge_request(@payment, @payment_means)
+        response = send_request(request, action: @integration.action)
+        save_state_without_charge(unconfirmed?(response) ? 'unconfirmed' : 'refused') unless response.request_succeeded?
 
         response
       end
 
       private
 
-      # A direct charge may have gone through without Shopik hearing of it.
-      # Nobody can pay on a page whose address the customer never received.
-      #: (EspagoClient::Response[EspagoClient::Model::Charge]) -> String
-      def state_without_charge(response)
-        response.request_uncertain? && @payment.direct_charge? ? 'unconfirmed' : 'refused'
-      end
-
-      #: -> RequestBuilder::Base
-      def request_builder
-        if @payment.direct_charge?
-          RequestBuilder::CreateCharge.new(@payment)
-        elsif @payment.iframe3?
-          RequestBuilder::InitCharge.new(@payment)
-        else
-          RequestBuilder::RegisterSecureWebPage.new(@payment)
-        end
-      end
+      # An unanswered direct charge may have gone through, but nobody can pay on a page whose address never arrived.
+      #: (EspagoClient::Response::Charge) -> bool
+      def unconfirmed?(response) = response.request_uncertain? && @integration.direct_charge?
     end
   end
 end

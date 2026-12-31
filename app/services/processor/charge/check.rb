@@ -3,22 +3,17 @@
 
 module Processor
   module Charge
-    # Brings a payment up to date with its charge at Espago.
-    class Check
+    class Check < Base
       # Espago may still be working on a request it didn't answer, so a missing charge proves nothing until this much later.
       LOOKUP_PERIOD = 5.minutes #: ActiveSupport::Duration
 
-      #: (::Payment) -> void
-      def initialize(payment)
-        @payment = payment
-      end
-
-      #: -> void
+      # @override
+      #: -> EspagoClient::Response::Charge?
       def process
         charge_id = @payment.espago_charge_id
 
         if charge_id
-          check_charge(charge_id)
+          send_request(EspagoClient::Request::Charge::Get.new(env: Shopik.espago_env, charge_id:), action: :check_charge)
         elsif @payment.unfinished?
           find_charge
         end
@@ -26,37 +21,25 @@ module Processor
 
       private
 
-      #: (String charge_id) -> void
-      def check_charge(charge_id)
-        request = EspagoClient::Request::Charge::Get.new(env: Shopik.espago_env, charge_id:)
-        response = RequestSender.new(@payment, request, action: :check_charge).process
-
-        RequestManager.new(@payment, response).process
-      end
-
-      #: -> void
+      #: -> EspagoClient::Response::Charge?
       def find_charge
         response = look_up if @payment.direct_charge?
+        save_state_without_charge('refused') if no_charge?(response) && @payment.created_at <= LOOKUP_PERIOD.ago
 
-        if response&.request_succeeded?
-          RequestManager.new(@payment, response).process
-        elsif no_charge?(response) && @payment.created_at <= LOOKUP_PERIOD.ago
-          @payment.update!(state: 'refused')
-        end
+        response
       end
 
-      #: -> EspagoClient::Response[EspagoClient::Model::Charge]
+      #: -> EspagoClient::Response::Charge
       def look_up
         request = EspagoClient::Request::Charge::GetByExternalId.new(env: Shopik.espago_env, external_id: @payment.public_id)
 
-        RequestSender.new(@payment, request, action: :find_charge).process
+        send_request(request, action: :find_charge)
       end
 
-      # Espago ignores the external_id of Secure Web Page and iFrame 3.0 charges, so those can't be looked up.
-      # They don't need to be: without an answer, the customer had nowhere to pay.
-      #: (EspagoClient::Response[EspagoClient::Model::Charge]? response) -> bool
+      # Espago ignores the external_id of Secure Web Page and iFrame 3.0 charges, but without an answer the customer had nowhere to pay.
+      #: (EspagoClient::Response::Charge? response) -> bool
       def no_charge?(response)
-        response.nil? || response.http_status == 404
+        response.nil? || response.charge_not_found?
       end
     end
   end

@@ -242,6 +242,10 @@ a.text-reset:hover > .card {
   text-transform: uppercase;
 }
 
+.status-badge {
+  min-width: 50%;
+}
+
 .alert {
   font-size: .8125rem;
 }
@@ -446,6 +450,7 @@ a.text-reset:hover > .card {
 }
 
 .apple-pay-sheet-pay {
+  width: 100%;
   height: 44px;
   margin-top: 8px;
   border: 0;
@@ -466,7 +471,7 @@ pre {
   font-size: .75rem;
 }
 
-.payment-history-entry {
+.espago-history-entry {
   border-top: 1px solid $zh-line;
 
   summary {
@@ -481,8 +486,8 @@ pre {
       display: none;
     }
 
-    .badge {
-      width: 100% !important;
+    .status-badge {
+      width: 100%;
     }
 
     .bi {
@@ -503,7 +508,7 @@ pre {
         grid-row: 1;
       }
 
-      .payment-history-refund {
+      .espago-history-refund {
         grid-column: 1 / -1;
 
         &:empty {

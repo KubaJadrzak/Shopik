@@ -1,12 +1,14 @@
+# typed: strict
 # frozen_string_literal: true
 
-# Devise's password reset, rendering Phlex views where Devise renders templates.
 class Users::PasswordsController < Devise::PasswordsController
+  #: -> void
   def new
     super
     render Views::Devise::Passwords::New.new(resource:)
   end
 
+  #: -> void
   def create
     super do |resource|
       next if resource.errors.empty?
@@ -15,23 +17,18 @@ class Users::PasswordsController < Devise::PasswordsController
     end
   end
 
+  #: -> void
   def edit
     super
-    render edit_view
+    render Views::Devise::Passwords::Edit.new(resource:)
   end
 
+  #: -> void
   def update
     super do |resource|
       next if resource.errors.empty?
 
-      set_minimum_password_length
-      return render edit_view, status: Devise.responder.error_status
+      return render Views::Devise::Passwords::Edit.new(resource:), status: Devise.responder.error_status
     end
-  end
-
-  private
-
-  def edit_view
-    Views::Devise::Passwords::Edit.new(resource:, minimum_password_length: @minimum_password_length)
   end
 end

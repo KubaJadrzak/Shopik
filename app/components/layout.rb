@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# The HTML document shared by all pages.
 class Components::Layout < Components::Base
   include Phlex::Rails::Helpers::CSPMetaTag
   include Phlex::Rails::Helpers::CSRFMetaTags
@@ -26,13 +25,6 @@ class Components::Layout < Components::Base
     end
   end
 
-  # Nothing may come before the doctype.
-  #: -> void
-  def before_template = nil
-
-  #: -> void
-  def after_template = nil
-
   private
 
   #: -> void
@@ -44,7 +36,6 @@ class Components::Layout < Components::Base
     csrf_meta_tags
     csp_meta_tag
     link(rel: 'apple-touch-icon', href: '/icon.png')
-    stylesheet_link_tag :app, 'data-turbo-track': 'reload'
     javascript_include_tag 'application', 'data-turbo-track': 'reload', type: 'module'
     stylesheet_link_tag 'application', 'data-turbo-track': 'reload'
     # Not `turbo_refreshes_with`: it only stores the tags with `provide :head`

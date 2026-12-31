@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# A product tile with its price and an "Add to Cart" button.
 class Components::ProductCard < Components::Base
   #: (product: ::Product) -> void
   def initialize(product:)

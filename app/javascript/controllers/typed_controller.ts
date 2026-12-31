@@ -27,27 +27,5 @@ export function MakeControllerWithTargetsFactory<TBase extends AbstractStimulusC
   }
 }
 
-/**
- * Main factory function for creating base classes
- * for typed stimulus controllers.
- *
- * In order to use it specify the `Element` type and
- * a record of target definitions.
- *
- * ```
- *  class MyController extends TypedController<
- *    HTMLFormElement,
- *    {
- *      input: HTMLInputElement,
- *      submitButton: HTMLElement,
- *    }
- *  >() {
- *    static targets = [ "input", "submitButton" ]
- *
- *    connect() {
- *      console.log("Hello!")
- *    }
- *  }
- * ```
- */
+// Stimulus adds the target properties at runtime, where TypeScript can't see them.
 export const TypedController = MakeControllerWithTargetsFactory(Controller)

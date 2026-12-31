@@ -1,0 +1,38 @@
+# typed: strict
+# frozen_string_literal: true
+
+module Processor
+  module Cancellation
+    class Create
+      #: (::Order) -> void
+      def initialize(order)
+        @order = order
+      end
+
+      #: -> Symbol
+      def process
+        @order.payments.select(&:unfinished?).each { |payment| Charge::Discard.new(payment).process }
+        payment = @order.executed_payment
+        return reverse(payment) if payment
+
+        @order.cancel
+        @order.cancelled? ? :cancelled : :in_progress
+      end
+
+      private
+
+      # Espago settles, and so ships the order, on its own schedule, so Shopik asks for the charge before reversing it.
+      #: (::Payment) -> Symbol
+      def reverse(payment)
+        Charge::Check.new(payment).process
+        response = Charge::Reverse.new(payment).process if payment.reversable?
+
+        if payment.reversed? then :cancelled
+        elsif payment.settled? then :shipped
+        elsif response&.request_uncertain? then :uncertain
+        else :rejected
+        end
+      end
+    end
+  end
+end

@@ -13,9 +13,6 @@ module GeneratedUrlHelpersModule
   def account_cards_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def account_orders_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def account_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -23,9 +20,6 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def back_request_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def cancel_order_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def cancel_user_registration_url(*args); end
@@ -46,10 +40,13 @@ module GeneratedUrlHelpersModule
   def edit_user_registration_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def iframe3_callback_payments_url(*args); end
+  def finish_payment_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def iframe3_payment_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def new_order_return_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def new_payment_url(*args); end
@@ -70,6 +67,12 @@ module GeneratedUrlHelpersModule
   def new_user_session_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
+  def order_cancellation_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
+  def order_returns_url(*args); end
+
+  sig { params(args: T.untyped).returns(String) }
   def order_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
@@ -80,9 +83,6 @@ module GeneratedUrlHelpersModule
 
   sig { params(args: T.untyped).returns(String) }
   def payments_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def pending_payment_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def products_url(*args); end
@@ -169,34 +169,16 @@ module GeneratedUrlHelpersModule
   def rails_storage_redirect_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def refund_payment_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def rejected_payment_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def remove_from_cart_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def retry_payment_order_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
-  def return_order_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def reverse_payment_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
   def root_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def sidekiq_web_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def sign_in_before_test_url(*args); end
-
-  sig { params(args: T.untyped).returns(String) }
-  def success_payment_url(*args); end
 
   sig { params(args: T.untyped).returns(String) }
   def turbo_recede_historical_location_url(*args); end

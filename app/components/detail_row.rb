@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# A single "Title: value" row of `Components::DetailsGrid`.
 class Components::DetailRow < Components::Base
   #: (title: String) -> void
   def initialize(title:)

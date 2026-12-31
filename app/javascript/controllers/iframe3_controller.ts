@@ -1,86 +1,45 @@
 import { Controller } from '@hotwired/stimulus'
-import { loadScript } from '../utils/requests'
 import { application } from './application'
 
-/**
- * Opens the Espago iFrame 3.0 for a payment and posts its result back.
- **/
 class Iframe3Controller extends Controller<HTMLElement> {
   static values = {
     publicKey: String,
+    live: Boolean,
     espagoPaymentToken: String,
     espagoChargeId: String,
+    finishPath: String,
   }
 
   declare readonly publicKeyValue: string
+  declare readonly liveValue: boolean
   declare readonly espagoPaymentTokenValue: string
   declare readonly espagoChargeIdValue: string
+  declare readonly finishPathValue: string
 
-  connect() {
-    this.loadEspagoMain()
-      .then(() => this.loadIframe3())
-      .then(() => this.showIframe3())
-      .catch(error => console.error('Error:', error))
+  async connect() {
+    try {
+      await this.openFrame()
+    } catch (error) {
+      console.error(error)
+      this.finishPayment()
+    }
   }
 
-  loadEspagoMain() {
-    return loadScript('https://js.espago.com/espago-1.3.js')
-  }
-
-  loadIframe3() {
-    return loadScript('https://js.espago.com/espagoFrame.js')
-  }
-
-  async showIframe3() {
+  async openFrame() {
     const espagoFrame = new EspagoFrame({
       key: this.publicKeyValue,
-      env: 'sandbox',
+      env: this.liveValue ? 'production' : 'sandbox',
       payment: this.espagoChargeIdValue,
       token: this.espagoPaymentTokenValue,
     })
     await espagoFrame.init()
 
-    // Quoted keys: this is the param name Rails reads, so it stays snake_case
-    const onPaymentResult = () =>
-      this.submitIframe3Result({ 'espago_charge_id': this.espagoChargeIdValue })
-
-    const onError = () =>
-      this.submitIframe3Result({ 'espago_charge_id': this.espagoChargeIdValue })
-
-    const onClose = () =>
-      this.submitIframe3Result({ 'espago_charge_id': this.espagoChargeIdValue })
-
-    espagoFrame.open({
-      onPaymentResult,
-      onError,
-      onClose,
-    })
+    const finishPayment = () => this.finishPayment()
+    await espagoFrame.open({ onPaymentResult: finishPayment, onError: finishPayment, onClose: finishPayment })
   }
 
-  submitIframe3Result(payload: Record<string, string> = {}) {
-    const form = document.createElement('form')
-    form.method = 'POST'
-    form.action = '/payments/iframe3_callback'
-
-    Object.entries(payload).forEach(([name, value]) => {
-      const input = document.createElement('input')
-      input.type = 'hidden'
-      input.name = name
-      input.value = value
-      form.appendChild(input)
-    })
-
-    const csrfToken = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content
-
-    if (csrfToken) {
-      const csrf = document.createElement('input')
-      csrf.type = 'hidden'
-      csrf.name = 'authenticity_token'
-      csrf.value = csrfToken
-      form.appendChild(csrf)
-    }
-    document.body.appendChild(form)
-    form.submit()
+  finishPayment() {
+    window.location.assign(this.finishPathValue)
   }
 }
 

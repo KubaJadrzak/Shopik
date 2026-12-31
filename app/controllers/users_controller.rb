@@ -1,26 +1,25 @@
 # frozen_string_literal: true
 # typed: strict
 
-class UsersController < ApplicationController
-  before_action :authenticate_user!, only: [:account]
+class UsersController < AuthenticatedController
+  before_action :check_unfinished_payments
 
   #: -> void
-  def account
-    ::Processor::Charge::CheckPayments.new(current_user.payments.unfinished).process
+  def orders
+    render Views::Users::Orders.new(
+      orders: current_user.orders.includes(:payments, order_items: %i[product returns]).order(created_at: :desc),
+    )
+  end
 
-    render account_view(params[:section])
+  #: -> void
+  def cards
+    render Views::Users::Cards.new(cards: current_user.cards.order(created_at: :desc))
   end
 
   private
 
-  #: (String?) -> Views::Users::Account
-  def account_view(section)
-    user = current_user
-    case section
-    when 'cards'
-      Views::Users::Account.new(user:, section: 'cards', cards: user.cards.order(created_at: :desc))
-    else
-      Views::Users::Account.new(user:, section: 'orders', orders: user.orders.includes(:payments, order_items: :product).order(created_at: :desc))
-    end
+  #: -> void
+  def check_unfinished_payments
+    ::Processor::Charge::CheckPayments.new(current_user.payments.unfinished).process_later
   end
 end

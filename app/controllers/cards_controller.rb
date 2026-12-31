@@ -1,41 +1,23 @@
 # frozen_string_literal: true
 # typed: strict
 
-class CardsController < ApplicationController
-  include Errors::CardErrors
-
-  before_action :authenticate_user!
-  before_action :set_card, only: %i[show destroy]
-
+class CardsController < AuthenticatedController
   #: -> void
   def show
-    card = @card
-    raise card_error! unless card
-
-    render Views::Cards::Show.new(card:)
+    render Views::Cards::Show.new(card: find_card)
   end
 
   #: -> void
   def destroy
-    card = @card
-    raise card_error! unless card
+    raise CardError, 'We could not delete your Saved Card. Please try again!' unless ::Processor::Card::Delete.new(find_card).process
 
-    ::Processor::Client::Delete.new(card).process
-
-    raise card_error!('We could not delete your Saved Card. Please try again!') unless card.destroyed?
-
-    flash[:notice] = 'We have successfully deleted your Saved Card!'
-    respond_to do |format|
-      format.turbo_stream do
-        redirect_to account_path
-      end
-    end
+    redirect_to account_path, notice: 'We have successfully deleted your Saved Card!'
   end
 
   private
 
-  #: -> void
-  def set_card
-    @card = current_user.cards.includes(:payments).find_by(public_id: params[:public_id]) #: ::Card?
+  #: -> ::Card
+  def find_card
+    current_user.cards.find_by(public_id: params[:public_id]) || raise(CardError)
   end
 end

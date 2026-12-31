@@ -1,6 +1,6 @@
 import { test, expect } from '../../../support/test'
 import { app, appFactories, appEval } from '../../../support/on-rails'
-import { iframeFail, iframeSuccess, login, payWithGooglePay, placeOrder } from '../../../support/command'
+import { confirm3DSecure, login, placeOrder, reject3DSecure } from '../../../support/command'
 
 test.describe('Order Purchase with Google Pay', () => {
   test.beforeEach(async ({ page }) => {
@@ -14,9 +14,10 @@ test.describe('Order Purchase with Google Pay', () => {
 
   test('success', async ({ page }) => {
     await placeOrder(page)
-    await payWithGooglePay(page)
+    await page.getByRole('button', { name: 'Buy with Google Pay' }).click()
+    await page.getByRole('button', { name: 'Continue' }).click()
 
-    await iframeSuccess(page)
+    await confirm3DSecure(page)
 
     const orderNumber = await appEval('Order.last.public_id')
     await expect(page.getByText('Payment successful!')).toBeVisible({ timeout: 20_000 })
@@ -25,9 +26,10 @@ test.describe('Order Purchase with Google Pay', () => {
 
   test('fail', async ({ page }) => {
     await placeOrder(page)
-    await payWithGooglePay(page)
+    await page.getByRole('button', { name: 'Buy with Google Pay' }).click()
+    await page.getByRole('button', { name: 'Continue' }).click()
 
-    await iframeFail(page)
+    await reject3DSecure(page)
 
     const orderNumber = await appEval('Order.last.public_id')
     await expect(page.getByText('Payment rejected!')).toBeVisible({ timeout: 20_000 })

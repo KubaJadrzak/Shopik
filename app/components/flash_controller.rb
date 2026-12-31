@@ -2,7 +2,6 @@
 # frozen_string_literal: true
 
 module Components
-  # A flash message that removes itself after a few seconds or when closed.
   class FlashController < Controller
     self.controller_name = 'flash'
 
@@ -18,12 +17,14 @@ module Components
     #: ?{ -> void } -> void
     def view_template(&)
       div(
+        # Without an id of its own, a live refresh turns the message into the page's content, which the timer then removes.
+        id:    "flash-#{SecureRandom.uuid}",
         class: class_list(
           'alert',
           @type == 'notice' ? 'alert-success' : 'alert-danger',
           'alert-dismissible fade show shadow position-fixed mt-4 top-0 start-50 translate-middle-x flash-message',
         ),
-        data:  { controller: self.class.controller_name },
+        data:  { controller: self.class.controller_name, turbo_permanent: true, turbo_temporary: true },
         style: 'min-width: 320px;',
       ) do
         div { @message }

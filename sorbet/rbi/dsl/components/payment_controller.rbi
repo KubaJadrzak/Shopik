@@ -12,76 +12,33 @@ class Components::PaymentController
   extend PhlexControllerMethods
 
   module PhlexControllerMethods
-    # Returns the identifier of `formBtn`
+    # Returns the identifier of `integration`
     # target on `"payment"` Stimulus controller
     #
-    # Result: `"formBtn"`
+    # Result: `"integration"`
     sig { returns(String) }
-    def form_btn_target; end
+    def integration_target; end
 
-    # Returns an anchor hash for `formBtn`
+    # Returns an anchor hash for `integration`
     # target on `"payment"` Stimulus controller
     # that can be used to attach this target to a particular DOM element.
     #
-    # Result: `{ payment-target => "formBtn" }`
+    # Result: `{ payment-target => "integration" }`
     sig { returns(T::Hash[String, String]) }
-    def form_btn_target_anchor; end
+    def integration_target_anchor; end
 
-    # Returns the identifier of `form`
-    # target on `"payment"` Stimulus controller
-    #
-    # Result: `"form"`
-    sig { returns(String) }
-    def form_target; end
-
-    # Returns an anchor hash for `form`
-    # target on `"payment"` Stimulus controller
-    # that can be used to attach this target to a particular DOM element.
-    #
-    # Result: `{ payment-target => "form" }`
-    sig { returns(T::Hash[String, String]) }
-    def form_target_anchor; end
-
-    # Returns the identifier of `payWithWallet`
+    # Returns the identifier of `openIframe`
     # action on `"payment"` Stimulus controller
     #
-    # Result: `"payment#payWithWallet"`
+    # Result: `"payment#openIframe"`
     sig { returns(String) }
-    def pay_with_wallet_action; end
+    def open_iframe_action; end
 
-    # Returns na anchor hash that can be used to attach `payWithWallet`
-    # action on `"payment"` Stimulus controller
-    # to a particular DOM event.
-    sig { params(event_name: String, wallet: String).returns(T::Hash[T.any(Symbol, String), String]) }
-    def pay_with_wallet_on(event_name, wallet:); end
-
-    # Returns the identifier of `paymentMethod`
-    # target on `"payment"` Stimulus controller
-    #
-    # Result: `"paymentMethod"`
-    sig { returns(String) }
-    def payment_method_target; end
-
-    # Returns an anchor hash for `paymentMethod`
-    # target on `"payment"` Stimulus controller
-    # that can be used to attach this target to a particular DOM element.
-    #
-    # Result: `{ payment-target => "paymentMethod" }`
-    sig { returns(T::Hash[String, String]) }
-    def payment_method_target_anchor; end
-
-    # Returns the identifier of `processPayment`
-    # action on `"payment"` Stimulus controller
-    #
-    # Result: `"payment#processPayment"`
-    sig { returns(String) }
-    def process_payment_action; end
-
-    # Returns na anchor hash that can be used to attach `processPayment`
+    # Returns na anchor hash that can be used to attach `openIframe`
     # action on `"payment"` Stimulus controller
     # to a particular DOM event.
     sig { params(event_name: String).returns(T::Hash[T.any(Symbol, String), String]) }
-    def process_payment_on(event_name); end
+    def open_iframe_on(event_name); end
 
     # Returns the identifier of `saveCard`
     # target on `"payment"` Stimulus controller
@@ -98,17 +55,17 @@ class Components::PaymentController
     sig { returns(T::Hash[String, String]) }
     def save_card_target_anchor; end
 
-    # Returns the identifier of `updatePaymentMethod`
+    # Returns the identifier of `updateSaveCard`
     # action on `"payment"` Stimulus controller
     #
-    # Result: `"payment#updatePaymentMethod"`
+    # Result: `"payment#updateSaveCard"`
     sig { returns(String) }
-    def update_payment_method_action; end
+    def update_save_card_action; end
 
-    # Returns na anchor hash that can be used to attach `updatePaymentMethod`
+    # Returns na anchor hash that can be used to attach `updateSaveCard`
     # action on `"payment"` Stimulus controller
     # to a particular DOM event.
     sig { params(event_name: String).returns(T::Hash[T.any(Symbol, String), String]) }
-    def update_payment_method_on(event_name); end
+    def update_save_card_on(event_name); end
   end
 end

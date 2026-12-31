@@ -2,28 +2,29 @@
 
 Shopik is a demo shop whose real purpose is a complete and secure integration with the [Espago](https://start.espago.com/pl/docs) payment gateway. You browse products, add them to a cart, place an order and pay for it through Espago's sandbox.
 
-<img width="456" alt="Payment page with the order summary, the payment method choice, Google Pay and Apple Pay buttons, and a switch to save the card" src="docs/payment-page.png" />
+<img width="456" alt="Payment page with the order summary, the choice of how to pay, Google Pay and Apple Pay buttons, and a switch to save the card" src="docs/payment-page.png" />
 
 ## Features
 
 - Payments through:
   - Secure Web Page (Espago's hosted payment page),
-  - iFrame (Espago's card form embedded in the page),
   - iFrame 3.0,
+  - iFrame (legacy), Espago's older card form embedded in the page, which Espago recommends replacing with iFrame 3.0,
   - Google Pay and Apple Pay, both simulated (see below).
-- Saving a card while paying through Secure Web Page, iFrame or iFrame 3.0, paying with it later (CIT payments), and deleting saved cards.
-- Cancelling an order (payment reversal) and returning it (refund).
-- Retrying a payment that was rejected or abandoned. An abandoned charge is discarded at Espago first, so nobody can pay twice for one order.
-- Payment status checks every five minutes and whenever a page needs them, plus an endpoint for Espago's webhooks (back requests).
+- Saving a card while paying through Secure Web Page, iFrame or iFrame 3.0, paying with it later, and deleting saved cards.
+- Cancelling an order until it ships, which reverses its payment or, if it is unpaid, discards its charge, and returning any items of a delivered order within 14 days, each return a partial refund of its own. An order ships when Espago settles its payment and is delivered a day later.
+- Retrying a payment that was rejected or never finished. An unfinished charge is discarded at Espago first, so nobody can pay twice for one order.
+- Deleting an account together with its Saved Cards and unpaid orders. The orders that were paid for stay, without the customer.
+- Payment status checks every five minutes and whenever a page needs them, plus an endpoint for Espago's webhooks (back requests). Pages don't wait for a check: a job does it, and the open page refreshes itself.
 - Live page updates through Turbo 8 `broadcasts_refreshes`.
 
 ### Google Pay and Apple Pay are simulated
 
-Real Google Pay and Apple Pay need merchant registration, and Apple Pay also needs a verified domain (in other words, a blood oath), even in a sandbox. So the buttons and payment sheets on the payment page are look-alikes. When you confirm, the server stands in for the wallet: it asks Espago's sandbox payload generator to encrypt a test card into a real wallet token, Base64-encodes it, stores it on the payment and charges it, as a merchant without PCI DSS certification would. Shopik never sends Espago card data.
+Real Google Pay and Apple Pay need merchant registration, and Apple Pay also needs a verified domain (in other words, a blood oath), even in a sandbox. So the buttons and payment sheets on the payment page are look-alikes. When you confirm, the server stands in for the wallet: it asks Espago's sandbox payload generator to encrypt a test card into a real wallet token, Base64-encodes it and charges it, as a merchant without PCI DSS certification would. Shopik never sends Espago card data.
 
 ### Reversal, refund and settlement
 
-Once a payment is `executed`, its order is paid. Until Espago settles the charge, the order can be cancelled, which reverses the payment. After that it can only be returned, which refunds it. Espago decides when a charge is settled, and Shopik notices at its next status check.
+Once a payment is `executed`, its order is paid. Until Espago settles the charge, the order can be cancelled, which reverses the payment. Once it's settled, the order ships, and from a day later its items can be returned, which refunds them. Espago decides when a charge is settled, and Shopik notices at its next status check.
 
 ## Built with
 
@@ -33,7 +34,7 @@ Once a payment is `executed`, its order is paid. Until Espago settles the charge
 - Bootstrap 5 through Sass
 - [espago_client](https://github.com/KubaJadrzak/espago_client), a typed Espago API client built on Shale and Faraday. I wrote it, which makes it very important :P
 - Devise for user accounts
-- Sidekiq and sidekiq-scheduler, on Redis
+- Sidekiq and sidekiq-scheduler, and Action Cable, on Redis
 - Sorbet with Tapioca, with signatures written as RBS comments
 - Minitest with VCR cassettes, and Playwright end-to-end tests against the real Espago sandbox
 - GitHub Actions running RuboCop and Sorbet, Minitest with SimpleCov coverage, Playwright, and vulnerability scans
@@ -72,7 +73,7 @@ Once a payment is `executed`, its order is paid. Until Espago settles the charge
    ESPAGO_BASE_URL=https://sandbox.espago.com
    ```
 
-   `APP_HOST_URL` is where Espago sends the browser back after a payment. You can also set `REDIS_URL`, which defaults to `redis://localhost:6379/0`.
+   `APP_HOST_URL` is where Espago sends the browser back after a payment. `ESPAGO_BASE_URL` is where Shopik sends its requests, and any address other than the sandbox's also switches Espago's card forms to live. You can also set `REDIS_URL`, which defaults to `redis://localhost:6379/0`.
 
 3. Add your Espago credentials. The committed `config/credentials.yml.enc` is encrypted with my key, so delete it and create your own:
 
@@ -114,9 +115,9 @@ The seeds create 12 products and three users, `user1@example.com`, `user2@exampl
 
 ## Webhooks
 
-Espago reports payment status changes by sending back requests (webhooks) to `POST /back_request`, authenticated with `login_basic_auth` and `password_basic_auth`. Espago can only reach a public HTTPS address and Shopik is only ever run locally, so in practice no back request arrives. The endpoint is there because a complete integration needs one, and the tests cover it.
+Espago reports payment status changes by sending back requests (webhooks) to `POST /back_request`, authenticated with `login_basic_auth` and `password_basic_auth`. Shopik answers 503 when it couldn't ask Espago for the charge, so that Espago tries again later, and 200 otherwise. Espago can only reach a public HTTPS address and Shopik is only ever run locally, so in practice no back request arrives. The endpoint is there because a complete integration needs one, and the tests cover it.
 
-Instead, Shopik asks Espago for the state of payments that can still change: a Sidekiq job checks all of them every five minutes, the account page checks your unfinished ones, and an order's page checks that order's. A payment checked in the last ten seconds is skipped.
+Instead, Shopik asks Espago for the state of payments that can still change: a Sidekiq job checks all of them every five minutes, opening one of the account pages checks your unfinished ones, and opening an order's page checks that order's. Those pages don't wait for the answer: they refresh themselves when a payment changes. A payment checked in the last ten seconds is skipped.
 
 ## Tests
 
@@ -154,9 +155,9 @@ The end-to-end specs pay through the real Espago sandbox, so they need `.env.tes
 | `bundle exec bundler-audit check --update` | Checks gems for known vulnerabilities |
 | `yarn audit` | Checks JS packages for known vulnerabilities |
 
-CI (GitHub Actions) runs three jobs in parallel on every push and pull request:
+CI (GitHub Actions) runs three jobs in parallel on every push:
 
-- `typecheck_and_lint`: RuboCop and Sorbet
+- `typecheck_and_lint`: RuboCop, Sorbet, `tsc` and ESLint
 - `tests`: Minitest, then Playwright. The job summary shows the coverage, and the full report is uploaded as the `coverage` artifact.
 - `vulnerability_check`: Brakeman, bundler-audit and `yarn audit`, which fails only on high or critical advisories
 

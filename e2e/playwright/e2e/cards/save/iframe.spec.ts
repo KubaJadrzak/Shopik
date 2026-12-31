@@ -1,6 +1,6 @@
 import { test, expect } from '../../../support/test'
 import { app, appFactories, appEval } from '../../../support/on-rails'
-import { fillCardIframe, login, placeOrder, iframeSuccess } from '../../../support/command'
+import { fillCardIframe, login, placeOrder, confirm3DSecure } from '../../../support/command'
 
 test.describe('Save Card during iFrame payment', () => {
   test.beforeEach(async ({ page }) => {
@@ -18,7 +18,7 @@ test.describe('Save Card during iFrame payment', () => {
 
     await fillCardIframe(page)
 
-    await iframeSuccess(page)
+    await confirm3DSecure(page)
 
     const orderNumber = await appEval('Order.last.public_id')
     await expect(page.getByText('Payment successful!')).toBeVisible({ timeout: 20_000 })
