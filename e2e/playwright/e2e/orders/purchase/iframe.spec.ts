@@ -40,4 +40,13 @@ test.describe('Order Purchase with iFrame', () => {
     await expect(page.getByText('Payment rejected!')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByText(orderNumber)).toBeVisible()
   })
+
+  test('Enter opens the card form', async ({ page }) => {
+    await placeOrder(page)
+    await page.getByRole('radio', { name: 'iFrame (legacy)', exact: true }).check()
+    await page.waitForFunction('typeof showEspagoFrame === "function"')
+    await page.keyboard.press('Enter')
+
+    await expect(page.locator('#EspagoFrame')).toBeVisible()
+  })
 })
