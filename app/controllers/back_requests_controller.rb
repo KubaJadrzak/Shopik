@@ -16,15 +16,12 @@ class BackRequestsController < ApplicationController
     head :bad_request
   end
 
-  #: -> bool
-  def authenticate_espago!
-    login = Rails.application.credentials.dig(:espago, :login_basic_auth).to_s
-    expected_password = Rails.application.credentials.dig(:espago, :password_basic_auth).to_s
+  private
 
-    authenticate_or_request_with_http_basic do |username, password|
-      login.present? && expected_password.present? &&
-        ActiveSupport::SecurityUtils.secure_compare(username, login) &
-          ActiveSupport::SecurityUtils.secure_compare(password, expected_password)
-    end
+  #: -> void
+  def authenticate_espago!
+    espago = Rails.application.credentials.espago!
+
+    http_basic_authenticate_or_request_with(name: espago.login_basic_auth!, password: espago.password_basic_auth!)
   end
 end

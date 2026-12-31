@@ -12,6 +12,14 @@ class BackRequestsControllerTest < ActionDispatch::IntegrationTest
     @headers = { 'Authorization' => credentials, 'Content-Type' => 'application/json' } #: Hash[String, String]
   end
 
+  test 'RECEIVE should refuse credentials without a colon like any other wrong ones' do
+    ["Basic #{Base64.strict_encode64('no colon')}", 'Basic', 'Bearer token'].each do |authorization|
+      post back_request_path, params: '{}', headers: { 'Authorization' => authorization, 'Content-Type' => 'application/json' }
+
+      assert_response :unauthorized
+    end
+  end
+
   test 'RECEIVE should log the back request and ask Espago for the charge' do
     payment = f.payment(:create, state: 'new')
     check = stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
