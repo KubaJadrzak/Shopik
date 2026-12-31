@@ -6,7 +6,7 @@ module Processor
     class RequestManager
       ESPAGO_PAYMENT_METHODS = { 'cc' => :card, 'google_pay' => :google_pay, 'apple_pay' => :apple_pay }.freeze #: Hash[String, Symbol]
 
-      #: (::Payment payment, EspagoClient::Response[EspagoClient::Model::Charge] response) -> void
+      #: (::Payment payment, EspagoClient::Response::Charge response) -> void
       def initialize(payment, response)
         @payment = payment
         @raw_body = response.raw_body #: String?

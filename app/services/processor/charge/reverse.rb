@@ -5,7 +5,7 @@ module Processor
   module Charge
     class Reverse < Base
       # @override
-      #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
+      #: -> EspagoClient::Response::Charge?
       def process
         charge_id = @payment.espago_charge_id
         return unless charge_id

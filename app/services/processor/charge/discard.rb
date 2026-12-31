@@ -5,7 +5,7 @@ module Processor
   module Charge
     class Discard < Base
       # @override
-      #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
+      #: -> EspagoClient::Response::Charge?
       def process
         Check.new(@payment).process unless @payment.espago_charge_id
 

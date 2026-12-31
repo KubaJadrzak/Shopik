@@ -8,7 +8,7 @@ module Processor
       LOOKUP_PERIOD = 5.minutes #: ActiveSupport::Duration
 
       # @override
-      #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
+      #: -> EspagoClient::Response::Charge?
       def process
         charge_id = @payment.espago_charge_id
 
@@ -21,7 +21,7 @@ module Processor
 
       private
 
-      #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
+      #: -> EspagoClient::Response::Charge?
       def find_charge
         response = look_up if @payment.direct_charge?
         save_state_without_charge('refused') if no_charge?(response) && @payment.created_at <= LOOKUP_PERIOD.ago
@@ -29,7 +29,7 @@ module Processor
         response
       end
 
-      #: -> EspagoClient::Response[EspagoClient::Model::Charge]
+      #: -> EspagoClient::Response::Charge
       def look_up
         request = EspagoClient::Request::Charge::GetByExternalId.new(env: Shopik.espago_env, external_id: @payment.public_id)
 
@@ -37,9 +37,9 @@ module Processor
       end
 
       # Espago ignores the external_id of Secure Web Page and iFrame 3.0 charges, but without an answer the customer had nowhere to pay.
-      #: (EspagoClient::Response[EspagoClient::Model::Charge]? response) -> bool
+      #: (EspagoClient::Response::Charge? response) -> bool
       def no_charge?(response)
-        response.nil? || response.http_status == 404
+        response.nil? || response.charge_not_found?
       end
     end
   end

@@ -88,7 +88,7 @@ class PaymentsController < ApplicationController
   end
 
   # An iFrame 3.0 charge starts in state new with a payment token, and the customer then pays on Shopik's iframe3 page.
-  #: (::Payment, EspagoClient::Response[EspagoClient::Model::Charge]) -> bool
+  #: (::Payment, EspagoClient::Response::Charge) -> bool
   def iframe3_started?(payment, response)
     charge = response.body
     return false unless payment.iframe3? && charge
@@ -96,7 +96,7 @@ class PaymentsController < ApplicationController
     charge.new? && charge.payment_token.present?
   end
 
-  #: (::Payment, EspagoClient::Response[EspagoClient::Model::Charge]) -> void
+  #: (::Payment, EspagoClient::Response::Charge) -> void
   def continue_payment(payment, response)
     charge = response.body
     redirect_url = charge&.redirect_url || charge&.dcc_decision_information&.redirect_url

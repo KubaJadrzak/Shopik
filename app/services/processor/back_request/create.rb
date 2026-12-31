@@ -9,7 +9,7 @@ module Processor
         @back_request = back_request
       end
 
-      #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
+      #: -> EspagoClient::Response::Charge?
       def process
         charge = @back_request.body
         payment = ::Payment.find_by(public_id: charge.description)

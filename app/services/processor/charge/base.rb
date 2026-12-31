@@ -11,7 +11,7 @@ module Processor
       end
 
       # @abstract
-      #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
+      #: -> EspagoClient::Response::Charge?
       def process = super
 
       private
