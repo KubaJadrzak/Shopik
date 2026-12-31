@@ -10,7 +10,7 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
 
     get edit_user_password_path(reset_password_token: token)
 
-    assert_select 'em', '(6 characters minimum)'
+    assert_select 'small', '6 characters minimum'
     assert_select 'input[name="user[reset_password_token]"][value=?]', token
 
     put user_password_path, params: {
@@ -38,8 +38,8 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     }
 
     assert_response 422
-    assert_select 'li', "Password confirmation doesn't match Password"
-    assert_select 'em', '(6 characters minimum)'
+    assert_select '.alert li', "Password confirmation doesn't match Password"
+    assert_select 'small', '6 characters minimum'
     assert user.reload.valid_password?('example123')
   end
 end

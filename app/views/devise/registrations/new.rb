@@ -5,7 +5,7 @@ class Views::Devise::Registrations::New < Views::Devise::Base
   #: -> void
   def view_template
     render Components::DeviseCard.new(title: 'Sign Up') do
-      errors
+      render Components::FormErrors.new(errors: @resource.errors)
       sign_up_form
       div(class: 'mt-3 text-center') do
         a(class: 'text-muted', href: new_user_session_path) { 'Already have an account? Sign In' }
@@ -14,18 +14,6 @@ class Views::Devise::Registrations::New < Views::Devise::Base
   end
 
   private
-
-  #: -> void
-  def errors
-    return if @resource.errors.none?
-
-    div(class: 'alert alert-danger') do
-      h5 { 'There were problems with your sign up:' }
-      ul do
-        @resource.errors.full_messages.each { |message| li { message } }
-      end
-    end
-  end
 
   #: -> void
   def sign_up_form

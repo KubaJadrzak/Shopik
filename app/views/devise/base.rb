@@ -7,4 +7,9 @@ class Views::Devise::Base < Views::Base
   def initialize(resource:)
     @resource = resource
   end
+
+  private
+
+  #: -> Integer
+  def minimum_password_length = ::Devise.password_length.min
 end

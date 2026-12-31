@@ -11,13 +11,13 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   #: -> void
   def edit
-    render Views::Devise::Registrations::Edit.new(resource:, minimum_password_length: Devise.password_length.min)
+    render Views::Devise::Registrations::Edit.new(resource:)
   end
 
   #: -> void
   def create
     super do |resource|
-      next if resource.persisted?
+      next if resource.errors.empty?
 
       return render Views::Devise::Registrations::New.new(resource:), status: Devise.responder.error_status
     end
@@ -25,11 +25,10 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   #: -> void
   def update
-    if resource.update_with_password(account_update_params)
-      bypass_sign_in resource
-      redirect_to account_path, notice: 'Account updated successfully.', status: :see_other
-    else
-      redirect_to edit_user_registration_path, alert: resource.errors.full_messages.join(', ')
+    super do |resource|
+      next if resource.errors.empty?
+
+      return render Views::Devise::Registrations::Edit.new(resource:), status: Devise.responder.error_status
     end
   end
 
@@ -47,6 +46,10 @@ class Users::RegistrationsController < Devise::RegistrationsController
   end
 
   private
+
+  # @override(allow_incompatible: :visibility)
+  #: (::User) -> String
+  def after_update_path_for(_resource) = account_path
 
   #: -> bool
   def discard_unfinished_payments

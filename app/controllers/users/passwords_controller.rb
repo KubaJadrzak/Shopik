@@ -20,7 +20,7 @@ class Users::PasswordsController < Devise::PasswordsController
   #: -> void
   def edit
     super
-    render edit_view
+    render Views::Devise::Passwords::Edit.new(resource:)
   end
 
   #: -> void
@@ -28,14 +28,7 @@ class Users::PasswordsController < Devise::PasswordsController
     super do |resource|
       next if resource.errors.empty?
 
-      return render edit_view, status: Devise.responder.error_status
+      return render Views::Devise::Passwords::Edit.new(resource:), status: Devise.responder.error_status
     end
-  end
-
-  private
-
-  #: -> Views::Devise::Passwords::Edit
-  def edit_view
-    Views::Devise::Passwords::Edit.new(resource:, minimum_password_length: Devise.password_length.min)
   end
 end

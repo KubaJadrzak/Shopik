@@ -60,21 +60,22 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     }
 
     assert_redirected_to account_path
-    assert_equal 'Account updated successfully.', flash[:notice]
+    assert_equal 'Your account has been updated successfully.', flash[:notice]
     assert_equal 'new.email@example.com', user.reload.email
     assert user.valid_password?('new password')
     follow_redirect!
     assert_response :success
   end
 
-  test 'UPDATE should keep the account and name the error when the current password is wrong' do
+  test 'UPDATE should render the form with the errors and entered values when the current password is wrong' do
     user = f.user(:create, email: 'jan@example.com')
     sign_in user
 
     put user_registration_path, params: { user: { email: 'new.email@example.com', current_password: 'wrong' } }
 
-    assert_redirected_to edit_user_registration_path
-    assert_equal 'Current password is invalid', flash[:alert]
+    assert_response 422
+    assert_select '.alert li', 'Current password is invalid'
+    assert_select 'input#user_email[value=?]', 'new.email@example.com'
     assert_equal 'jan@example.com', user.reload.email
   end
 

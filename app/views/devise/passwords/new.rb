@@ -5,8 +5,8 @@ class Views::Devise::Passwords::New < Views::Devise::Base
   #: -> void
   def view_template
     render Components::DeviseCard.new(title: 'Forgot Your Password?') do
+      render Components::FormErrors.new(errors: @resource.errors)
       form_for @resource, as: :user, url: user_password_path, html: { method: :post }, data: { turbo: 'false' } do |f|
-        render Components::DeviseErrorMessages.new(resource: @resource)
         div(class: 'form-group') do
           f.label :email, class: 'form-label'
           f.email_field :email, autofocus: true, autocomplete: 'email', class: 'form-control'
