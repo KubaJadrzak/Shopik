@@ -13,7 +13,10 @@ class Views::Devise::Sessions::New < Views::Devise::Base
         a(class: 'text-muted', href: new_user_registration_path) { "Don't have an account? Create one" }
       end
     end
-    render Components::DemoLoginController.new(email: 'user1@example.com', password: 'password')
+    div(class: 'mt-3 text-center') do
+      button_to 'Sign in as Example User', user_session_path,
+                params: { user: { email: 'user1@example.com', password: 'password' } }, class: 'btn btn-primary'
+    end
   end
 
   private
