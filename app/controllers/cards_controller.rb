@@ -9,19 +9,15 @@ class CardsController < AuthenticatedController
 
   #: -> void
   def destroy
-    card = find_card
-    ::Processor::Client::Delete.new(card.espago_client_id).process
-    card.destroy!
+    raise CardError, 'We could not delete your Saved Card. Please try again!' unless ::Processor::Card::Delete.new(find_card).process
 
     redirect_to account_path, notice: 'We have successfully deleted your Saved Card!'
-  rescue ::Processor::Client::Delete::ClientNotDeleted
-    raise CardError, 'We could not delete your Saved Card. Please try again!'
   end
 
   private
 
   #: -> ::Card
   def find_card
-    current_user.cards.includes(:payments).find_by(public_id: params[:public_id]) || raise(CardError)
+    current_user.cards.find_by(public_id: params[:public_id]) || raise(CardError)
   end
 end
