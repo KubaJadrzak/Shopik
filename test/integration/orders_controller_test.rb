@@ -98,7 +98,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
 
   test 'RETRY_PAYMENT should find an unconfirmed charge before discarding it' do
     order = f.order(:create, user: @user)
-    payment = f.payment(:create, order:, state: 'unconfirmed', payment_method: 'iframe')
+    payment = f.payment(:create, order:, state: 'unconfirmed', integration: 'iframe')
     stub_request(:get, "https://sandbox.espago.com/api/charges/external_id/#{payment.public_id}")
       .to_return(status: 200, body: { id: 'pay_1', state: 'tds_redirected' }.to_json)
     stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/discard')
@@ -112,7 +112,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
 
   test 'RETRY_PAYMENT should not start a new payment while the old one is unconfirmed' do
     order = f.order(:create, user: @user)
-    payment = f.payment(:create, order:, state: 'unconfirmed', payment_method: 'iframe')
+    payment = f.payment(:create, order:, state: 'unconfirmed', integration: 'iframe')
     stub_request(:get, "https://sandbox.espago.com/api/charges/external_id/#{payment.public_id}").to_return(status: 404)
 
     post retry_payment_order_path(order)

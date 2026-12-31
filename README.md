@@ -2,7 +2,7 @@
 
 Shopik is a demo shop whose real purpose is a complete and secure integration with the [Espago](https://start.espago.com/pl/docs) payment gateway. You browse products, add them to a cart, place an order and pay for it through Espago's sandbox.
 
-<img width="456" alt="Payment page with the order summary, the payment method choice, Google Pay and Apple Pay buttons, and a switch to save the card" src="docs/payment-page.png" />
+<img width="456" alt="Payment page with the order summary, the choice of how to pay, Google Pay and Apple Pay buttons, and a switch to save the card" src="docs/payment-page.png" />
 
 ## Features
 

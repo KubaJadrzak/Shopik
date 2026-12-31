@@ -13,6 +13,20 @@ module PaymentsControllerTest
       sign_in @user
     end
 
+    test 'SHOW should show the integration, and the payment method once it is known' do
+      payment = f.payment(:create, order: @order, integration: 'iframe3')
+
+      get payment_path(payment)
+
+      assert_select 'div:has(> strong:contains("Integration:"))', text: 'Integration: iFrame 3.0', count: 1
+      assert_select 'div:has(> strong:contains("Payment Method:"))', text: 'Payment Method: N/A', count: 1
+
+      payment.update!(payment_method: 'google_pay')
+      get payment_path(payment)
+
+      assert_select 'div:has(> strong:contains("Payment Method:"))', text: 'Payment Method: Google Pay', count: 1
+    end
+
     test 'SHOW should list requests and back requests in the order they happened' do
       payment = f.payment(:create, order: @order, state: 'refunded')
       registration = f.request(:create, payment:, action: :register_web_page, created_at: 5.minutes.ago)

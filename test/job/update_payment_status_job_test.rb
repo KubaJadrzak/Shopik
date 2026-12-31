@@ -29,7 +29,7 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
   end
 
   test 'look up an unconfirmed payment by its external_id' do
-    payment = f.payment(:create, state: 'unconfirmed', payment_method: 'iframe')
+    payment = f.payment(:create, state: 'unconfirmed', integration: 'iframe')
     stub_request(:get, "https://sandbox.espago.com/api/charges/external_id/#{payment.public_id}")
       .to_return(status: 200, body: { id: 'pay_1', state: 'rejected' }.to_json)
 
@@ -40,8 +40,8 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
   end
 
   test 'refuse an unconfirmed payment only when Espago still has no charge after five minutes' do
-    recent = f.payment(:create, state: 'unconfirmed', payment_method: 'iframe', created_at: 4.minutes.ago)
-    old = f.payment(:create, state: 'unconfirmed', payment_method: 'iframe', created_at: 6.minutes.ago)
+    recent = f.payment(:create, state: 'unconfirmed', integration: 'iframe', created_at: 4.minutes.ago)
+    old = f.payment(:create, state: 'unconfirmed', integration: 'iframe', created_at: 6.minutes.ago)
     stub_request(:get, "https://sandbox.espago.com/api/charges/external_id/#{recent.public_id}").to_return(status: 404)
     stub_request(:get, "https://sandbox.espago.com/api/charges/external_id/#{old.public_id}").to_return(status: 404)
 
@@ -52,7 +52,7 @@ class UpdatePaymentStatusJobTest < ActiveJob::TestCase
   end
 
   test 'keep an old payment unconfirmed while Espago does not answer' do
-    payment = f.payment(:create, state: 'unconfirmed', payment_method: 'iframe', created_at: 1.day.ago)
+    payment = f.payment(:create, state: 'unconfirmed', integration: 'iframe', created_at: 1.day.ago)
     stub_request(:get, "https://sandbox.espago.com/api/charges/external_id/#{payment.public_id}").to_timeout
 
     UpdatePaymentStatusJob.perform_now

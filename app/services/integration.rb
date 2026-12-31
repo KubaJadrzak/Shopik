@@ -1,11 +1,11 @@
 # typed: strict
 # frozen_string_literal: true
 
-module PaymentMethod
+module Integration
   ALL = [
     SecureWebPage.new,
-    Iframe.new,
     Iframe3.new,
+    Iframe.new,
     GooglePay.new,
     ApplePay.new,
     SavedCard.new,
@@ -13,11 +13,11 @@ module PaymentMethod
 
   class << self
     #: (String param) -> Base?
-    def from_param(param) = ALL.find { |payment_method| payment_method.selected_by?(param) }
+    def from_param(param) = ALL.find { |integration| integration.selected_by?(param) }
 
     #: (::Payment) -> Base
     def of(payment)
-      ALL.find { |payment_method| payment_method.name == payment.payment_method } #: as !nil
+      ALL.find { |integration| integration.name == payment.integration } #: as !nil
     end
   end
 end

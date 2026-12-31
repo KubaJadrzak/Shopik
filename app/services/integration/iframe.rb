@@ -1,11 +1,19 @@
 # typed: strict
 # frozen_string_literal: true
 
-module PaymentMethod
+module Integration
   class Iframe < DirectCharge
     # @override
+    #: -> String
+    def name = 'iframe'
+
+    # @override
+    #: -> String
+    def label = 'iFrame (legacy)'
+
+    # @override
     #: -> Symbol
-    def espago_channel = :elavon_cc
+    def payment_method = :card
 
     # @override
     #: -> bool
@@ -16,6 +24,10 @@ module PaymentMethod
     def payment_means(_order, form) = form.card_token
 
     private
+
+    # @override
+    #: -> String
+    def channel = 'elavon_cc'
 
     # @override
     #: (EspagoClient::Request::Charge::Create::Body body, String? payment_means) -> void

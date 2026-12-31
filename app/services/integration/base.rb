@@ -1,19 +1,33 @@
 # typed: strict
 # frozen_string_literal: true
 
-module PaymentMethod
+module Integration
   # @abstract
   class Base
     include Errors::PaymentErrors
 
+    # @abstract
     #: -> String
-    def name = self.class.name.to_s.demodulize.underscore
+    def name = super
+
+    # @abstract
+    #: -> String
+    def label = super
+
+    # @abstract
+    #: -> Symbol
+    def action = super
+
+    # @abstract
+    #: (::Payment payment, String? payment_means) -> EspagoClient::Request::Base[untyped, EspagoClient::Response::Charge]
+    def charge_request(payment, payment_means) = super
 
     #: (String param) -> bool
     def selected_by?(param) = param == name
 
+    # Nil where the customer picks it on Espago's page.
     #: -> Symbol?
-    def espago_channel = nil
+    def payment_method = nil
 
     #: -> bool
     def direct_charge? = false
@@ -23,14 +37,6 @@ module PaymentMethod
 
     #: (::Order, PaymentForm) -> String?
     def payment_means(_order, _form) = nil
-
-    # @abstract
-    #: (::Payment payment, String? payment_means) -> EspagoClient::Request::Base[untyped, EspagoClient::Response::Charge]
-    def charge_request(payment, payment_means) = super
-
-    # @abstract
-    #: -> Symbol
-    def action = super
 
     private
 

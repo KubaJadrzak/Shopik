@@ -1,11 +1,19 @@
 # typed: strict
 # frozen_string_literal: true
 
-module PaymentMethod
+module Integration
   class GooglePay < DirectCharge
     # @override
+    #: -> String
+    def name = 'google_pay'
+
+    # @override
+    #: -> String
+    def label = 'Google Pay'
+
+    # @override
     #: -> Symbol
-    def espago_channel = :elavon_google_pay
+    def payment_method = :google_pay
 
     # Shopik has no Google Pay merchant account, so Espago's sandbox makes the token the customer's wallet would.
     # @override
@@ -17,6 +25,10 @@ module PaymentMethod
     end
 
     private
+
+    # @override
+    #: -> String
+    def channel = 'elavon_google_pay'
 
     # @override
     #: (EspagoClient::Request::Charge::Create::Body body, String? payment_means) -> void

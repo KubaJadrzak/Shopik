@@ -32,9 +32,9 @@ class PaymentsController < ApplicationController
     order = find_order(form.order_number)
     return redirect_unpayable_order(order) unless order.payable?
 
-    payment_method = PaymentMethod.from_param(form.payment_method.to_s) || payment_error!
-    payment_means = payment_method.payment_means(order, form)
-    payment = start_payment(order, payment_method, form)
+    integration = Integration.from_param(form.integration.to_s) || payment_error!
+    payment_means = integration.payment_means(order, form)
+    payment = start_payment(order, integration, form)
     return redirect_unpayable_order(order) unless payment
 
     response = ::Processor::Charge::Create.new(payment, payment_means:).process
@@ -80,13 +80,13 @@ class PaymentsController < ApplicationController
     redirect_to order_path(order), alert: 'This order already has a payment!'
   end
 
-  #: (::Order, PaymentMethod::Base, PaymentForm) -> ::Payment?
-  def start_payment(order, payment_method, form)
+  #: (::Order, Integration::Base, PaymentForm) -> ::Payment?
+  def start_payment(order, integration, form)
     order.start_payment(
       amount:         order.total_price,
-      payment_method: payment_method.name,
-      espago_channel: payment_method.espago_channel,
-      cof:            (:storing if payment_method.saves_cards? && form.save_card),
+      integration:    integration.name,
+      payment_method: integration.payment_method,
+      cof:            (:storing if integration.saves_cards? && form.save_card),
       kind:           :sale,
     )
   end

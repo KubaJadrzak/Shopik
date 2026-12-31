@@ -5,7 +5,7 @@ FactoryBot.define do
     association :order
     amount { 10.00 }
     state { 'new' }
-    payment_method { 'secure_web_page' }
+    integration { 'secure_web_page' }
     currency { 'PLN' }
     kind { 'sale' }
     created_at { Time.current }

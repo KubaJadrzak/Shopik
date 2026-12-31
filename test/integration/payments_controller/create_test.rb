@@ -17,8 +17,8 @@ module PaymentsControllerTest
     test 'CREATE should charge apple pay with the encoded wallet token' do
       VCR.use_cassette('CREATE should charge apple pay with the encoded wallet token') do
         post payments_path, params: {
-          order_number:   @order.public_id,
-          payment_method: 'apple_pay',
+          order_number: @order.public_id,
+          integration:  'apple_pay',
         }
       end
       payment = @order.payments.sole
@@ -46,8 +46,8 @@ module PaymentsControllerTest
       assert_equal 'executed', payment.state
       assert_equal @order.total_price, payment.amount
       assert_equal 'PLN', payment.currency
+      assert_equal 'apple_pay', payment.integration
       assert_equal 'apple_pay', payment.payment_method
-      assert_equal 'elavon_apple_pay', payment.espago_channel
       assert payment.espago_charge_id
       assert payment.espago_client_id
       assert_equal %w[create_charge check_charge], payment.requests.map(&:action)
@@ -58,8 +58,8 @@ module PaymentsControllerTest
     test 'CREATE should charge google pay with the encoded wallet token' do
       VCR.use_cassette('CREATE should charge google pay with the encoded wallet token') do
         post payments_path, params: {
-          order_number:   @order.public_id,
-          payment_method: 'google_pay',
+          order_number: @order.public_id,
+          integration:  'google_pay',
         }
       end
       payment = @order.payments.sole
@@ -90,8 +90,8 @@ module PaymentsControllerTest
 
       assert_equal 'new', payment.state
       assert_equal @order.total_price, payment.amount
+      assert_equal 'google_pay', payment.integration
       assert_equal 'google_pay', payment.payment_method
-      assert_equal 'elavon_google_pay', payment.espago_channel
       assert payment.espago_charge_id
       assert payment.espago_client_id
       assert_equal %w[create_charge], payment.requests.map(&:action)
@@ -99,11 +99,11 @@ module PaymentsControllerTest
       assert_nil payment.espago_payment_token
     end
 
-    test 'CREATE should initialize iframe3 payment when iframe3 payment method' do
-      VCR.use_cassette('CREATE should initialize iframe3 payment when iframe3 payment method') do
+    test 'CREATE should start an iframe3 payment' do
+      VCR.use_cassette('CREATE should start an iframe3 payment') do
         post payments_path, params: {
-          order_number:   @order.public_id,
-          payment_method: 'iframe3',
+          order_number: @order.public_id,
+          integration:  'iframe3',
         }
       end
       payment = @order.payments.sole
@@ -123,8 +123,8 @@ module PaymentsControllerTest
 
       assert_equal 'new', payment.state
       assert_equal @order.total_price, payment.amount
-      assert_equal 'iframe3', payment.payment_method
-      assert_nil payment.espago_channel
+      assert_equal 'iframe3', payment.integration
+      assert_nil payment.payment_method
       assert payment.espago_charge_id
       assert payment.espago_client_id
       assert_equal %w[start_iframe3], payment.requests.map(&:action)
@@ -132,11 +132,11 @@ module PaymentsControllerTest
       assert_equal '5ca0438f-1669-4e11-beb1-037521a52f1e', payment.espago_payment_token
     end
 
-    test 'CREATE should create secure web page payment when secure web page payment method' do
-      VCR.use_cassette('CREATE should create secure web page payment when secure web page payment method') do
+    test 'CREATE should start a secure web page payment' do
+      VCR.use_cassette('CREATE should start a secure web page payment') do
         post payments_path, params: {
-          order_number:   @order.public_id,
-          payment_method: 'secure_web_page',
+          order_number: @order.public_id,
+          integration:  'secure_web_page',
         }
       end
       payment = @order.payments.sole
@@ -159,20 +159,20 @@ module PaymentsControllerTest
 
       assert_equal 'new', payment.state
       assert_equal @order.total_price, payment.amount
-      assert_equal 'secure_web_page', payment.payment_method
-      assert_nil payment.espago_channel
+      assert_equal 'secure_web_page', payment.integration
+      assert_nil payment.payment_method
       assert payment.espago_charge_id
       assert payment.espago_client_id
       assert_equal %w[register_web_page], payment.requests.map(&:action)
       assert_nil payment.cof
     end
 
-    test 'CREATE should create iframe payment when iframe payment method' do
-      VCR.use_cassette('CREATE should create iframe payment when iframe payment method') do
+    test 'CREATE should start an iframe payment' do
+      VCR.use_cassette('CREATE should start an iframe payment') do
         post payments_path, params: {
-          order_number:   @order.public_id,
-          payment_method: 'iframe',
-          card_token:     'cc_a34spW543uXnlCFSO',
+          order_number: @order.public_id,
+          integration:  'iframe',
+          card_token:   'cc_a34spW543uXnlCFSO',
         }
       end
       payment = @order.payments.sole
@@ -196,8 +196,8 @@ module PaymentsControllerTest
 
       assert_equal 'new', payment.state
       assert_equal @order.total_price, payment.amount
-      assert_equal 'iframe', payment.payment_method
-      assert_equal 'elavon_cc', payment.espago_channel
+      assert_equal 'iframe', payment.integration
+      assert_equal 'card', payment.payment_method
       assert payment.espago_charge_id
       assert payment.espago_client_id
       assert_equal %w[create_charge], payment.requests.map(&:action)
@@ -209,8 +209,8 @@ module PaymentsControllerTest
 
       VCR.use_cassette('CREATE should charge a saved card through its espago client') do
         post payments_path, params: {
-          order_number:   @order.public_id,
-          payment_method: card.public_id,
+          order_number: @order.public_id,
+          integration:  card.public_id,
         }
       end
       payment = @order.payments.sole
@@ -234,8 +234,8 @@ module PaymentsControllerTest
 
       assert_equal 'new', payment.state
       assert_equal @order.total_price, payment.amount
+      assert_equal 'saved_card', payment.integration
       assert_equal 'saved_card', payment.payment_method
-      assert_equal 'elavon_cc', payment.espago_channel
       assert payment.espago_charge_id
       assert payment.espago_client_id
       assert_equal %w[create_charge], payment.requests.map(&:action)
@@ -245,9 +245,9 @@ module PaymentsControllerTest
     test 'CREATE should create storing payment when the customer saves the card' do
       VCR.use_cassette('CREATE should create storing payment when the customer saves the card') do
         post payments_path, params: {
-          order_number:   @order.public_id,
-          payment_method: 'secure_web_page',
-          save_card:      'true',
+          order_number: @order.public_id,
+          integration:  'secure_web_page',
+          save_card:    'true',
         }
       end
       payment = @order.payments.sole
@@ -269,7 +269,7 @@ module PaymentsControllerTest
 
       assert_equal 'new', payment.state
       assert_equal @order.total_price, payment.amount
-      assert_equal 'secure_web_page', payment.payment_method
+      assert_equal 'secure_web_page', payment.integration
       assert payment.espago_charge_id
       assert payment.espago_client_id
       assert_equal %w[register_web_page], payment.requests.map(&:action)
@@ -282,10 +282,10 @@ module PaymentsControllerTest
       stub_request(:post, 'https://sandbox.espago.com/api/charges')
         .to_return(status: 201, body: { id: 'pay_1', state: 'tds_redirected', redirect_url: 'https://sandbox.espago.com/3ds' }.to_json)
 
-      ['apple_pay', card.public_id].each do |payment_method|
+      ['apple_pay', card.public_id].each do |integration|
         order = f.order(:create, user: @user)
 
-        post payments_path, params: { order_number: order.public_id, payment_method:, save_card: 'true' }
+        post payments_path, params: { order_number: order.public_id, integration:, save_card: 'true' }
 
         assert_nil order.payments.sole.cof
       end
@@ -297,9 +297,9 @@ module PaymentsControllerTest
       stub_request(:post, 'https://sandbox.espago.com/api/charges').to_return(status: 201, body: charge)
 
       post payments_path, params: {
-        order_number:   @order.public_id,
-        payment_method: 'iframe',
-        card_token:     'cc_a34spW543uXnlCFSO',
+        order_number: @order.public_id,
+        integration:  'iframe',
+        card_token:   'cc_a34spW543uXnlCFSO',
       }
       payment = @order.payments.sole
 

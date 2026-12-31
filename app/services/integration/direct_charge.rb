@@ -1,9 +1,13 @@
 # typed: strict
 # frozen_string_literal: true
 
-module PaymentMethod
+module Integration
   # @abstract
   class DirectCharge < Base
+    # @override
+    #: -> Symbol
+    def action = :create_charge
+
     # @override
     #: -> bool
     def direct_charge? = true
@@ -18,17 +22,17 @@ module PaymentMethod
         body.external_id = payment.public_id
         body.positive_url = positive_url(payment)
         body.negative_url = negative_url(payment)
-        body.channel = payment.espago_channel
+        body.channel = channel
         body.cof = payment.cof
         pay_with(body, payment_means)
       end
     end
 
-    # @override
-    #: -> Symbol
-    def action = :create_charge
-
     private
+
+    # @abstract
+    #: -> String
+    def channel = super
 
     # @abstract
     #: (EspagoClient::Request::Charge::Create::Body body, String? payment_means) -> void

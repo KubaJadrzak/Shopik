@@ -82,6 +82,28 @@ module PaymentsControllerTest
       assert_equal 'Payment rejected!', flash[:alert]
     end
 
+    test 'SUCCESS should learn from the charge what the customer paid with on the page of Espago' do
+      { 'cc' => 'card', 'google_pay' => 'google_pay', 'apple_pay' => 'apple_pay', 'added_later' => nil }.each do |espago_name, payment_method|
+        payment = f.payment(:create, order: f.order(:create, user: @user), espago_charge_id: 'pay_1', integration: 'secure_web_page')
+        stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+          .to_return(status: 200, body: { id: 'pay_1', state: 'executed', payment_method: espago_name }.to_json)
+
+        get success_payment_path(payment)
+
+        assert_equal [payment_method], [payment.reload.payment_method]
+      end
+    end
+
+    test 'SUCCESS should keep the payment method of a Saved Card, which Espago reports as a card' do
+      payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1', integration: 'saved_card', payment_method: 'saved_card')
+      stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+        .to_return(status: 200, body: { id: 'pay_1', state: 'executed', payment_method: 'cc' }.to_json)
+
+      get success_payment_path(payment)
+
+      assert_equal 'saved_card', payment.reload.payment_method
+    end
+
     test 'SUCCESS should keep a payment executed when Espago says its charge was refunded' do
       payment = f.payment(:create, :settled, order: @order, espago_charge_id: 'pay_1')
       stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')

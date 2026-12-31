@@ -20,10 +20,10 @@ class Payment < PublicIdRecord
   # Their charge can still change at Espago without Shopik doing anything.
   scope :should_be_checked, -> { unfinished.or(where(state: 'executed', settled_at: nil)) }
 
-  enum :payment_method, %i[iframe secure_web_page iframe3 google_pay apple_pay saved_card]
+  enum :integration, %i[iframe secure_web_page iframe3 google_pay apple_pay saved_card]
+  enum :payment_method, %i[card google_pay apple_pay saved_card], scopes: false, instance_methods: false
   enum :cof, %i[storing]
   enum :kind, %i[sale]
-  enum :espago_channel, %i[elavon_cc elavon_google_pay elavon_apple_pay]
 
   class << self
     #: (String? state) -> Symbol
@@ -66,7 +66,7 @@ class Payment < PublicIdRecord
   def refused? = state == 'refused'
 
   #: -> bool
-  def direct_charge? = PaymentMethod.of(self).direct_charge?
+  def direct_charge? = Integration.of(self).direct_charge?
 
   #: -> bool
   def settled? = !settled_at.nil?

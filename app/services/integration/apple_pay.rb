@@ -1,11 +1,19 @@
 # typed: strict
 # frozen_string_literal: true
 
-module PaymentMethod
+module Integration
   class ApplePay < DirectCharge
     # @override
+    #: -> String
+    def name = 'apple_pay'
+
+    # @override
+    #: -> String
+    def label = 'Apple Pay'
+
+    # @override
     #: -> Symbol
-    def espago_channel = :elavon_apple_pay
+    def payment_method = :apple_pay
 
     # Shopik has no Apple Pay merchant account, so Espago's sandbox makes the token the customer's wallet would.
     # @override
@@ -17,6 +25,10 @@ module PaymentMethod
     end
 
     private
+
+    # @override
+    #: -> String
+    def channel = 'elavon_apple_pay'
 
     # @override
     #: (EspagoClient::Request::Charge::Create::Body body, String? payment_means) -> void

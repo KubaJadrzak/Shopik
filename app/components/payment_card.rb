@@ -22,7 +22,8 @@ class Components::PaymentCard < Components::DetailsCard
       render Components::StatusBadge.new(outcome: payment.outcome, label: payment.state.humanize)
     end
     grid.item('Settled') { payment.settled? ? 'Yes' : 'No' }
-    grid.item('Payment Method') { payment.payment_method.humanize }
+    grid.item('Integration') { Integration.of(payment).label }
+    grid.item('Payment Method') { payment.payment_method&.titleize || 'N/A' }
     grid.item('Amount') { payment.amount.to_s }
     grid.item('Currency') { payment.currency }
     grid.item('Reject Reason') { payment.reject_reason || 'N/A' }

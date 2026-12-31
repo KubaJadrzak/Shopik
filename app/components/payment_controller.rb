@@ -5,11 +5,11 @@ module Components
   class PaymentController < Controller
     self.controller_name = 'payment'
 
-    actions :updatePaymentMethod, :processPayment
+    actions :updateSaveCard, :processPayment
     action :payWithWallet do
       param :wallet
     end
-    targets :form, :formBtn, :paymentMethod, :saveCard
+    targets :form, :formBtn, :integration, :saveCard
 
     #: (public_key: String) -> void
     def initialize(public_key:)

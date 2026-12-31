@@ -30,7 +30,7 @@ test.describe('Cancel Order', () => {
 
   test('unpaid', async ({ page }) => {
     await placeOrder(page)
-    await expect(page.getByText('Choose Payment Method')).toBeVisible()
+    await expect(page.getByText('Choose How to Pay')).toBeVisible()
     const orderNumber = await appEval('Order.last.public_id')
     await page.goto(`/orders/${orderNumber}`)
 

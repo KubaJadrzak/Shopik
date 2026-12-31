@@ -19,7 +19,7 @@ export async function login(page: Page) {
 }
 
 export async function swpSuccess(page: Page) {
-  await expect(page.getByText('Choose Payment Method')).toBeVisible()
+  await expect(page.getByText('Choose How to Pay')).toBeVisible()
   await page.getByLabel('Secure Web Page').check()
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(1000)
@@ -36,7 +36,7 @@ export async function swpSuccess(page: Page) {
 }
 
 export async function swpFail(page: Page) {
-  await expect(page.getByText('Choose Payment Method')).toBeVisible()
+  await expect(page.getByText('Choose How to Pay')).toBeVisible()
   await page.getByLabel('Secure Web Page').check()
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(1000)
@@ -67,7 +67,7 @@ export async function iframeFail(page: Page) {
 }
 
 export async function fillCardIframe(page: Page) {
-  await expect(page.getByText('Choose Payment Method')).toBeVisible()
+  await expect(page.getByText('Choose How to Pay')).toBeVisible()
   await page.getByRole('radio', { name: 'iFrame (legacy)', exact: true }).check()
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(1000)
@@ -93,7 +93,7 @@ export async function payWithApplePay(page: Page) {
 }
 
 export async function withCard(page: Page) {
-  await expect(page.getByText('Choose Payment Method')).toBeVisible()
+  await expect(page.getByText('Choose How to Pay')).toBeVisible()
   await page.getByRole('radio', { name: /^\*{4} \*{4} \*{4} \d{4}/ }).check()
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(1000)

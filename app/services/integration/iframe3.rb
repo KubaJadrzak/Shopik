@@ -1,8 +1,20 @@
 # typed: strict
 # frozen_string_literal: true
 
-module PaymentMethod
+module Integration
   class Iframe3 < Base
+    # @override
+    #: -> String
+    def name = 'iframe3'
+
+    # @override
+    #: -> String
+    def label = 'iFrame 3.0'
+
+    # @override
+    #: -> Symbol
+    def action = :start_iframe3
+
     # @override
     #: -> bool
     def saves_cards? = true
@@ -17,9 +29,5 @@ module PaymentMethod
         body.cof = payment.cof
       end
     end
-
-    # @override
-    #: -> Symbol
-    def action = :start_iframe3
   end
 end

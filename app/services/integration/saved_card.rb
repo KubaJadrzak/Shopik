@@ -1,21 +1,29 @@
 # typed: strict
 # frozen_string_literal: true
 
-module PaymentMethod
+module Integration
   class SavedCard < DirectCharge
+    # @override
+    #: -> String
+    def name = 'saved_card'
+
+    # @override
+    #: -> String
+    def label = 'Saved Card'
+
+    # @override
+    #: -> Symbol
+    def payment_method = :saved_card
+
     # @override
     #: (String param) -> bool
     def selected_by?(param) = param.start_with?('card_')
 
     # @override
-    #: -> Symbol
-    def espago_channel = :elavon_cc
-
-    # @override
     #: (::Order, PaymentForm) -> String
     def payment_means(order, form)
       user = order.user #: as !nil
-      card = user.cards.find_by(public_id: form.payment_method) #: ::Card?
+      card = user.cards.find_by(public_id: form.integration) #: ::Card?
       payment_error! unless card
       payment_error!('This card has expired!') if card.expired?
 
@@ -23,6 +31,10 @@ module PaymentMethod
     end
 
     private
+
+    # @override
+    #: -> String
+    def channel = 'elavon_cc'
 
     # @override
     #: (EspagoClient::Request::Charge::Create::Body body, String? payment_means) -> void

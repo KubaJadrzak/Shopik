@@ -5,6 +5,7 @@ class Views::Payments::New < Views::Base
   include Phlex::Rails::Helpers::HiddenFieldTag
 
   PaymentController = Components::PaymentController
+  ESPAGO_FORMS = [Integration::SecureWebPage.new, Integration::Iframe3.new, Integration::Iframe.new].freeze #: Array[Integration::Base]
 
   #: (order: ::Order, cards: Enumerable[::Card], public_key: String) -> void
   def initialize(order:, cards:, public_key:)
@@ -19,7 +20,7 @@ class Views::Payments::New < Views::Base
       div(class: 'card p-4') do
         h5(class: 'mb-4 text-center') { 'Order Summary' }
         render Components::OrderItemsTable.new(order: @order)
-        h5(class: 'my-4 text-center') { 'Choose Payment Method' }
+        h5(class: 'my-4 text-center') { 'Choose How to Pay' }
         span(class: 'mb-4 text-center') do
           plain 'You are about to pay '
           strong { number_to_currency(@order.total_price) }
@@ -41,22 +42,20 @@ class Views::Payments::New < Views::Base
     form_with url: payments_path, method: :post,
               html: { id: 'espago_form', data: merge(PaymentController.form_target_anchor, turbo: false) } do |form|
       hidden_field_tag :order_number, @order.public_id
-      payment_methods
+      integrations
       form.submit 'Process Payment', class: 'd-none', data: PaymentController.form_btn_target_anchor
     end
   end
 
   #: -> void
-  def payment_methods
+  def integrations
     @cards.each do |card|
-      payment_method_radio(id: card.public_id, value: card.public_id) do
-        "**** **** **** #{card.last4} | #{card.first_name} #{card.last_name} | #{card.company}"
-      end
+      integration_radio(card.public_id, "**** **** **** #{card.last4} | #{card.first_name} #{card.last_name} | #{card.company}")
     end
     hr
-    payment_method_radio(id: 'secure_web_page', value: 'secure_web_page', checked: true) { 'Secure Web Page' }
-    payment_method_radio(id: 'iframe3', value: 'iframe3') { 'iFrame 3.0' }
-    payment_method_radio(id: 'iframe', value: 'iframe') { 'iFrame (legacy)' }
+    ESPAGO_FORMS.each do |integration|
+      integration_radio(integration.name, integration.label, checked: integration.name == 'secure_web_page')
+    end
     save_card_switch
     hr
     div(class: 'd-grid gap-2') do
@@ -67,20 +66,20 @@ class Views::Payments::New < Views::Base
     wallet_radio('apple_pay')
   end
 
-  #: (id: String, value: String, ?checked: bool) { -> String } -> void
-  def payment_method_radio(id:, value:, checked: false, &label_text)
+  #: (String value, String text, ?checked: bool) -> void
+  def integration_radio(value, text, checked: false)
     div(class: 'form-check') do
       input(
         class:   'form-check-input',
         type:    'radio',
-        name:    'payment_method',
-        id:,
+        name:    'integration',
+        id:      value,
         value:,
         checked:,
-        data:    merge(PaymentController.payment_method_target_anchor, PaymentController.update_payment_method_on('change')),
+        data:    merge(PaymentController.integration_target_anchor, PaymentController.update_save_card_on('change')),
       )
       whitespace
-      label(class: 'form-check-label', for: id, &label_text)
+      label(class: 'form-check-label', for: value) { text }
     end
   end
 
@@ -108,10 +107,10 @@ class Views::Payments::New < Views::Base
       input(
         class: 'form-check-input',
         type:  'radio',
-        name:  'payment_method',
+        name:  'integration',
         id:,
         value: id,
-        data:  PaymentController.payment_method_target_anchor,
+        data:  PaymentController.integration_target_anchor,
       )
     end
   end

@@ -4,10 +4,14 @@
 module Processor
   module Charge
     class RequestManager
+      # What Espago calls the payment methods it offers on its page.
+      PAYMENT_METHODS = { 'cc' => :card, 'google_pay' => :google_pay, 'apple_pay' => :apple_pay }.freeze #: Hash[String, Symbol]
+
       # Refunds and reversals pass charge_details: false, because their charge carries the refund's transaction id.
       #: (::Payment payment, EspagoClient::Response[EspagoClient::Model::Charge] response, ?charge_details: bool) -> void
       def initialize(payment, response, charge_details: true)
         @payment = payment
+        @raw_body = response.raw_body #: String?
         @charge = response.body #: EspagoClient::Model::Charge?
         @charge_details = charge_details
       end
@@ -42,7 +46,15 @@ module Processor
             espago_payment_token: charge.payment_token,
           }.compact,
         )
+        assign_payment_method unless @payment.direct_charge?
         assign_settled_at(charge) if @payment.executed?
+      end
+
+      # The gem's charge leaves out the payment method, so it comes from Espago's answer itself.
+      #: -> void
+      def assign_payment_method
+        payment_method = PAYMENT_METHODS[JSON.parse(@raw_body.to_s)['payment_method']]
+        @payment.payment_method = payment_method if payment_method
       end
 
       # Espago sends reversable: true with an executed charge until it settles it, and then leaves the field out.

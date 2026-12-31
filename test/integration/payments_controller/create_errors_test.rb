@@ -13,7 +13,7 @@ module PaymentsControllerTest
       sign_in @user
     end
 
-    test 'CREATE should not start a payment without a payment method' do
+    test 'CREATE should not start a payment without an integration' do
       post payments_path, params: { order_number: @order.public_id }
 
       assert_redirected_to account_path
@@ -21,11 +21,11 @@ module PaymentsControllerTest
       assert_equal 0, @order.payments.count
     end
 
-    test 'CREATE should not start a payment with a payment method it does not know' do
+    test 'CREATE should not start a payment with an integration it does not know' do
       card = f.card(:create, user: @user)
 
-      ['saved_card', 'blik', card.espago_client_id].each do |payment_method|
-        post payments_path, params: { order_number: @order.public_id, payment_method: }
+      ['saved_card', 'blik', card.espago_client_id].each do |integration|
+        post payments_path, params: { order_number: @order.public_id, integration: }
 
         assert_redirected_to account_path
         assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
@@ -34,7 +34,7 @@ module PaymentsControllerTest
     end
 
     test 'CREATE should not start a payment without an order' do
-      post payments_path, params: { payment_method: 'secure_web_page' }
+      post payments_path, params: { integration: 'secure_web_page' }
 
       assert_redirected_to account_path
       assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
@@ -44,7 +44,7 @@ module PaymentsControllerTest
       order = f.order(:create)
       register = stub_request(:post, 'https://sandbox.espago.com/api/secure_web_page_register')
 
-      post payments_path, params: { order_number: order.public_id, payment_method: 'secure_web_page' }
+      post payments_path, params: { order_number: order.public_id, integration: 'secure_web_page' }
 
       assert_redirected_to account_path
       assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
@@ -59,7 +59,7 @@ module PaymentsControllerTest
         order = f.order(:create, user: @user)
         f.payment(:create, order:, state:)
 
-        post payments_path, params: { order_number: order.public_id, payment_method: 'iframe', card_token: 'cc_1' }
+        post payments_path, params: { order_number: order.public_id, integration: 'iframe', card_token: 'cc_1' }
 
         assert_redirected_to order_path(order)
         assert_equal 'This order already has a payment!', flash[:alert]
@@ -72,7 +72,7 @@ module PaymentsControllerTest
       card = f.card(:create, espago_client_id: 'cli_another_user')
       charge = stub_request(:post, 'https://sandbox.espago.com/api/charges')
 
-      post payments_path, params: { order_number: @order.public_id, payment_method: card.public_id }
+      post payments_path, params: { order_number: @order.public_id, integration: card.public_id }
 
       assert_redirected_to account_path
       assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
@@ -84,7 +84,7 @@ module PaymentsControllerTest
       card = f.card(:create, user: @user, year: 1.month.ago.year, month: 1.month.ago.month)
       charge = stub_request(:post, 'https://sandbox.espago.com/api/charges')
 
-      post payments_path, params: { order_number: @order.public_id, payment_method: card.public_id }
+      post payments_path, params: { order_number: @order.public_id, integration: card.public_id }
 
       assert_redirected_to account_path
       assert_equal 'This card has expired!', flash[:alert]
@@ -95,7 +95,7 @@ module PaymentsControllerTest
     test 'CREATE should not create a wallet payment when the wallet token generator fails' do
       stub_request(:post, 'https://start.espago.com/api/google_pay_token').to_return(status: 500)
 
-      post payments_path, params: { order_number: @order.public_id, payment_method: 'google_pay' }
+      post payments_path, params: { order_number: @order.public_id, integration: 'google_pay' }
 
       assert_redirected_to account_path
       assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
@@ -106,7 +106,7 @@ module PaymentsControllerTest
     test 'CREATE should not create a wallet payment when the wallet token generator does not answer' do
       stub_request(:post, 'https://start.espago.com/api/apple_pay_token').to_timeout
 
-      post payments_path, params: { order_number: @order.public_id, payment_method: 'apple_pay' }
+      post payments_path, params: { order_number: @order.public_id, integration: 'apple_pay' }
 
       assert_redirected_to account_path
       assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
@@ -120,7 +120,7 @@ module PaymentsControllerTest
       ::Request.set_callback(:create, :before, failure)
 
       assert_raises(ActiveRecord::StatementInvalid) do
-        post payments_path, params: { order_number: @order.public_id, payment_method: 'iframe', card_token: 'cc_1' }
+        post payments_path, params: { order_number: @order.public_id, integration: 'iframe', card_token: 'cc_1' }
       end
       assert_not_requested charge
     ensure
@@ -131,7 +131,7 @@ module PaymentsControllerTest
       stub_request(:post, 'https://sandbox.espago.com/api/charges').to_raise(Net::ReadTimeout)
       stub_request(:get, %r{/api/charges/external_id/pay_}).to_return(status: 404)
 
-      post payments_path, params: { order_number: @order.public_id, payment_method: 'iframe', card_token: 'cc_1' }
+      post payments_path, params: { order_number: @order.public_id, integration: 'iframe', card_token: 'cc_1' }
       payment = @order.payments.sole
 
       assert_redirected_to order_path(@order)
@@ -153,7 +153,7 @@ module PaymentsControllerTest
       stub_request(:post, 'https://sandbox.espago.com/api/charges').to_raise(Net::ReadTimeout)
       stub_request(:get, %r{/api/charges/external_id/pay_}).to_return(status: 200, body: { id: 'pay_1', state: 'executed' }.to_json)
 
-      post payments_path, params: { order_number: @order.public_id, payment_method: 'iframe', card_token: 'cc_1' }
+      post payments_path, params: { order_number: @order.public_id, integration: 'iframe', card_token: 'cc_1' }
       payment = @order.payments.sole
 
       assert_requested(:post, 'https://sandbox.espago.com/api/charges') { |req| JSON.parse(req.body)['external_id'] == payment.public_id }
@@ -168,10 +168,10 @@ module PaymentsControllerTest
       stub_request(:post, 'https://sandbox.espago.com/api/secure_web_page_register').to_timeout
       stub_request(:post, 'https://sandbox.espago.com/api/charges/init').to_return(status: 502)
 
-      %w[secure_web_page iframe3].each do |payment_method|
+      %w[secure_web_page iframe3].each do |integration|
         order = f.order(:create, user: @user)
 
-        post payments_path, params: { order_number: order.public_id, payment_method: }
+        post payments_path, params: { order_number: order.public_id, integration: }
 
         assert_redirected_to order_path(order)
         assert_equal "We couldn't start your payment. Please try again!", flash[:alert]
@@ -184,7 +184,7 @@ module PaymentsControllerTest
       errors = '{"errors":[{"code":"card:blank","message":"Card can\'t be blank","param":"card","type":"card_error"}]}'
       stub_request(:post, 'https://sandbox.espago.com/api/charges').to_return(status: 422, body: errors)
 
-      post payments_path, params: { order_number: @order.public_id, payment_method: 'iframe', card_token: 'cc_1' }
+      post payments_path, params: { order_number: @order.public_id, integration: 'iframe', card_token: 'cc_1' }
       payment = @order.payments.sole
 
       assert_redirected_to order_path(@order)

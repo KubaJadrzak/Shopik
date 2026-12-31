@@ -9,19 +9,19 @@ class PaymentController extends TypedController<
   {
     form: HTMLFormElement,
     formBtn: HTMLInputElement,
-    paymentMethod: HTMLInputElement,
+    integration: HTMLInputElement,
     saveCard: HTMLInputElement,
   }
 >() {
   static values = { publicKey: String }
-  static targets = ['form', 'formBtn', 'paymentMethod', 'saveCard']
+  static targets = ['form', 'formBtn', 'integration', 'saveCard']
 
   declare readonly publicKeyValue: string
 
   connect() {
     this.loadEspagoMain()
       .then(() => this.loadIframe())
-      .then(() => this.updatePaymentMethod())
+      .then(() => this.updateSaveCard())
       .catch(error => console.error('Error:', error))
   }
 
@@ -39,12 +39,12 @@ class PaymentController extends TypedController<
     })
   }
 
-  get selectedPaymentMethod() {
-    return this.paymentMethodTargets.find(r => r.checked)?.value ?? 'secure_web_page'
+  get selectedIntegration() {
+    return this.integrationTargets.find(r => r.checked)?.value ?? 'secure_web_page'
   }
 
-  updatePaymentMethod() {
-    const savedCardSelected = this.selectedPaymentMethod.startsWith('card_')
+  updateSaveCard() {
+    const savedCardSelected = this.selectedIntegration.startsWith('card_')
     this.saveCardTargets.forEach(c => {
       if (savedCardSelected) c.checked = false
       c.disabled = savedCardSelected
@@ -52,13 +52,13 @@ class PaymentController extends TypedController<
   }
 
   processPayment() {
-    if (this.selectedPaymentMethod === 'iframe') return showEspagoFrame()
+    if (this.selectedIntegration === 'iframe') return showEspagoFrame()
 
     this.formBtnTarget.click()
   }
 
   payWithWallet({ params }: ActionEvent & { params: { wallet: string } }) {
-    must(this.paymentMethodTargets.find(r => r.value === params.wallet)).checked = true
+    must(this.integrationTargets.find(r => r.value === params.wallet)).checked = true
     this.formBtnTarget.click()
   }
 }

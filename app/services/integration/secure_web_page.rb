@@ -1,8 +1,20 @@
 # typed: strict
 # frozen_string_literal: true
 
-module PaymentMethod
+module Integration
   class SecureWebPage < Base
+    # @override
+    #: -> String
+    def name = 'secure_web_page'
+
+    # @override
+    #: -> String
+    def label = 'Secure Web Page'
+
+    # @override
+    #: -> Symbol
+    def action = :register_web_page
+
     # @override
     #: -> bool
     def saves_cards? = true
@@ -21,9 +33,5 @@ module PaymentMethod
         body.cof = payment.cof
       end
     end
-
-    # @override
-    #: -> Symbol
-    def action = :register_web_page
   end
 end

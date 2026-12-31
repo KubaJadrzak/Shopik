@@ -16,16 +16,16 @@ class PaymentForm
     def card_token=(value); end
 
     sig { returns(T.nilable(String)) }
+    def integration; end
+
+    sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
+    def integration=(value); end
+
+    sig { returns(T.nilable(String)) }
     def order_number; end
 
     sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
     def order_number=(value); end
-
-    sig { returns(T.nilable(String)) }
-    def payment_method; end
-
-    sig { params(value: T.nilable(String)).returns(T.nilable(String)) }
-    def payment_method=(value); end
 
     sig { returns(T.nilable(T::Boolean)) }
     def save_card; end
