@@ -1,7 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-class Components::OrderCard < Components::Base
+class Components::OrderCard < Components::DetailsCard
   OUTCOMES = {
     'Payment in Progress'    => :unfinished,
     'Preparing for Shipment' => :success,
@@ -17,39 +17,32 @@ class Components::OrderCard < Components::Base
     @order = order
   end
 
-  #: -> void
-  def view_template
-    div(class: 'card shadow') do
-      div(class: 'card-body') do
-        h5(class: 'card-title mb-4') { 'Order Details' }
-        details_grid
-      end
-      items
-    end
-  end
-
   private
 
-  #: -> void
-  def details_grid
+  # @override
+  #: -> String
+  def heading = 'Order Details'
+
+  # @override
+  #: (Components::DetailsGrid grid) -> void
+  def add_items(grid)
     order = @order
-    render Components::DetailsGrid.new do |grid|
-      grid.item('Order Number') { order.public_id }
-      grid.item('Status') do
-        render Components::StatusBadge.new(outcome: OUTCOMES[order.state] || :neutral, label: order.state)
-      end
-      grid.item('Payment Status') do
-        render Components::StatusBadge.new(
-          outcome: order.last_payment&.outcome || :neutral,
-          label:   order.last_payment&.state&.humanize || 'N/A',
-        )
-      end
-      grid.item('Ordered at') { order.ordered_at.strftime('%b %e, %Y %l:%M %p') }
+    grid.item('Order Number') { order.public_id }
+    grid.item('Status') do
+      render Components::StatusBadge.new(outcome: OUTCOMES[order.state] || :neutral, label: order.state)
     end
+    grid.item('Payment Status') do
+      render Components::StatusBadge.new(
+        outcome: order.last_payment&.outcome || :neutral,
+        label:   order.last_payment&.state&.humanize || 'N/A',
+      )
+    end
+    grid.item('Ordered at') { order.ordered_at.strftime('%b %e, %Y %l:%M %p') }
   end
 
+  # @override
   #: -> void
-  def items
+  def below_details
     div(class: 'card-footer') do
       h6 { strong { 'Order Items:' } }
       render Components::OrderItemsTable.new(order: @order)
