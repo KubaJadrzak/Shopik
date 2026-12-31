@@ -1,6 +1,6 @@
 # Discard the old charge before starting a new payment
 
-An abandoned charge can still be paid on Espago's page, so an order with an unfinished payment accepts a new one only after Espago confirms that it discarded the old charge. This makes paying twice for one order impossible, so Shopik has no code that detects and refunds double payments.
+A charge that waits for its customer can still be paid on Espago's page, so an order with an unfinished payment accepts a new one only after Espago confirms that it discarded the old charge. This makes paying twice for one order impossible, so Shopik has no code that detects and refunds double payments.
 
 ## Considered Options
 

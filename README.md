@@ -13,17 +13,17 @@ Shopik is a demo shop whose real purpose is a complete and secure integration wi
   - Google Pay and Apple Pay, both simulated (see below).
 - Saving a card while paying through Secure Web Page, iFrame or iFrame 3.0, paying with it later, and deleting saved cards.
 - Cancelling an order until it ships, which reverses its payment or, if it is unpaid, discards its charge, and returning any items of a delivered order within 14 days, each return a partial refund of its own. An order ships when Espago settles its payment and is delivered a day later.
-- Retrying a payment that was rejected or abandoned. An abandoned charge is discarded at Espago first, so nobody can pay twice for one order.
+- Retrying a payment that was rejected or never finished. An unfinished charge is discarded at Espago first, so nobody can pay twice for one order.
 - Payment status checks every five minutes and whenever a page needs them, plus an endpoint for Espago's webhooks (back requests).
 - Live page updates through Turbo 8 `broadcasts_refreshes`.
 
 ### Google Pay and Apple Pay are simulated
 
-Real Google Pay and Apple Pay need merchant registration, and Apple Pay also needs a verified domain (in other words, a blood oath), even in a sandbox. So the buttons and payment sheets on the payment page are look-alikes. When you confirm, the server stands in for the wallet: it asks Espago's sandbox payload generator to encrypt a test card into a real wallet token, Base64-encodes it, stores it on the payment and charges it, as a merchant without PCI DSS certification would. Shopik never sends Espago card data.
+Real Google Pay and Apple Pay need merchant registration, and Apple Pay also needs a verified domain (in other words, a blood oath), even in a sandbox. So the buttons and payment sheets on the payment page are look-alikes. When you confirm, the server stands in for the wallet: it asks Espago's sandbox payload generator to encrypt a test card into a real wallet token, Base64-encodes it and charges it, as a merchant without PCI DSS certification would. Shopik never sends Espago card data.
 
 ### Reversal, refund and settlement
 
-Once a payment is `executed`, its order is paid. Until Espago settles the charge, the order can be cancelled, which reverses the payment. After that it can only be returned, which refunds it. Espago decides when a charge is settled, and Shopik notices at its next status check.
+Once a payment is `executed`, its order is paid. Until Espago settles the charge, the order can be cancelled, which reverses the payment. Once it's settled, the order ships, and from a day later its items can be returned, which refunds them. Espago decides when a charge is settled, and Shopik notices at its next status check.
 
 ## Built with
 
