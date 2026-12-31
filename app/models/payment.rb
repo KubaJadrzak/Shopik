@@ -25,7 +25,6 @@ class Payment < PublicIdRecord
   enum :integration, %i[iframe secure_web_page iframe3 google_pay apple_pay saved_card]
   enum :payment_method, %i[card google_pay apple_pay saved_card], scopes: false, instance_methods: false
   enum :cof, %i[storing]
-  enum :kind, %i[sale]
 
   class << self
     #: (String? state) -> Symbol

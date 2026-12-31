@@ -7,7 +7,6 @@ FactoryBot.define do
     state { 'new' }
     integration { 'secure_web_page' }
     currency { 'PLN' }
-    kind { 'sale' }
     created_at { Time.current }
     updated_at { Time.current }
 

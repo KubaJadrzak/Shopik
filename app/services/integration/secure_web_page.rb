@@ -21,7 +21,7 @@ module Integration
       EspagoClient::Request::Charge::RegisterSecureWebPage.new(env: Shopik.espago_env) do |body|
         body.amount = payment.amount
         body.currency = payment.currency
-        body.kind = payment.kind
+        body.kind = 'sale'
         body.title = payment.public_id
         body.description = payment.public_id
         body.positive_url = positive_url(payment)

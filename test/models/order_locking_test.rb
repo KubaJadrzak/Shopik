@@ -26,7 +26,7 @@ class OrderLockingTest < ActiveSupport::TestCase
     threads = Array.new(2) do
       Thread.new do
         ActiveRecord::Base.connection_pool.with_connection do
-          SlowOrder.find(order_id).start_payment(amount: 10, integration: :iframe, kind: :sale)
+          SlowOrder.find(order_id).start_payment(amount: 10, integration: :iframe)
         end
       end
     end
@@ -43,7 +43,7 @@ class OrderLockingTest < ActiveSupport::TestCase
     end
     payment = Thread.new do
       ActiveRecord::Base.connection_pool.with_connection do
-        SlowOrder.find(order_id).start_payment(amount: 10, integration: :iframe, kind: :sale)
+        SlowOrder.find(order_id).start_payment(amount: 10, integration: :iframe)
       end
     end
 
