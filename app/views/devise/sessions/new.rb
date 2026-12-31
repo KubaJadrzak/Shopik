@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# The sign in form.
 class Views::Devise::Sessions::New < Views::Base
   #: (resource: ::User) -> void
   def initialize(resource:)

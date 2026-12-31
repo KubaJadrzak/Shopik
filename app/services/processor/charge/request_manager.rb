@@ -3,7 +3,6 @@
 
 module Processor
   module Charge
-    # Writes what Espago said about a charge onto the payment and the user's cards. An answer without a charge changes nothing.
     class RequestManager
       # Refunds and reversals pass charge_details: false, because their charge carries the refund's transaction id.
       #: (::Payment payment, EspagoClient::Response[EspagoClient::Model::Charge] response, ?charge_details: bool) -> void

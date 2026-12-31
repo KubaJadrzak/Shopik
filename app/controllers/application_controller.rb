@@ -5,7 +5,7 @@ class ApplicationController < ActionController::Base
   extend T::Sig
 
   allow_browser versions: :modern
-  # Pages are Phlex views (app/views) that render Components::Layout themselves
+  # Every page is a Phlex view that renders Components::Layout itself.
   layout false
   rescue_from PaymentError, with: :handle_payment_error
   rescue_from CardError, with: :handle_card_error

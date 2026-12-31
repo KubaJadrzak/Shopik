@@ -3,7 +3,6 @@
 
 module Processor
   module Charge
-    # Brings a payment up to date with its charge at Espago.
     class Check
       # Espago may still be working on a request it didn't answer, so a missing charge proves nothing until this much later.
       LOOKUP_PERIOD = 5.minutes #: ActiveSupport::Duration
@@ -13,7 +12,6 @@ module Processor
         @payment = payment
       end
 
-      # Returns Espago's answer, or nil when there was nothing to ask.
       #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
       def process
         charge_id = @payment.espago_charge_id
@@ -55,8 +53,7 @@ module Processor
         RequestSender.new(@payment).process(request, action: :find_charge)
       end
 
-      # Espago ignores the external_id of Secure Web Page and iFrame 3.0 charges, so those can't be looked up.
-      # They don't need to be: without an answer, the customer had nowhere to pay.
+      # Espago ignores the external_id of Secure Web Page and iFrame 3.0 charges, but without an answer the customer had nowhere to pay.
       #: (EspagoClient::Response[EspagoClient::Model::Charge]? response) -> bool
       def no_charge?(response)
         response.nil? || response.http_status == 404

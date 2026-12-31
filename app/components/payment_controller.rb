@@ -2,8 +2,6 @@
 # frozen_string_literal: true
 
 module Components
-  # Loads the Espago scripts and submits the payment form
-  # with the payment method the user picked.
   class PaymentController < Controller
     self.controller_name = 'payment'
 

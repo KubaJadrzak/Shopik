@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# A saved card with its payments.
 class Views::Cards::Show < Views::Base
   #: (card: ::Card) -> void
   def initialize(card:)

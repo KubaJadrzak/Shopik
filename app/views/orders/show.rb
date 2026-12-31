@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# An order with its payments and the actions available for it.
 class Views::Orders::Show < Views::Base
   #: (order: ::Order) -> void
   def initialize(order:)

@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# Payment details.
 class Components::PaymentCard < Components::Base
   #: (payment: ::Payment) -> void
   def initialize(payment:)

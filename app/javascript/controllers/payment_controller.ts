@@ -4,10 +4,6 @@ import { loadScript } from '../utils/requests'
 import { application } from './application'
 import { TypedController } from './typed_controller'
 
-/**
- * Loads the Espago scripts and submits the payment form
- * with the payment method the user picked.
- **/
 class PaymentController extends TypedController<
   HTMLElement,
   {

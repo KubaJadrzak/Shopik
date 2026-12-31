@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# A payment with its history of Espago requests and responses.
 class Views::Payments::Show < Views::Base
   #: (payment: ::Payment) -> void
   def initialize(payment:)

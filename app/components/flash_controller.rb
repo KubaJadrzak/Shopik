@@ -2,7 +2,6 @@
 # frozen_string_literal: true
 
 module Components
-  # A flash message that removes itself after a few seconds or when closed.
   class FlashController < Controller
     self.controller_name = 'flash'
 

@@ -2,7 +2,6 @@
 # frozen_string_literal: true
 
 module Components
-  # Opens the Espago iFrame 3.0 for a payment and posts its result back.
   class Iframe3Controller < Controller
     self.controller_name = 'iframe3'
 

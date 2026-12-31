@@ -2,9 +2,6 @@ import { Controller } from '@hotwired/stimulus'
 import { loadScript } from '../utils/requests'
 import { application } from './application'
 
-/**
- * Opens the Espago iFrame 3.0 for a payment and posts its result back.
- **/
 class Iframe3Controller extends Controller<HTMLElement> {
   static values = {
     publicKey: String,
@@ -40,7 +37,7 @@ class Iframe3Controller extends Controller<HTMLElement> {
     })
     await espagoFrame.init()
 
-    // Quoted keys: this is the param name Rails reads, so it stays snake_case
+    // Rails reads this key as a param, so it stays snake_case.
     const onPaymentResult = () =>
       this.submitIframe3Result({ 'espago_charge_id': this.espagoChargeIdValue })
 

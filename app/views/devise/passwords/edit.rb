@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# Sets a new password using the token from the reset instructions email.
 class Views::Devise::Passwords::Edit < Views::Base
   #: (resource: ::User, minimum_password_length: Integer?) -> void
   def initialize(resource:, minimum_password_length:)

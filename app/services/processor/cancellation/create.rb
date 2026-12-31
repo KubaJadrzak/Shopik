@@ -9,7 +9,6 @@ module Processor
         @order = order
       end
 
-      # Returns :cancelled, or why the order isn't: :shipped, :in_progress, :rejected or :uncertain.
       #: -> Symbol
       def process
         @order.payments.select(&:unfinished?).each { |payment| Charge::Discard.new(payment).process }

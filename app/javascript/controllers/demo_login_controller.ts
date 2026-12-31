@@ -2,9 +2,6 @@ import { Controller } from '@hotwired/stimulus'
 import { must } from '../utils/misc'
 import { application } from './application'
 
-/**
- * Fills in the sign in form with a demo account and submits it.
- **/
 class DemoLoginController extends Controller<HTMLElement> {
   static values = { email: String, password: String }
 

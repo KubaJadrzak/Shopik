@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# The form for changing the email address or the password.
 class Views::Devise::Registrations::Edit < Views::Base
   #: (resource: ::User, minimum_password_length: Integer?) -> void
   def initialize(resource:, minimum_password_length:)
@@ -37,7 +36,6 @@ class Views::Devise::Registrations::Edit < Views::Base
     end
   end
 
-  # @param f is the form builder
   #: (untyped) -> void
   def password_fields(f)
     div(class: 'form-group mt-3') do

@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# Saved card details.
 class Components::CardDetails < Components::Base
   #: (card: ::Card) -> void
   def initialize(card:)

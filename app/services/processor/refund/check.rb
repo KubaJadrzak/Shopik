@@ -3,7 +3,6 @@
 
 module Processor
   module Refund
-    # Finds the refund of a return whose request Espago didn't answer.
     class Check
       #: (::Return order_return) -> void
       def initialize(order_return)

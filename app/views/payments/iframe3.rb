@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# Hosts the Espago iFrame 3.0 while a payment is being processed.
 class Views::Payments::Iframe3 < Views::Base
   #: (payment: ::Payment, public_key: String) -> void
   def initialize(payment:, public_key:)

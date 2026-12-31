@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# Validation errors of a Devise resource.
 class Components::DeviseErrorMessages < Components::Base
   #: (resource: ::User) -> void
   def initialize(resource:)

@@ -9,7 +9,6 @@ module Processor
         @payment = payment
       end
 
-      # Returns nil without asking Espago when the payment has no Espago charge.
       #: -> EspagoClient::Response[EspagoClient::Model::Charge]?
       def process
         charge_id = @payment.espago_charge_id

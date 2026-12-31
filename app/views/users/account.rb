@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# The account page: a sidebar with account actions and one section of the user's records.
 class Views::Users::Account < Views::Base
   #: (
   #|   user: ::User,
@@ -76,7 +75,6 @@ class Views::Users::Account < Views::Base
     end
   end
 
-  # Lists records as cards, or says there are none.
   #: [R] (String, Enumerable[R], empty: String) { (R) -> void } -> void
   def history_section(heading, records, empty:, &)
     div(id: 'order-history-section') do

@@ -1,8 +1,5 @@
 # frozen_string_literal: true
 
-# Resets the application to a demo state: removes all existing records, then creates example users and products.
-# Load with bin/rails db:seed, or use bin/reset to rebuild the database from scratch first.
-
 User.destroy_all
 Product.destroy_all
 Order.destroy_all

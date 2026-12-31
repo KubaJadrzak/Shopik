@@ -2,7 +2,6 @@
 # frozen_string_literal: true
 
 module PaymentMethod
-  # Sent to Espago as a finished charge, rather than as a page where the customer still has to pay.
   # @abstract
   class DirectCharge < Base
     # @override

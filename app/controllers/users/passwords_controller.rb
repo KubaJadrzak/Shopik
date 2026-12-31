@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# Devise's password reset, rendering Phlex views where Devise renders templates.
 class Users::PasswordsController < Devise::PasswordsController
   def new
     super

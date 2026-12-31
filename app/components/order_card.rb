@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# Order details with its items.
 class Components::OrderCard < Components::Base
   OUTCOMES = {
     'Payment in Progress'    => :unfinished,

@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# The HTML document shared by all pages.
 class Components::Layout < Components::Base
   include Phlex::Rails::Helpers::CSPMetaTag
   include Phlex::Rails::Helpers::CSRFMetaTags

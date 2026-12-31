@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# A card listing payments with links to their details.
 class Components::PaymentsTable < Components::Base
   #: (payments: Enumerable[::Payment]) -> void
   def initialize(payments:)

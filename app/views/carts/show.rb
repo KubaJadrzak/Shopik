@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# The current user's cart.
 class Views::Carts::Show < Views::Base
   #: (user: ::User) -> void
   def initialize(user:)

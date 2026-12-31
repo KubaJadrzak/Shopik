@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# A simulated "Buy with Google Pay" button that looks like the one the Google Pay API renders.
 class Components::GooglePayButton < Components::Base
   #: -> void
   def view_template

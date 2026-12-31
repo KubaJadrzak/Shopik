@@ -86,7 +86,6 @@ class Order < ApplicationRecord
     products.each { |product| order_items.build(product:, price: product.price) }
   end
 
-  # Locks the order, so that two requests at the same moment can't both start a payment.
   #: (**untyped) -> ::Payment?
   def start_payment(**attributes)
     with_lock { payments.create!(state: 'new', **attributes) if payable? }
@@ -116,7 +115,6 @@ class Order < ApplicationRecord
     delivered? && !until_time.nil? && Time.current < until_time && returnable_items.any?
   end
 
-  # Locks the order, so that two requests at the same moment can't return one item twice.
   #: (Array[String] order_item_ids) -> ::Return?
   def start_return(order_item_ids)
     with_lock do

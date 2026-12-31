@@ -2,7 +2,6 @@
 # frozen_string_literal: true
 
 module Components
-  # Fills in the sign in form with a demo account and submits it.
   class DemoLoginController < Controller
     self.controller_name = 'demo-login'
 

@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# Lets the user pick a payment method and pay for an order.
 class Views::Payments::New < Views::Base
   include Phlex::Rails::Helpers::HiddenFieldTag
 

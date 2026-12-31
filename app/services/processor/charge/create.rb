@@ -27,8 +27,7 @@ module Processor
 
       private
 
-      # A direct charge may have gone through without Shopik hearing of it.
-      # Nobody can pay on a page whose address the customer never received.
+      # An unanswered direct charge may have gone through, but nobody can pay on a page whose address never arrived.
       #: (EspagoClient::Response[EspagoClient::Model::Charge]) -> String
       def state_without_charge(response)
         response.request_uncertain? && @payment_method.direct_charge? ? 'unconfirmed' : 'refused'

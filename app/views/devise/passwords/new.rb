@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# Asks for the email address to send password reset instructions to.
 class Views::Devise::Passwords::New < Views::Base
   #: (resource: ::User) -> void
   def initialize(resource:)

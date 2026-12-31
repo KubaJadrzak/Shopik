@@ -3,7 +3,6 @@
 
 module Processor
   module Charge
-    # Ends an unfinished charge at Espago, so that the customer can start another payment without paying twice.
     class Discard
       #: (::Payment) -> void
       def initialize(payment)

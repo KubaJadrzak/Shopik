@@ -14,7 +14,6 @@ require 'rails/test_help'
 require 'webmock/minitest'
 
 class Minitest::Test
-  # Provides `f`, the typed factory entry point: `f.user(:create)`
   include FactoryBot::Sorbet::TestHelpers
 end
 

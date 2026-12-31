@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# The Apple Pay payment sheet simulation opened by `Components::ApplePayButton`.
 class Components::ApplePayModal < Components::Base
   ID = 'applePayModal'
 

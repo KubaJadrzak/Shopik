@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# The Google Pay payment sheet simulation opened by `Components::GooglePayButton`.
 class Components::GooglePayModal < Components::Base
   ID = 'googlePayModal'
 

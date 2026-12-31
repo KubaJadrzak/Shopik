@@ -1,7 +1,6 @@
 # typed: strict
 # frozen_string_literal: true
 
-# The sign up form.
 class Views::Devise::Registrations::New < Views::Base
   #: (resource: ::User) -> void
   def initialize(resource:)
