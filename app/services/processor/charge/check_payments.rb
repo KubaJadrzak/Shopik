@@ -13,12 +13,19 @@ module Processor
 
       #: -> void
       def process
-        @payments.where.not(id: recent_checks.select(:payment_id)).find_each do |payment|
-          Rails.error.handle { Check.new(payment).process }
-        end
+        due_payments.find_each { |payment| Rails.error.handle { Check.new(payment).process } }
+      end
+
+      #: -> void
+      def process_later
+        payment_ids = due_payments.ids
+        CheckPaymentsJob.perform_later(payment_ids) if payment_ids.any?
       end
 
       private
+
+      #: -> (::Payment::PrivateRelation | ::Payment::PrivateAssociationRelation)
+      def due_payments = @payments.where.not(id: recent_checks.select(:payment_id))
 
       #: -> ::Response::PrivateRelation
       def recent_checks

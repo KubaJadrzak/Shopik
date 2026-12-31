@@ -4,9 +4,10 @@
 require 'test_helper'
 
 class UsersControllerTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
   include Devise::Test::IntegrationHelpers
 
-  test 'ACCOUNT should check only the unfinished payments of the signed-in user' do
+  test 'ACCOUNT should render without waiting for Espago, and check only the unfinished payments of the signed-in user in a job' do
     user = f.user(:create)
     payment = f.payment(:create, order: f.order(:create, user:), state: 'new', espago_charge_id: 'pay_mine')
     f.payment(:create, state: 'new', espago_charge_id: 'pay_other')
@@ -18,6 +19,10 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     get account_path
 
     assert_response :success
+    assert_not_requested check
+
+    perform_enqueued_jobs only: CheckPaymentsJob
+
     assert_requested check
     assert_not_requested other_check
     assert_equal 'executed', payment.reload.state

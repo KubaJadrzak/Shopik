@@ -10,7 +10,7 @@ class OrdersController < ApplicationController
   #: -> void
   def show
     order = find_order
-    ::Processor::Charge::CheckPayments.new(order.payments.should_be_checked).process
+    ::Processor::Charge::CheckPayments.new(order.payments.should_be_checked).process_later
 
     render Views::Orders::Show.new(order:)
   end

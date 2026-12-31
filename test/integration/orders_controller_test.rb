@@ -5,6 +5,7 @@ require 'test_helper'
 require 'vcr'
 
 class OrdersControllerTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
   include Devise::Test::IntegrationHelpers
 
   setup do
@@ -177,10 +178,9 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'SHOW should offer a cancellation until the order ships, and a return once it is delivered' do
+    freeze_time
     order = f.order(:create, user: @user)
-    f.payment(:create, :executed, order:, espago_charge_id: 'pay_1')
-    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
-      .to_return(status: 200, body: { id: 'pay_1', state: 'executed', reversable: true }.to_json)
+    payment = f.payment(:create, :executed, order:)
 
     get order_path(order)
 
@@ -188,15 +188,12 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_select 'form[action=?][data-turbo-confirm] button', order_cancellation_path(order), text: 'Cancel Order', count: 1
     assert_select 'a', text: 'Return Items', count: 0
 
-    travel 11.seconds
-    check = stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
-            .to_return(status: 200, body: { id: 'pay_1', state: 'executed' }.to_json)
-    2.times { get order_path(order) }
+    payment.update!(settled_at: Time.current)
+    get order_path(order)
 
     assert_select '.badge', text: 'Shipped', count: 1
     assert_select 'button', text: 'Cancel Order', count: 0
     assert_select 'a', text: 'Return Items', count: 0
-    assert_requested check, times: 2
 
     travel Order::DELIVERY_TIME
     get order_path(order)
@@ -216,15 +213,19 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_equal [[order_return.public_id, order.order_items.sole.title, '10.00 zł', 'Unconfirmed']], rows
   end
 
-  test 'SHOW should check the unfinished payment of the order' do
+  test 'SHOW should render the order without waiting for Espago, and check its payment in a job' do
     order = f.order(:create, user: @user)
     payment = f.payment(:create, order:, state: 'tds_redirected', espago_charge_id: 'pay_1')
-    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
-      .to_return(status: 200, body: { id: 'pay_1', state: 'executed' }.to_json)
+    check = stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+            .to_return(status: 200, body: { id: 'pay_1', state: 'executed' }.to_json)
 
     get order_path(order)
 
     assert_response :success
+    assert_not_requested check
+
+    perform_enqueued_jobs only: CheckPaymentsJob
+
     assert_equal 'executed', payment.reload.state
   end
 
@@ -234,13 +235,15 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     check = stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
             .to_return(status: 200, body: { id: 'pay_1', state: 'executed', reversable: true }.to_json)
 
-    2.times { get order_path(order) }
+    get order_path(order)
+    perform_enqueued_jobs only: CheckPaymentsJob
 
-    assert_response :success
     assert_requested check, times: 1
+    assert_no_enqueued_jobs(only: CheckPaymentsJob) { get order_path(order) }
 
     travel 11.seconds
     get order_path(order)
+    perform_enqueued_jobs only: CheckPaymentsJob
 
     assert_requested check, times: 2
   end
@@ -253,10 +256,12 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
       .then.to_return(status: 200, body: { id: 'pay_1', state: 'executed' }.to_json)
 
     get order_path(order)
+    perform_enqueued_jobs only: CheckPaymentsJob
 
     assert_equal 'tds_redirected', payment.reload.state
 
     get order_path(order)
+    perform_enqueued_jobs only: CheckPaymentsJob
 
     assert_equal 'executed', payment.reload.state
   end

@@ -14,7 +14,7 @@ Shopik is a demo shop whose real purpose is a complete and secure integration wi
 - Saving a card while paying through Secure Web Page, iFrame or iFrame 3.0, paying with it later, and deleting saved cards.
 - Cancelling an order until it ships, which reverses its payment or, if it is unpaid, discards its charge, and returning any items of a delivered order within 14 days, each return a partial refund of its own. An order ships when Espago settles its payment and is delivered a day later.
 - Retrying a payment that was rejected or never finished. An unfinished charge is discarded at Espago first, so nobody can pay twice for one order.
-- Payment status checks every five minutes and whenever a page needs them, plus an endpoint for Espago's webhooks (back requests).
+- Payment status checks every five minutes and whenever a page needs them, plus an endpoint for Espago's webhooks (back requests). Pages don't wait for a check: a job does it, and the open page refreshes itself.
 - Live page updates through Turbo 8 `broadcasts_refreshes`.
 
 ### Google Pay and Apple Pay are simulated
@@ -116,7 +116,7 @@ The seeds create 12 products and three users, `user1@example.com`, `user2@exampl
 
 Espago reports payment status changes by sending back requests (webhooks) to `POST /back_request`, authenticated with `login_basic_auth` and `password_basic_auth`. Shopik answers 503 when it couldn't ask Espago for the charge, so that Espago tries again later, and 200 otherwise. Espago can only reach a public HTTPS address and Shopik is only ever run locally, so in practice no back request arrives. The endpoint is there because a complete integration needs one, and the tests cover it.
 
-Instead, Shopik asks Espago for the state of payments that can still change: a Sidekiq job checks all of them every five minutes, the account page checks your unfinished ones, and an order's page checks that order's. A payment checked in the last ten seconds is skipped.
+Instead, Shopik asks Espago for the state of payments that can still change: a Sidekiq job checks all of them every five minutes, opening the account page checks your unfinished ones, and opening an order's page checks that order's. Those pages don't wait for the answer: they refresh themselves when a payment changes. A payment checked in the last ten seconds is skipped.
 
 ## Tests
 

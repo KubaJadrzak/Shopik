@@ -6,7 +6,7 @@ class UsersController < ApplicationController
 
   #: -> void
   def account
-    ::Processor::Charge::CheckPayments.new(current_user.payments.unfinished).process
+    ::Processor::Charge::CheckPayments.new(current_user.payments.unfinished).process_later
 
     render account_view(params[:section])
   end
