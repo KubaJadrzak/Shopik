@@ -9,19 +9,9 @@ class Components::OrderItemsTable < Components::Base
 
   #: -> void
   def view_template
-    table(class: 'table table-striped') do
-      thead do
-        tr do
-          th { 'Product' }
-          th { 'Price' }
-          th { 'Quantity' }
-          th { 'Total' }
-        end
-      end
-      tbody do
-        lines.each { |order_items| item_row(order_items) }
-        total_row
-      end
+    render Components::Table.new(columns: %w[Product Price Quantity Total]) do
+      lines.each { |order_items| item_row(order_items) }
+      total_row
     end
   end
 

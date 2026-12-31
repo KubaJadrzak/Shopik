@@ -13,7 +13,9 @@ class Views::Carts::Show < Views::Base
     if @user.cart_products.empty?
       p { 'Your cart is empty.' }
     else
-      items
+      render Components::Table.new(columns: ['Product', 'Price', 'Quantity', '']) do
+        @user.cart_quantities.each { |product, quantity| item_row(product, quantity) }
+      end
       div(class: 'd-flex justify-content-between align-items-center') do
         h5 { number_to_currency(@user.cart_total_price) }
         button_to 'Place Order', orders_path, class: 'btn btn-primary'
@@ -22,21 +24,6 @@ class Views::Carts::Show < Views::Base
   end
 
   private
-
-  #: -> void
-  def items
-    table(class: 'table table-striped') do
-      thead do
-        tr do
-          th { 'Product' }
-          th { 'Price' }
-          th { 'Quantity' }
-          th
-        end
-      end
-      tbody { @user.cart_quantities.each { |product, quantity| item_row(product, quantity) } }
-    end
-  end
 
   #: (::Product, Integer) -> void
   def item_row(product, quantity)
