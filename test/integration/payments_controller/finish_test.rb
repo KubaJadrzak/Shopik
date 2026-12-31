@@ -39,7 +39,7 @@ module PaymentsControllerTest
       end
     end
 
-    test 'FINISH should say a payment is being processed while Espago works on it without the customer' do
+    test 'FINISH should say that a payment is being processed when Shopik does not know its state' do
       payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1')
       stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
         .to_return(status: 200, body: { id: 'pay_1', state: 'state_added_later' }.to_json)
@@ -59,6 +59,29 @@ module PaymentsControllerTest
       assert_redirected_to order_path(@order)
       assert_equal 'Payment rejected!', flash[:alert]
       assert_equal 'rejected', payment.reload.state
+    end
+
+    test 'FINISH should save why the charge was rejected, its transaction and its card' do
+      payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1')
+      charge = {
+        id:                   'pay_1',
+        state:                'rejected',
+        reject_reason:        'Insufficient funds',
+        issuer_response_code: '51',
+        behaviour:            'soft',
+        transaction_id:       'tr_1',
+        card:                 { card_identifier: 'cid_1' },
+      }
+      stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1').to_return(status: 200, body: charge.to_json)
+
+      get finish_payment_path(payment)
+
+      payment.reload
+      assert_equal 'Insufficient funds', payment.reject_reason
+      assert_equal '51', payment.issuer_response_code
+      assert_equal 'soft', payment.behaviour
+      assert_equal 'tr_1', payment.transaction_id
+      assert_equal 'cid_1', payment.card_identifier
     end
 
     test 'FINISH should not check a payment of another user' do
@@ -135,6 +158,27 @@ module PaymentsControllerTest
       end
     end
 
+    test 'FINISH should count only an executed charge as settled, although a new one carries no reversable either' do
+      payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1')
+      stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+        .to_return(status: 200, body: { id: 'pay_1', state: 'new' }.to_json)
+        .then.to_return(status: 200, body: { id: 'pay_1', state: 'executed', reversable: true }.to_json)
+
+      2.times { get finish_payment_path(payment) }
+
+      assert_equal 'Preparing for Shipment', @order.reload.state
+    end
+
+    test 'FINISH should keep a delivered order delivered when its payment is checked again' do
+      payment = f.payment(:create, :executed, order: @order, espago_charge_id: 'pay_1', settled_at: 2.days.ago)
+      stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+        .to_return(status: 200, body: { id: 'pay_1', state: 'executed' }.to_json)
+
+      get finish_payment_path(payment)
+
+      assert_equal 'Delivered', @order.reload.state
+    end
+
     test 'FINISH should keep an order shipped when an answer from before the settlement arrives late' do
       payment = f.payment(:create, :executed, order: @order, espago_charge_id: 'pay_1')
       stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1').to_return do
@@ -158,6 +202,15 @@ module PaymentsControllerTest
         assert_equal 'executed', payment.reload.state
         assert_equal 'Preparing for Shipment', @order.reload.state
       end
+    end
+
+    test 'FINISH should redirect to sign in when signed out' do
+      payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1')
+      sign_out @user
+
+      get finish_payment_path(payment)
+
+      assert_redirected_to new_user_session_path
     end
   end
 end

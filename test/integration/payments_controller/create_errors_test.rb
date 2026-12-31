@@ -161,6 +161,17 @@ module PaymentsControllerTest
       assert_equal 'timeout', response.state
     end
 
+    test 'CREATE should leave a direct charge unconfirmed when Espago answers with a server error' do
+      stub_request(:post, 'https://sandbox.espago.com/api/charges').to_return(status: 502)
+      stub_request(:get, %r{/api/charges/external_id/pay_}).to_return(status: 404)
+
+      post payments_path, params: { order_number: @order.public_id, integration: 'iframe', card_token: 'cc_1' }
+
+      assert_equal 'We are experiencing an issue with your payment!', flash[:alert]
+      assert_equal 'unconfirmed', @order.payments.sole.state
+      assert_not_predicate @order.reload, :accepts_payment?
+    end
+
     test 'CREATE should find the charge by its external_id when Espago does not answer in time' do
       stub_request(:post, 'https://sandbox.espago.com/api/charges').to_raise(Net::ReadTimeout)
       stub_request(:get, %r{/api/charges/external_id/pay_}).to_return(status: 200, body: { id: 'pay_1', state: 'executed' }.to_json)

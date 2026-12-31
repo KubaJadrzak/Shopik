@@ -59,4 +59,12 @@ class CartsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test 'SHOW should redirect to sign in when signed out' do
+    sign_out @user
+
+    get cart_path
+
+    assert_redirected_to new_user_session_path
+  end
 end

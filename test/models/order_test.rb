@@ -4,6 +4,9 @@
 require 'test_helper'
 
 class OrderTest < ActiveSupport::TestCase
+  include ActionCable::TestHelper
+  include ActiveJob::TestHelper
+
   test 'state should come from all payments, and a successful one should win' do
     {
       []                    => 'Unpaid',
@@ -44,6 +47,30 @@ class OrderTest < ActiveSupport::TestCase
     end
   end
 
+  test 'the items of an order should be returnable for 14 days after it was delivered' do
+    order = f.order(:create)
+    f.payment(:create, :executed, order:, settled_at: Time.zone.local(2027, 3, 1, 23, 0))
+
+    travel_to(Time.zone.local(2027, 3, 2, 22, 59)) { assert_not_predicate order, :returnable? }
+    travel_to(Time.zone.local(2027, 3, 2, 23, 0)) { assert_predicate order, :returnable? }
+    travel_to(Time.zone.local(2027, 3, 16, 22, 59)) { assert_predicate order, :returnable? }
+    travel_to(Time.zone.local(2027, 3, 16, 23, 0)) { assert_not_predicate order, :returnable? }
+  end
+
+  test 'an item should be returnable again only when every refund of it failed' do
+    order = f.order(:create)
+    %w[rejected failed refused].each { |refund_state| f.order_return(:create, order:, refund_state:) }
+    assert_predicate order.order_items.sole, :returnable?
+
+    %w[new unconfirmed executed state_added_later].each do |refund_state|
+      order = f.order(:create)
+      f.order_return(:create, order:, refund_state: 'failed')
+      f.order_return(:create, order:, refund_state:)
+
+      assert_not_predicate order.order_items.sole, :returnable?, refund_state
+    end
+  end
+
   test 'a cancelled order should stay cancelled and not be paid for' do
     order = f.order(:create, cancelled_at: Time.current)
     f.payment(:create, order:, state: 'rejected')
@@ -69,13 +96,20 @@ class OrderTest < ActiveSupport::TestCase
     end
   end
 
-  test 'touching a payment should refresh the order page' do
-    order = f.order(:create)
+  test 'a changed payment and a changed refund should refresh the order page and the account page' do
+    user = f.user(:create)
+    order = f.order(:create, user:)
     payment = f.payment(:create, order:, state: 'new')
-    order.update_columns(updated_at: 1.day.ago)
+    order_return = f.order_return(:create, order:, refund_state: 'new')
 
-    payment.update!(state: 'executed')
+    perform_enqueued_jobs { payment.update!(state: 'executed') }
 
-    assert_operator order.reload.updated_at, :>, 1.minute.ago
+    assert_broadcasts order.to_gid_param, 1
+    assert_broadcasts user.to_gid_param, 1
+
+    perform_enqueued_jobs { order_return.update!(refund_state: 'executed') }
+
+    assert_broadcasts order.to_gid_param, 2
+    assert_broadcasts user.to_gid_param, 2
   end
 end

@@ -2,7 +2,6 @@
 # typed: strict
 
 require 'test_helper'
-require 'vcr'
 
 class OrdersControllerTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
@@ -13,39 +12,28 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
   end
 
-  test 'CREATE should create order, clear the cart and redirect_to new_payment_path' do
-    @user.cart_products << f.product(:create)
-    post orders_path
-
-    order = ::Order.first #: as !nil
-    assert_redirected_to new_payment_path(order_number: order.public_id)
-
-    assert_equal 10.00, order.total_price
-    first_item = order.order_items.first #: as !nil
-    assert first_item.title
-    assert_empty @user.reload.cart_products
-    assert_equal 0.0, @user.cart_total_price
-  end
-
-  test 'CREATE should charge product price' do
+  test 'CREATE should turn the cart into an order of the customer and go to its payment page' do
     socks = f.product(:create, price: 11.99)
     @user.cart_products.push(socks, socks, socks)
 
     post orders_path
 
-    order = ::Order.first #: as !nil
+    order = @user.orders.sole
+    assert_redirected_to new_payment_path(order_number: order.public_id)
     assert_equal BigDecimal('35.97'), order.total_price
-    assert_equal [BigDecimal('11.99')] * 3, order.order_items.map(&:price)
+    assert_equal [[socks.id, BigDecimal('11.99')]] * 3, order.order_items.pluck(:product_id, :price)
+    assert_empty @user.reload.cart_products
   end
 
-  test 'CREATE should raise redirect_to account_path and show alert if cart is empty' do
+  test 'CREATE should not turn an empty cart into an order' do
     post orders_path
 
     assert_redirected_to account_path
     assert_equal 'We are experiencing an issue with your Order!', flash[:alert]
+    assert_equal 0, Order.count
   end
 
-  test 'RETRY_PAYMENT should redirect_to new_payment_path' do
+  test 'RETRY_PAYMENT should go to the payment page when the last payment failed' do
     order = f.order(:create, user: @user)
     f.payment(:create, order:, state: 'resigned')
 
@@ -122,7 +110,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'unconfirmed', payment.reload.state
   end
 
-  test 'RETRY_PAYMENT should raise redirect_to account_path and show alert if order is already paid' do
+  test 'RETRY_PAYMENT should not retry an order that is already paid' do
     order = f.order(:create, user: @user)
     f.payment(:create, :executed, order:)
 
@@ -140,12 +128,6 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to account_path
     assert_equal 'We are experiencing an issue with your Order!', flash[:alert]
-  end
-
-  test 'SHOW should show the order to its owner' do
-    get order_path(f.order(:create, user: @user))
-
-    assert_response :success
   end
 
   test 'SHOW should not show an order of another user' do
@@ -264,5 +246,14 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     perform_enqueued_jobs only: CheckPaymentsJob
 
     assert_equal 'executed', payment.reload.state
+  end
+
+  test 'SHOW should redirect to sign in when signed out' do
+    order = f.order(:create, user: @user)
+    sign_out @user
+
+    get order_path(order)
+
+    assert_redirected_to new_user_session_path
   end
 end

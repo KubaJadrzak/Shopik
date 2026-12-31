@@ -4,6 +4,15 @@
 require 'test_helper'
 
 class PasswordsControllerTest < ActionDispatch::IntegrationTest
+  test 'CREATE should render the form with the error when no account has the email' do
+    post user_password_path, params: { user: { email: 'nobody@example.com' } }
+
+    assert_response 422
+    assert_select 'h3', 'Forgot Your Password?'
+    assert_select '.alert li', 'Email not found'
+    assert_select 'form[action=?]', user_password_path, count: 1
+  end
+
   test 'UPDATE should set the new password of the user who opened the reset link' do
     user = f.user(:create)
     token = user.send_reset_password_instructions

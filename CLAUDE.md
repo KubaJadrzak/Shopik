@@ -16,7 +16,7 @@ This is a hobby project that only runs locally and will never be deployed, so th
 - `bin/reset`: drops, recreates, migrates and seeds the database
 
 **Tests:**
-- `bin/test`: full Minitest suite. SimpleCov writes line and branch coverage to `coverage/index.html`. Arguments pass through: `bin/test test/integration/orders_controller_test.rb:14` runs one test, by line number.
+- `bin/test`: full Minitest suite. SimpleCov writes line and branch coverage to `coverage/index.html`. Arguments pass through: `bin/test test/integration/orders_controller_test.rb:15` runs one test, by line number.
 - `bin/playwright`: runs Playwright, which boots one test-env server per worker (see Testing). Arguments pass through: `bin/playwright --ui`, or `bin/playwright orders/purchase/iframe` to filter by path. Set the worker count with `E2E_WORKERS=2 bin/playwright`, not `--workers`.
 
 **Code quality.** CI runs three parallel jobs on every push: `typecheck_and_lint` (RuboCop, Sorbet, `tsc`, ESLint), `tests` (Minitest, then Playwright) and `vulnerability_check` (the three scans below).

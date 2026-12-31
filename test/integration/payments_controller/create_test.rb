@@ -2,7 +2,6 @@
 # frozen_string_literal: true
 
 require 'test_helper'
-require 'vcr'
 
 module PaymentsControllerTest
   class CreateTest < ActionDispatch::IntegrationTest
@@ -146,6 +145,8 @@ module PaymentsControllerTest
 
         assert_equal '10.00', body['amount']
         assert_equal 'PLN', body['currency']
+        assert_equal 'sale', body['kind']
+        assert_equal payment.public_id, body['title']
         assert_equal payment.public_id, body['description']
         assert body['positive_url'].end_with?(finish_payment_path(payment))
         assert body['negative_url'].end_with?(finish_payment_path(payment))
@@ -277,6 +278,26 @@ module PaymentsControllerTest
       assert_equal 'storing', payment.cof
     end
 
+    test 'CREATE should store the card of an iframe payment when the customer saves it' do
+      stub_request(:post, 'https://sandbox.espago.com/api/charges')
+        .to_return(status: 201, body: { id: 'pay_1', state: 'tds_redirected', redirect_url: 'https://sandbox.espago.com/3ds' }.to_json)
+
+      post payments_path, params: { order_number: @order.public_id, integration: 'iframe', card_token: 'cc_1', save_card: 'true' }
+
+      assert_requested(:post, 'https://sandbox.espago.com/api/charges', times: 1) { |req| JSON.parse(req.body)['cof'] == 'storing' }
+      assert_equal 'storing', @order.payments.sole.cof
+    end
+
+    test 'CREATE should store the card of an iframe3 payment when the customer saves it' do
+      stub_request(:post, 'https://sandbox.espago.com/api/charges/init')
+        .to_return(status: 201, body: { id: 'pay_1', state: 'new', payment_token: 'token_1' }.to_json)
+
+      post payments_path, params: { order_number: @order.public_id, integration: 'iframe3', save_card: 'true' }
+
+      assert_requested(:post, 'https://sandbox.espago.com/api/charges/init', times: 1) { |req| JSON.parse(req.body)['cof'] == 'storing' }
+      assert_equal 'storing', @order.payments.sole.cof
+    end
+
     test 'CREATE should not save a card from a wallet or a saved card' do
       card = f.card(:create, user: @user)
       stub_request(:post, 'https://start.espago.com/api/apple_pay_token').to_return(status: 201, body: { json: 'token' }.to_json)
@@ -291,6 +312,15 @@ module PaymentsControllerTest
         assert_nil order.payments.sole.cof
       end
       assert_requested(:post, 'https://sandbox.espago.com/api/charges', times: 2) { |req| !JSON.parse(req.body).key?('cof') }
+    end
+
+    test 'CREATE should redirect to the page where Espago asks which currency to pay in' do
+      charge = { id: 'pay_1', state: 'dcc_decision', dcc_decision_information: { redirect_url: 'https://sandbox.espago.com/dcc/pay_1' } }
+      stub_request(:post, 'https://sandbox.espago.com/api/charges').to_return(status: 201, body: charge.to_json)
+
+      post payments_path, params: { order_number: @order.public_id, integration: 'iframe', card_token: 'cc_1' }
+
+      assert_redirected_to 'https://sandbox.espago.com/dcc/pay_1'
     end
 
     test 'CREATE should log the request as it was sent and the response as it was received' do

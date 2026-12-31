@@ -1,5 +1,5 @@
-# frozen_string_literal: true
 # typed: strict
+# frozen_string_literal: true
 
 require 'test_helper'
 
@@ -14,5 +14,15 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
     get account_path
     assert_response :success
+  end
+
+  test 'CREATE should render the form with the error when the password is wrong' do
+    user = f.user(:create)
+
+    post user_session_path, params: { user: { email: user.email, password: 'wrong' } }
+
+    assert_response 422
+    assert_select '.alert', 'Invalid email or password.'
+    assert_select 'form[action=?] input[type=password]', user_session_path, count: 1
   end
 end

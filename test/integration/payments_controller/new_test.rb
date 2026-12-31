@@ -9,18 +9,17 @@ module PaymentsControllerTest
 
     setup do
       @user = f.user(:create) #: User
-      @card = f.card(:create, user: @user) #: Card
       @order = f.order(:create, user: @user) #: Order
       sign_in @user
     end
 
     test 'NEW should give every card radio its own id and label' do
-      other_card = f.card(:create, user: @user)
+      cards = [f.card(:create, user: @user), f.card(:create, user: @user)]
 
       get new_payment_path(order_number: @order.public_id)
 
       assert_response :success
-      [@card, other_card].each do |card|
+      cards.each do |card|
         assert_select 'input[type=radio][id=?][value=?]', card.public_id, card.public_id, count: 1
         assert_select 'label[for=?]', card.public_id, count: 1
       end
@@ -70,14 +69,14 @@ module PaymentsControllerTest
       assert_equal [['Hat', '5.00 zł', '2', '10.00 zł'], ['Hat', '4.00 zł', '1', '4.00 zł']], rows[1..2]
     end
 
-    test 'NEW should not offer an expired card' do
-      expired = f.card(:create, user: @user, year: 1.month.ago.year, month: 1.month.ago.month)
+    test 'NEW should offer only the Saved Cards of the customer that have not expired' do
+      card = f.card(:create, user: @user)
+      f.card(:create, user: @user, year: 1.month.ago.year, month: 1.month.ago.month)
+      f.card(:create)
 
       get new_payment_path(order_number: @order.public_id)
 
-      assert_response :success
-      assert_select 'input[type=radio][value^=card_]', count: 1
-      assert_select 'input[type=radio][value=?]', expired.public_id, count: 0
+      assert_equal [card.public_id], css_select('input[type=radio][value^=card_]').pluck('value')
     end
 
     test 'NEW should list the order items at the price they were ordered at' do

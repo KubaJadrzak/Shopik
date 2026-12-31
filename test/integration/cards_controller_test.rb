@@ -2,7 +2,6 @@
 # typed: strict
 
 require 'test_helper'
-require 'vcr'
 
 class CardsControllerTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers

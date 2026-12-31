@@ -2,7 +2,6 @@
 # typed: strict
 
 require 'test_helper'
-require 'vcr'
 
 class ReturnsControllerTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
@@ -49,6 +48,19 @@ class ReturnsControllerTest < ActionDispatch::IntegrationTest
     request = payment.requests.refund_charge.sole
     assert_equal 'api/charges/pay_a29zMWhroJ8j9BZv/refund', request.path
     assert_equal 'refunded', request.response&.state
+  end
+
+  test 'CREATE should refund the prices of all chosen items together' do
+    f.payment(:create, :settled, order: @order, espago_charge_id: 'pay_1')
+    stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund')
+      .to_return(status: 201, body: { id: 'pay_1', state: 'refunded', last_refund: { id: 'rfd_1', state: 'executed' } }.to_json)
+
+    post order_returns_path(@order), params: { order_item_ids: [@hat.id, @socks.id] }
+
+    assert_requested(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund', times: 1) do |req|
+      assert_equal '14.00', JSON.parse(req.body)['amount']
+    end
+    assert_equal BigDecimal('14.00'), @order.returns.sole.amount
   end
 
   test 'CREATE should make the order Returned once every item is returned' do
@@ -128,6 +140,19 @@ class ReturnsControllerTest < ActionDispatch::IntegrationTest
     assert_not_requested refund
   end
 
+  test 'CREATE should not return an item of another order' do
+    f.payment(:create, :settled, order: @order, espago_charge_id: 'pay_1')
+    other_item = f.order(:create).order_items.sole
+    refund = stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/refund')
+
+    post order_returns_path(@order), params: { order_item_ids: [other_item.id] }
+
+    assert_redirected_to new_order_return_path(@order)
+    assert_equal 'Choose the items you want to return.', flash[:alert]
+    assert_equal 0, Return.count
+    assert_not_requested refund
+  end
+
   test 'CREATE should ask for items when none is chosen' do
     f.payment(:create, :settled, order: @order, espago_charge_id: 'pay_1')
 
@@ -183,5 +208,13 @@ class ReturnsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to account_path
     assert_equal 'We are experiencing an issue with your Order!', flash[:alert]
     assert_equal 0, order.returns.count
+  end
+
+  test 'NEW should redirect to sign in when signed out' do
+    sign_out @user
+
+    get new_order_return_path(@order)
+
+    assert_redirected_to new_user_session_path
   end
 end

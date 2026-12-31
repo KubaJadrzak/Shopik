@@ -48,6 +48,17 @@ class BackRequestsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'executed', response.state
   end
 
+  test 'RECEIVE should not replace the charge of a payment with another one' do
+    payment = f.payment(:create, :executed, espago_charge_id: 'pay_1')
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+      .to_return(status: 200, body: { id: 'pay_1', state: 'executed', reversable: true }.to_json)
+
+    post back_request_path, params: { id: 'pay_2', description: payment.public_id, state: 'rejected' }.to_json, headers: @headers
+
+    assert_equal 'pay_1', payment.reload.espago_charge_id
+    assert_equal 'executed', payment.state
+  end
+
   test 'RECEIVE should not log a charge of an order whose customer deleted their account' do
     payment = f.payment(:create, :settled, order: f.order(:create, user: nil), espago_charge_id: 'pay_1')
 
@@ -121,6 +132,16 @@ class BackRequestsControllerTest < ActionDispatch::IntegrationTest
 
   test 'RECEIVE should answer 401 without Espago credentials' do
     post back_request_path, params: '{}', headers: { 'Content-Type' => 'application/json' }
+
+    assert_response :unauthorized
+  end
+
+  test 'RECEIVE should answer 401 with a wrong login' do
+    credentials = ActionController::HttpAuthentication::Basic.encode_credentials(
+      'wrong', Rails.application.credentials.dig(:espago, :password_basic_auth),
+    )
+
+    post back_request_path, params: '{}', headers: { 'Authorization' => credentials, 'Content-Type' => 'application/json' }
 
     assert_response :unauthorized
   end

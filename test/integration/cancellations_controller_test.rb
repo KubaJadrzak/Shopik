@@ -2,7 +2,6 @@
 # typed: strict
 
 require 'test_helper'
-require 'vcr'
 
 class CancellationsControllerTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
@@ -135,6 +134,21 @@ class CancellationsControllerTest < ActionDispatch::IntegrationTest
     assert_nil @order.reload.cancelled_at
   end
 
+  test 'CREATE should reverse a payment that goes through before its charge can be discarded' do
+    payment = f.payment(:create, order: @order, state: 'tds_redirected', espago_charge_id: 'pay_1')
+    stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/discard').to_return(status: 422)
+    stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+      .to_return(status: 200, body: { id: 'pay_1', state: 'executed', reversable: true }.to_json)
+    stub_request(:delete, 'https://sandbox.espago.com/api/charges/pay_1')
+      .to_return(status: 200, body: { id: 'pay_1', state: 'reversed' }.to_json)
+
+    post order_cancellation_path(@order)
+
+    assert_equal 'Cancellation successful!', flash[:notice]
+    assert_equal 'reversed', payment.reload.state
+    assert_equal 'Cancelled', @order.reload.state
+  end
+
   test 'CREATE should not cancel an order that the customer starts to pay for in the meantime' do
     f.payment(:create, order: @order, state: 'tds_redirected', espago_charge_id: 'pay_1')
     stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/discard').to_return do
@@ -184,5 +198,13 @@ class CancellationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to account_path
     assert_equal 'We are experiencing an issue with your Order!', flash[:alert]
     assert_nil order.reload.cancelled_at
+  end
+
+  test 'CREATE should redirect to sign in when signed out' do
+    sign_out @user
+
+    post order_cancellation_path(@order)
+
+    assert_redirected_to new_user_session_path
   end
 end

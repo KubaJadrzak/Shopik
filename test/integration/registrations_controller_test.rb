@@ -185,24 +185,33 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal user, order.user
   end
 
-  test 'DESTROY should keep the account while an order is on its way or a return is being refunded' do
+  test 'DESTROY should keep the account while an order is being prepared for shipment or is on its way' do
     user = f.user(:create)
-    preparing = f.payment(:create, :executed, order: f.order(:create, user:)).order #: as !nil
-    shipped = f.payment(:create, :executed, order: f.order(:create, user:), settled_at: Time.current).order #: as !nil
-    refunding = f.payment(:create, :settled, order: f.order(:create, user:)).order #: as !nil
-    f.order_return(:create, order: refunding, refund_state: 'unconfirmed')
+    payment = f.payment(:create, :executed, order: f.order(:create, user:))
     sign_in user
 
-    [preparing, shipped, refunding].each do |order|
+    [nil, Time.current].each do |settled_at|
+      payment.update!(settled_at:)
+
       delete user_registration_path
 
       assert_redirected_to account_path
       assert_equal 'Some of your orders are still on their way or being refunded, so your account is still here. Please try again once they are done!', flash[:alert]
       assert User.exists?(user.id)
-      order.destroy!
     end
+  end
+
+  test 'DESTROY should keep the account while a return is being refunded' do
+    user = f.user(:create)
+    order = f.order(:create, user:)
+    f.payment(:create, :settled, order:)
+    f.order_return(:create, order:, refund_state: 'unconfirmed')
+    sign_in user
 
     delete user_registration_path
-    assert_not User.exists?(user.id)
+
+    assert_redirected_to account_path
+    assert_equal 'Some of your orders are still on their way or being refunded, so your account is still here. Please try again once they are done!', flash[:alert]
+    assert User.exists?(user.id)
   end
 end

@@ -16,7 +16,7 @@ module PaymentsControllerTest
 
     test 'FINISH should save the card of a storing payment once' do
       payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1', cof: :storing)
-      card = { last4: '0006', company: 'VI', first_name: 'Jan', last_name: 'Kowalski', month: 1, year: 2030 }
+      card = { card_identifier: 'cid_1', last4: '0006', company: 'VI', first_name: 'Jan', last_name: 'Kowalski', month: 1, year: 2030 }
       stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
         .to_return(status: 200, body: { id: 'pay_1', state: 'executed', client: 'cli_new', card: }.to_json)
 
@@ -24,6 +24,8 @@ module PaymentsControllerTest
 
       saved = @user.cards.sole
       assert_equal 'cli_new', saved.espago_client_id
+      assert_equal 'cid_1', saved.card_identifier
+      assert_equal ['VI', '0006', 'Jan', 'Kowalski', 1, 2030], [saved.company, saved.last4, saved.first_name, saved.last_name, saved.month, saved.year]
       assert_equal saved, payment.reload.card
     end
 
@@ -69,6 +71,17 @@ module PaymentsControllerTest
       assert_equal saved, payment.reload.card
     end
 
+    test 'FINISH should not replace another Saved Card when neither card has an identifier' do
+      f.card(:create, user: @user, espago_client_id: 'cli_old', card_identifier: nil)
+      payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1', cof: :storing)
+      charge = { id: 'pay_1', state: 'executed', client: 'cli_new', card: { last4: '0006', month: 1, year: 2030 } }
+      stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1').to_return(status: 200, body: charge.to_json)
+
+      get finish_payment_path(payment)
+
+      assert_equal %w[cli_new cli_old], @user.cards.pluck(:espago_client_id).sort
+    end
+
     test 'FINISH should not move a Saved Card of another user that has the same card' do
       others = f.card(:create, espago_client_id: 'cli_other', card_identifier: 'cid_1')
       payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1', cof: :storing)
@@ -83,18 +96,29 @@ module PaymentsControllerTest
       assert_no_enqueued_jobs only: DeleteEspagoClientJob
     end
 
-    test 'FINISH should keep the client of the Saved Card that the customer paid with' do
-      saved = f.card(:create, user: @user, espago_client_id: 'cli_1', card_identifier: 'cid_1')
-      payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1', integration: 'saved_card', card: saved)
+    test 'FINISH should not save a card that the customer did not choose to save' do
+      payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1')
       card = { card_identifier: 'cid_1', last4: '0006', company: 'VI', month: 1, year: 2030 }
       stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
         .to_return(status: 200, body: { id: 'pay_1', state: 'executed', client: 'cli_1', card: }.to_json)
 
       get finish_payment_path(payment)
 
-      assert_equal saved, payment.reload.card
-      assert_equal 'cli_1', saved.reload.espago_client_id
-      assert_no_enqueued_jobs only: DeleteEspagoClientJob
+      assert_equal 'executed', payment.reload.state
+      assert_equal 0, Card.count
+    end
+
+    test 'FINISH should not save the card of a rejected payment' do
+      payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1', cof: :storing)
+      card = { card_identifier: 'cid_1', last4: '0006', company: 'VI', month: 1, year: 2030 }
+      stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+        .to_return(status: 200, body: { id: 'pay_1', state: 'rejected', client: 'cli_1', card: }.to_json)
+
+      get finish_payment_path(payment)
+
+      assert_equal 'Payment rejected!', flash[:alert]
+      assert_equal 'rejected', payment.reload.state
+      assert_equal 0, Card.count
     end
 
     test 'FINISH should record a paid payment and save a card that carries no name' do
