@@ -14,6 +14,7 @@ Shopik is a demo shop whose real purpose is a complete and secure integration wi
 - Saving a card while paying through Secure Web Page, iFrame or iFrame 3.0, paying with it later, and deleting saved cards.
 - Cancelling an order until it ships, which reverses its payment or, if it is unpaid, discards its charge, and returning any items of a delivered order within 14 days, each return a partial refund of its own. An order ships when Espago settles its payment and is delivered a day later.
 - Retrying a payment that was rejected or never finished. An unfinished charge is discarded at Espago first, so nobody can pay twice for one order.
+- Deleting an account together with its Saved Cards and unpaid orders. The orders that were paid for stay, without the customer.
 - Payment status checks every five minutes and whenever a page needs them, plus an endpoint for Espago's webhooks (back requests). Pages don't wait for a check: a job does it, and the open page refreshes itself.
 - Live page updates through Turbo 8 `broadcasts_refreshes`.
 
@@ -72,7 +73,7 @@ Once a payment is `executed`, its order is paid. Until Espago settles the charge
    ESPAGO_BASE_URL=https://sandbox.espago.com
    ```
 
-   `APP_HOST_URL` is where Espago sends the browser back after a payment. You can also set `REDIS_URL`, which defaults to `redis://localhost:6379/0`.
+   `APP_HOST_URL` is where Espago sends the browser back after a payment. `ESPAGO_BASE_URL` is where Shopik sends its requests, and any address other than the sandbox's also switches Espago's card forms to live. You can also set `REDIS_URL`, which defaults to `redis://localhost:6379/0`.
 
 3. Add your Espago credentials. The committed `config/credentials.yml.enc` is encrypted with my key, so delete it and create your own:
 

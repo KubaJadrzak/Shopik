@@ -29,7 +29,7 @@ This is a hobby project that only runs locally and will never be deployed, so th
 
 ## Architecture
 
-[GLOSSARY.md](GLOSSARY.md) defines the domain terms; use them in code and in the UI. The one exception is Customer, which is the `User` model, as Devise names it. [docs/adr/](docs/adr/) explains the decisions behind settlement, payment states and retries.
+[GLOSSARY.md](GLOSSARY.md) defines the domain terms; use them in code and in the UI. The one exception is Customer, which is the `User` model, as Devise names it. [docs/adr/](docs/adr/) explains the decisions behind payment states, retries, settlement, shipping, deleted accounts and what Shopik covers.
 
 ### Domain
 - There is no `Cart` model. The cart is `User has_and_belongs_to_many :cart_products` (class `Product`) through the `cart_products` join table, which has no model. Adding a product twice stores two rows: the quantity is the number of duplicate rows (`User#cart_quantities`). `CartsController`, `/cart` and `Views::Carts::Show` keep the cart name.
