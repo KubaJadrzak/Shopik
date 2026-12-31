@@ -35,6 +35,9 @@ module Integration
     #: -> bool
     def saves_cards? = false
 
+    #: (::Order, PaymentForm) -> ::Card?
+    def saved_card(_order, _form) = nil
+
     #: (::Order, PaymentForm) -> String?
     def payment_means(_order, _form) = nil
 

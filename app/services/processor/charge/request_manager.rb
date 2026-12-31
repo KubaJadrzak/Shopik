@@ -43,7 +43,7 @@ module Processor
         # Espago sends reversable: true with an executed charge until it settles it, and then leaves the field out.
         @payment.settled_at ||= Time.current if @payment.executed? && !charge.reversable
         @payment.save!
-        save_card(charge) if @payment.saved_change_to_state?(to: 'executed')
+        Card::Save.new(@payment, charge).process if @payment.storing? && @payment.saved_change_to_state?(to: 'executed')
       end
 
       #: (EspagoClient::Model::Charge) -> void
@@ -69,15 +69,6 @@ module Processor
       def assign_payment_method
         payment_method = ESPAGO_PAYMENT_METHODS[JSON.parse(@raw_body.to_s)['payment_method']]
         @payment.payment_method = payment_method if payment_method
-      end
-
-      #: (EspagoClient::Model::Charge) -> void
-      def save_card(charge)
-        if @payment.storing?
-          Card::Save.new(@payment, charge).process
-        elsif @payment.saved_card?
-          @payment.update!(card: @payment.user.cards.find_by(espago_client_id: charge.client))
-        end
       end
     end
   end

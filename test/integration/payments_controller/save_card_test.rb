@@ -83,9 +83,9 @@ module PaymentsControllerTest
       assert_no_enqueued_jobs only: DeleteEspagoClientJob
     end
 
-    test 'SUCCESS should link a payment with a Saved Card to that card and keep its client' do
+    test 'SUCCESS should keep the client of the Saved Card that the customer paid with' do
       saved = f.card(:create, user: @user, espago_client_id: 'cli_1', card_identifier: 'cid_1')
-      payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1', integration: 'saved_card')
+      payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1', integration: 'saved_card', card: saved)
       card = { card_identifier: 'cid_1', last4: '0006', company: 'VI', month: 1, year: 2030 }
       stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
         .to_return(status: 200, body: { id: 'pay_1', state: 'executed', client: 'cli_1', card: }.to_json)

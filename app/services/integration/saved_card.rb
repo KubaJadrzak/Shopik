@@ -20,15 +20,19 @@ module Integration
     def selected_by?(param) = param.start_with?('card_')
 
     # @override
-    #: (::Order, PaymentForm) -> String
-    def payment_means(order, form)
+    #: (::Order, PaymentForm) -> ::Card
+    def saved_card(order, form)
       user = order.user #: as !nil
       card = user.cards.find_by(public_id: form.integration) #: ::Card?
       payment_error! unless card
       payment_error!('This card has expired!') if card.expired?
 
-      card.espago_client_id
+      card
     end
+
+    # @override
+    #: (::Order, PaymentForm) -> String
+    def payment_means(order, form) = saved_card(order, form).espago_client_id
 
     private
 

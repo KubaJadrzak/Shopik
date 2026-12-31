@@ -81,6 +81,7 @@ class PaymentsController < ApplicationController
       amount:         order.total_price,
       integration:    integration.name,
       payment_method: integration.payment_method,
+      card:           integration.saved_card(order, form),
       cof:            (:storing if integration.saves_cards? && form.save_card),
       kind:           :sale,
     )

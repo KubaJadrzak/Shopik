@@ -236,6 +236,7 @@ module PaymentsControllerTest
       assert_equal @order.total_price, payment.amount
       assert_equal 'saved_card', payment.integration
       assert_equal 'saved_card', payment.payment_method
+      assert_equal card, payment.card
       assert payment.espago_charge_id
       assert payment.espago_client_id
       assert_equal %w[create_charge], payment.requests.map(&:action)
