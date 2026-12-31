@@ -18,7 +18,7 @@ class UserLockingTest < ActiveSupport::TestCase
   # Every thread needs its own database connection, which the transaction around a test would take away.
   self.use_transactional_tests = false
 
-  teardown { User.destroy_all }
+  teardown { DatabaseCleaner.clean_with(:deletion) }
 
   test 'two requests at the same moment should place only one order' do
     user = f.user(:create)
