@@ -1,30 +1,37 @@
 # typed: strict
 # frozen_string_literal: true
 
-class Components::GooglePayModal < Components::Base
+class Components::GooglePayModal < Components::WalletModal
   ID = 'googlePayModal'
 
   #: (amount: BigDecimal, email: String) -> void
   def initialize(amount:, email:)
-    @amount = amount
+    super(amount:)
     @email = email
   end
 
-  #: -> void
-  def view_template
-    div(class: 'modal fade', id: ID, tabindex: '-1', aria_label: 'Google Pay') do
-      div(class: 'modal-dialog modal-dialog-centered google-pay-sheet') do
-        div(class: 'modal-content') do
-          top_bar
-          account_row
-          card_row
-          bottom_bar
-        end
-      end
-    end
-  end
-
   private
+
+  # @override
+  #: -> String
+  def modal_id = ID
+
+  # @override
+  #: -> String
+  def wallet_name = 'Google Pay'
+
+  # @override
+  #: -> String
+  def sheet_class = 'google-pay-sheet'
+
+  # @override
+  #: -> void
+  def sheet
+    top_bar
+    account_row
+    card_row
+    bottom_bar
+  end
 
   #: -> void
   def top_bar

@@ -1,10 +1,10 @@
 # typed: strict
 # frozen_string_literal: true
 
-class Views::Devise::Registrations::Edit < Views::Base
+class Views::Devise::Registrations::Edit < Views::Devise::Base
   #: (resource: ::User, minimum_password_length: Integer?) -> void
   def initialize(resource:, minimum_password_length:)
-    @resource = resource
+    super(resource:)
     @minimum_password_length = minimum_password_length
   end
 

@@ -1,12 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-class Views::Devise::Registrations::New < Views::Base
-  #: (resource: ::User) -> void
-  def initialize(resource:)
-    @resource = resource
-  end
-
+class Views::Devise::Registrations::New < Views::Devise::Base
   #: -> void
   def view_template
     render Components::DeviseCard.new(title: 'Sign Up') do

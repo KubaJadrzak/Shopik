@@ -91,8 +91,8 @@ Models call `broadcasts_refreshes`, and child records `touch` their parents so t
 
 ### Frontend: Phlex + phlex-stimulus
 There are no ERB views apart from the Devise mailer templates. Controllers set `layout false` and call `render Views::Orders::Show.new(order:)`.
-- **Views:** `app/views/**` is the `Views::` namespace. Every view subclasses `Views::Base`, which wraps the page in `Components::Layout`.
-- **Components:** `app/components/**` is the `Components::` namespace and subclasses `Components::Base`, or `DetailsCard` for a card with a grid of details and `TableCard` for one with a table. Autoloading for both namespaces is set up in [config/initializers/phlex.rb](config/initializers/phlex.rb).
+- **Views:** `app/views/**` is the `Views::` namespace. Every view subclasses `Views::Base`, which wraps the page in `Components::Layout`. The Devise pages do so through `Views::Devise::Base`, which takes the user as `resource`.
+- **Components:** `app/components/**` is the `Components::` namespace and subclasses `Components::Base`, or `DetailsCard` for a card with a grid of details, `TableCard` for one with a table and `WalletModal` for the payment sheet of a wallet. Autoloading for both namespaces is set up in [config/initializers/phlex.rb](config/initializers/phlex.rb).
 - **Stimulus controllers come in pairs.** To add one called `foo`, you need both:
   - A TypeScript controller in `app/javascript/controllers/foo_controller.ts`. It extends `TypedController<Element, { targets }>()`, calls `application.register('foo', ...)` itself, and must be imported in `app/javascript/controllers/index.ts`.
   - A Ruby component in `app/components/foo_controller.rb`. It subclasses `Components::Controller` and declares `self.controller_name = 'foo'`, `actions :bar` and `targets :baz`.
