@@ -1,7 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-class Components::PaymentCard < Components::DetailsCard
+class Components::PaymentDetails < Components::DetailsCard
   #: (payment: ::Payment) -> void
   def initialize(payment:)
     @payment = payment

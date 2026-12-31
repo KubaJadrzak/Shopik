@@ -16,7 +16,7 @@ class Views::Users::Cards < Views::Users::Base
     p { 'You have no Saved Cards yet.' } if @cards.none?
     @cards.each do |card|
       div(class: 'mb-4') do
-        a(href: card_path(card), class: 'text-decoration-none text-reset') { render Components::CardDetails.new(card:) }
+        a(href: card_path(card), class: 'text-decoration-none text-reset') { render Components::SavedCardDetails.new(card:) }
       end
     end
   end

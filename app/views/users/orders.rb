@@ -16,7 +16,7 @@ class Views::Users::Orders < Views::Users::Base
     p { 'You have no orders yet.' } if @orders.none?
     @orders.each do |order|
       div(class: 'mb-4') do
-        a(href: order_path(order), class: 'text-decoration-none text-reset') { render Components::OrderCard.new(order:) }
+        a(href: order_path(order), class: 'text-decoration-none text-reset') { render Components::OrderDetails.new(order:) }
       end
     end
   end

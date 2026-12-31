@@ -12,7 +12,7 @@ class Views::Cards::Show < Views::Base
     div(class: 'd-flex flex justify-content-end mb-4') do
       a(class: 'btn btn-primary me-2', href: account_cards_path) { 'Back to Saved Cards' }
     end
-    render Components::CardDetails.new(card: @card)
+    render Components::SavedCardDetails.new(card: @card)
     render Components::PaymentsTable.new(payments: @card.payments)
     div(class: 'd-flex flex justify-content-end mt-4') do
       button_to 'Delete', @card,

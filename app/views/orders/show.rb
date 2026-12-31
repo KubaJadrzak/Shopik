@@ -11,7 +11,7 @@ class Views::Orders::Show < Views::Base
   def view_template
     turbo_stream_from @order
     buttons
-    render Components::OrderCard.new(order: @order)
+    render Components::OrderDetails.new(order: @order)
     render Components::PaymentsTable.new(payments: @order.payments)
     render Components::ReturnsTable.new(returns: @order.returns) if @order.returns.any?
   end

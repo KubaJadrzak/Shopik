@@ -1,7 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-class Components::OrderCard < Components::DetailsCard
+class Components::OrderDetails < Components::DetailsCard
   OUTCOMES = {
     'Payment in Progress'    => :unfinished,
     'Preparing for Shipment' => :success,

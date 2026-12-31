@@ -1,7 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-class Components::CardDetails < Components::DetailsCard
+class Components::SavedCardDetails < Components::DetailsCard
   #: (card: ::Card) -> void
   def initialize(card:)
     @card = card
