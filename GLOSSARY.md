@@ -69,7 +69,7 @@ Shopik's attempt to pay for an **Order**. An **Order** can have several, one for
 _Avoid_: Charge, transaction
 
 **Payment Method**:
-What the **Customer** pays with: a card, BLIK, Google Pay, Apple Pay or a **Saved Card**. On Espago's pages the **Customer** picks it there, so Shopik learns it from the **Charge**.
+What the **Customer** pays with: a card, Google Pay, Apple Pay or a **Saved Card**. On Espago's pages the **Customer** picks it there, so Shopik learns it from the **Charge**.
 _Avoid_: CIT, channel, integration
 
 **Integration**:
@@ -109,7 +109,7 @@ Ending an unfinished **Charge** at Espago so that nobody can pay it any more. A 
 _Avoid_: Resign, cancel
 
 **Settled**:
-Describes a **Payment** whose **Charge** Espago has closed for good, so it can't be undone any more and the money can only be given back as a new transfer. Espago decides when this happens. A **Payment** made with BLIK is **Settled** as soon as it succeeds.
+Describes a **Payment** whose **Charge** Espago has closed for good, so it can't be undone any more and the money can only be given back as a new transfer. Espago decides when this happens.
 _Avoid_: Finalized, delivered
 
 **Reversal**:
