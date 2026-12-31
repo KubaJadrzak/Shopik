@@ -3,7 +3,6 @@
 
 class OrdersController < ApplicationController
   before_action :authenticate_user!
-  before_action :ensure_cart_has_items, only: :create
 
   #: -> void
   def show
@@ -15,15 +14,8 @@ class OrdersController < ApplicationController
 
   #: -> void
   def create
-    order = current_user.orders.new(
-      total_price: current_user.cart_total_price,
-      ordered_at:  Time.current,
-    )
-    order.build_order_items(current_user.cart_products)
+    order = current_user.place_order || raise(OrderError)
 
-    raise OrderError unless order.save
-
-    current_user.cart_products.clear
     redirect_to new_payment_path(order_number: order.public_id)
   end
 
@@ -48,10 +40,5 @@ class OrdersController < ApplicationController
   #: -> ::Order
   def find_order
     current_user.orders.includes(order_items: %i[product returns]).find_by(public_id: params[:public_id]) || raise(OrderError)
-  end
-
-  #: -> void
-  def ensure_cart_has_items
-    raise OrderError if current_user.cart_products.empty?
   end
 end
