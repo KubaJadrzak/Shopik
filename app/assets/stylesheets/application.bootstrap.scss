@@ -466,7 +466,7 @@ pre {
   font-size: .75rem;
 }
 
-.payment-history-entry {
+.espago-history-entry {
   border-top: 1px solid $zh-line;
 
   summary {
@@ -503,7 +503,7 @@ pre {
         grid-row: 1;
       }
 
-      .payment-history-refund {
+      .espago-history-refund {
         grid-column: 1 / -1;
 
         &:empty {

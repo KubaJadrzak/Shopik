@@ -13,6 +13,6 @@ class Views::Payments::Show < Views::Base
       a(class: 'btn btn-primary me-2', href: order_path(@payment.order)) { 'Back to Order' }
     end
     render Components::PaymentDetails.new(payment: @payment)
-    render Components::PaymentHistory.new(payment: @payment)
+    render Components::EspagoHistory.new(payment: @payment)
   end
 end

@@ -1,7 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-class Components::PaymentHistoryEntry < Components::Base
+class Components::EspagoHistoryEntry < Components::Base
   #: (request: ::Request?, response: ::Response?) -> void
   def initialize(request:, response:)
     @request = request
@@ -16,13 +16,13 @@ class Components::PaymentHistoryEntry < Components::Base
 
   #: -> void
   def view_template
-    details(class: 'payment-history-entry') do
+    details(class: 'espago-history-entry') do
       summary(class: routine? ? 'text-body-secondary' : nil) do
         span { recorded_at.strftime('%b %e, %Y %H:%M:%S') }
         span { @request ? @request.action.humanize : 'Back request' }
         span { http_status }
         span { state_badge }
-        span(class: 'payment-history-refund') { refund_result }
+        span(class: 'espago-history-refund') { refund_result }
         i(class: 'bi bi-chevron-down')
       end
       messages

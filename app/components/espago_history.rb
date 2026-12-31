@@ -1,7 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-class Components::PaymentHistory < Components::Base
+class Components::EspagoHistory < Components::Base
   #: (payment: ::Payment) -> void
   def initialize(payment:)
     @payment = payment
@@ -23,22 +23,22 @@ class Components::PaymentHistory < Components::Base
 
   private
 
-  #: -> Array[Components::PaymentHistoryEntry]
+  #: -> Array[Components::EspagoHistoryEntry]
   def entries
-    @entries ||= (request_entries + back_request_entries).sort_by(&:recorded_at) #: Array[Components::PaymentHistoryEntry]?
+    @entries ||= (request_entries + back_request_entries).sort_by(&:recorded_at) #: Array[Components::EspagoHistoryEntry]?
   end
 
-  #: -> Array[Components::PaymentHistoryEntry]
+  #: -> Array[Components::EspagoHistoryEntry]
   def request_entries
     @payment.requests.includes(:response).map do |request|
-      Components::PaymentHistoryEntry.new(request:, response: request.response)
+      Components::EspagoHistoryEntry.new(request:, response: request.response)
     end
   end
 
-  #: -> Array[Components::PaymentHistoryEntry]
+  #: -> Array[Components::EspagoHistoryEntry]
   def back_request_entries
     @payment.responses.back_requests.map do |response|
-      Components::PaymentHistoryEntry.new(request: nil, response:)
+      Components::EspagoHistoryEntry.new(request: nil, response:)
     end
   end
 end

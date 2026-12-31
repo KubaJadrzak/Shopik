@@ -57,7 +57,7 @@ module PaymentsControllerTest
       get payment_path(payment)
 
       assert_response :success
-      rows = css_select('.payment-history-entry summary').map { |row| row.css('> span').drop(1).map { |cell| cell.text.strip } }
+      rows = css_select('.espago-history-entry summary').map { |row| row.css('> span').drop(1).map { |cell| cell.text.strip } }
       assert_equal(
         [
           ['Register web page', '201', 'New', ''],
@@ -67,7 +67,7 @@ module PaymentsControllerTest
           ['Check charge', 'No response', '', ''],
         ], rows,
       )
-      assert_select '.payment-history-entry summary.text-body-secondary', count: 2
+      assert_select '.espago-history-entry summary.text-body-secondary', count: 2
     end
 
     test 'SHOW should pretty-print JSON bodies and show other bodies as they are' do
@@ -78,8 +78,8 @@ module PaymentsControllerTest
       get payment_path(payment)
 
       assert_response :success
-      assert_select '.payment-history-entry code', text: 'POST api/charges'
-      assert_equal ["{\n  \"amount\": \"10.00\"\n}", '<h1>Bad Gateway</h1>'], css_select('.payment-history-entry pre').map(&:text)
+      assert_select '.espago-history-entry code', text: 'POST api/charges'
+      assert_equal ["{\n  \"amount\": \"10.00\"\n}", '<h1>Bad Gateway</h1>'], css_select('.espago-history-entry pre').map(&:text)
     end
 
     test 'SHOW should say when nothing was sent yet' do
