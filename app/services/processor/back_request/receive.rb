@@ -3,7 +3,7 @@
 
 module Processor
   module BackRequest
-    class Create
+    class Receive
       #: (EspagoClient::BackRequest) -> void
       def initialize(back_request)
         @back_request = back_request

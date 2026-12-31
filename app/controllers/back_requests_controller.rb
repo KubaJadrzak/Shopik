@@ -9,7 +9,7 @@ class BackRequestsController < ApplicationController
   def receive
     back_request = EspagoClient::BackRequest.new(request.raw_post)
 
-    check = ::Processor::BackRequest::Create.new(back_request).process
+    check = ::Processor::BackRequest::Receive.new(back_request).process
 
     head check&.request_uncertain? ? :service_unavailable : :ok
   rescue EspagoClient::ParseError
