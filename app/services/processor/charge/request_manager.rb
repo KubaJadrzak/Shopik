@@ -4,8 +4,7 @@
 module Processor
   module Charge
     class RequestManager
-      # What Espago calls the payment methods it offers on its page.
-      PAYMENT_METHODS = { 'cc' => :card, 'google_pay' => :google_pay, 'apple_pay' => :apple_pay }.freeze #: Hash[String, Symbol]
+      ESPAGO_PAYMENT_METHODS = { 'cc' => :card, 'google_pay' => :google_pay, 'apple_pay' => :apple_pay }.freeze #: Hash[String, Symbol]
 
       #: (::Payment payment, EspagoClient::Response[EspagoClient::Model::Charge] response) -> void
       def initialize(payment, response)
@@ -61,13 +60,14 @@ module Processor
             espago_payment_token: charge.payment_token,
           }.compact,
         )
+        # Until there is a transaction, Espago answers `cc`, whatever the customer will pick.
         assign_payment_method if charge.transaction_id && !@payment.direct_charge?
       end
 
-      # Read from Espago's raw answer, because the gem's charge leaves it out. Until there is a transaction, Espago says `cc` whatever the customer will pick.
+      # Read from Espago's raw answer, because the gem's charge leaves it out.
       #: -> void
       def assign_payment_method
-        payment_method = PAYMENT_METHODS[JSON.parse(@raw_body.to_s)['payment_method']]
+        payment_method = ESPAGO_PAYMENT_METHODS[JSON.parse(@raw_body.to_s)['payment_method']]
         @payment.payment_method = payment_method if payment_method
       end
 
