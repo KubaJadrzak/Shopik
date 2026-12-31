@@ -27,14 +27,16 @@ module PaymentsControllerTest
 
     test 'SUCCESS should say that the customer has not finished paying while Espago waits for them' do
       payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1')
-      stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
-        .to_return(status: 200, body: { id: 'pay_1', state: 'tds_redirected' }.to_json)
 
-      get success_payment_path(payment)
+      %w[new tds2_challenge tds_redirected dcc_decision blik_decision blik_redirected].each do |state|
+        stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1').to_return(status: 200, body: { id: 'pay_1', state: }.to_json)
 
-      assert_redirected_to order_path(@order)
-      assert_equal "You haven't finished paying for this order.", flash[:alert]
-      assert_equal 'tds_redirected', payment.reload.state
+        get success_payment_path(payment)
+
+        assert_redirected_to order_path(@order)
+        assert_equal "You haven't finished paying for this order.", flash[:alert], state
+        assert_equal state, payment.reload.state
+      end
     end
 
     test 'SUCCESS should say a payment is being processed while Espago works on it without the customer' do
