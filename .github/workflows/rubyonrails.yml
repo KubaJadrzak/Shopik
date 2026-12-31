@@ -67,14 +67,8 @@ jobs:
           node-version: '24'
           cache: 'yarn'
 
-      - name: Install dependencies
-        run: |
-          yarn install
-          bundle install
-
-      - name: Set up database
-        run: |
-          bin/setup
+      - name: Install dependencies and set up database
+        run: bin/setup
 
       - name: Run Minitest
         run: bin/test
@@ -90,7 +84,7 @@ jobs:
           path: coverage/
 
       - name: Install Playwright browsers
-        run: npx playwright install
+        run: npx playwright install chromium
 
       - name: Run Playwright tests
         id: playwright

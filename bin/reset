@@ -1,4 +1,7 @@
-echo "Reseting database and applying migrations"
+#!/usr/bin/env bash
+set -e
+
+echo "Resetting database and applying migrations"
 DISABLE_DATABASE_ENVIRONMENT_CHECK=1 bundle exec rails db:migrate:reset
 
 echo "Applying seeds"
