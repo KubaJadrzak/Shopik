@@ -35,9 +35,9 @@ class Views::Orders::Show < Views::Base
 
   #: -> void
   def payment_button
-    if @order.payments.empty? && @order.payable?
+    if @order.payments.empty? && @order.accepts_payment?
       a(class: 'btn btn-success me-2', href: new_payment_path(order_number: @order.public_id)) { 'Pay' }
-    elsif @order.retryable?
+    elsif @order.payable?
       button_to 'Retry Payment', retry_payment_order_path(@order),
                 method: :post, class: 'btn btn-success me-2', data: { turbo: false }
     end

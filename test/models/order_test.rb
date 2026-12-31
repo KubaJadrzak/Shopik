@@ -50,22 +50,22 @@ class OrderTest < ActiveSupport::TestCase
     f.payment(:create, order:, state: 'new')
 
     assert_equal 'Cancelled', order.reload.state
+    assert_not_predicate order, :accepts_payment?
     assert_not_predicate order, :payable?
-    assert_not_predicate order, :retryable?
   end
 
-  test 'an order should be payable only when every payment failed' do
+  test 'an order should accept a payment only when every earlier one failed' do
     order = f.order(:create)
-    assert_predicate order, :payable?
+    assert_predicate order, :accepts_payment?
 
     f.payment(:create, order:, state: 'rejected')
     f.payment(:create, order:, state: 'refused')
-    assert_predicate order.reload, :payable?
+    assert_predicate order.reload, :accepts_payment?
 
     (EspagoClient::Model::Charge::STATES - EspagoClient::Model::Charge::DECLINED_STATES + %w[unconfirmed state_added_later]).each do |state|
       order = f.payment(:create, state:).order #: as !nil
 
-      assert_not_predicate order.reload, :payable?, state
+      assert_not_predicate order.reload, :accepts_payment?, state
     end
   end
 

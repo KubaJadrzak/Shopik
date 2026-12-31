@@ -2,7 +2,7 @@ import { test, expect } from '../../../support/test'
 import { app, appFactories, appEval } from '../../../support/on-rails'
 import { login, placeOrder, swpSuccess } from '../../../support/command'
 
-test.describe('Order Retry after an abandoned payment', () => {
+test.describe('Order Retry after a payment that waits for its customer', () => {
   test.beforeEach(async ({ page }) => {
     await app('clean')
     await appFactories([

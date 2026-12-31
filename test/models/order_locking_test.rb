@@ -8,10 +8,10 @@ class OrderLockingTest < ActiveSupport::TestCase
   class SlowOrder < Order
     # @override
     #: -> bool
-    def payable?
-      payable = super
+    def accepts_payment?
+      accepts_payment = super
       sleep 0.2
-      payable
+      accepts_payment
     end
   end
 

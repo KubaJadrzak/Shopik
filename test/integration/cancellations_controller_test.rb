@@ -112,7 +112,7 @@ class CancellationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 'discarded', payment.reload.state
     assert_equal 'Cancelled', @order.reload.state
     assert_not_nil @order.cancelled_at
-    assert_not_predicate @order, :payable?
+    assert_not_predicate @order, :accepts_payment?
   end
 
   test 'CREATE should cancel an order without payments without asking Espago' do

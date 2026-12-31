@@ -9,7 +9,7 @@ class PaymentsController < ApplicationController
   #: -> void
   def new
     order = find_order(params[:order_number])
-    return redirect_unpayable_order(order) unless order.payable?
+    return redirect_order_with_payment(order) unless order.accepts_payment?
 
     render Views::Payments::New.new(order:, cards: current_user.cards.unexpired, public_key: espago_public_key)
   end
@@ -30,12 +30,12 @@ class PaymentsController < ApplicationController
     payment_error! unless form.valid?
 
     order = find_order(form.order_number)
-    return redirect_unpayable_order(order) unless order.payable?
+    return redirect_order_with_payment(order) unless order.accepts_payment?
 
     integration = Integration.from_param(form.integration.to_s) || payment_error!
     payment_means = integration.payment_means(order, form)
     payment = start_payment(order, integration, form)
-    return redirect_unpayable_order(order) unless payment
+    return redirect_order_with_payment(order) unless payment
 
     response = ::Processor::Charge::Create.new(payment, payment_means:).process
     return redirect_to iframe3_payment_path(payment) if iframe3_started?(payment, response)
@@ -76,7 +76,7 @@ class PaymentsController < ApplicationController
   end
 
   #: (::Order) -> void
-  def redirect_unpayable_order(order)
+  def redirect_order_with_payment(order)
     redirect_to order_path(order), alert: 'This order already has a payment!'
   end
 

@@ -53,7 +53,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_payment_path(order_number: order.public_id)
   end
 
-  test 'RETRY_PAYMENT should first discard the charge of an abandoned payment' do
+  test 'RETRY_PAYMENT should first discard the charge of a payment that waits for its customer' do
     order = f.order(:create, user: @user)
     payment = f.payment(:create, order:, espago_charge_id: 'pay_1')
     discard = stub_request(:post, 'https://sandbox.espago.com/api/charges/pay_1/discard')

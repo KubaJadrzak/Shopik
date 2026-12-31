@@ -81,16 +81,16 @@ class Order < PublicIdRecord
 
   #: (**untyped) -> ::Payment?
   def start_payment(**attributes)
-    with_lock { payments.create!(state: 'new', **attributes) if payable? }
+    with_lock { payments.create!(state: 'new', **attributes) if accepts_payment? }
   end
 
   #: -> bool
-  def payable?
+  def accepts_payment?
     cancelled_at.nil? && payments.all?(&:failed?)
   end
 
   #: -> bool
-  def retryable?
+  def payable?
     cancelled_at.nil? && payments.none?(&:successful?)
   end
 
