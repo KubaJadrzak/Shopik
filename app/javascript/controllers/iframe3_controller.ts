@@ -1,5 +1,4 @@
 import { Controller } from '@hotwired/stimulus'
-import { loadEspagoMain, loadScript } from '../utils/requests'
 import { application } from './application'
 
 class Iframe3Controller extends Controller<HTMLElement> {
@@ -17,18 +16,16 @@ class Iframe3Controller extends Controller<HTMLElement> {
   declare readonly espagoChargeIdValue: string
   declare readonly finishPathValue: string
 
-  connect() {
-    loadEspagoMain()
-      .then(() => this.loadIframe3())
-      .then(() => this.showIframe3())
-      .catch(error => console.error('Error:', error))
+  async connect() {
+    try {
+      await this.openFrame()
+    } catch (error) {
+      console.error(error)
+      this.finishPayment()
+    }
   }
 
-  loadIframe3() {
-    return loadScript('https://js.espago.com/espagoFrame.js')
-  }
-
-  async showIframe3() {
+  async openFrame() {
     const espagoFrame = new EspagoFrame({
       key: this.publicKeyValue,
       env: this.liveValue ? 'production' : 'sandbox',
@@ -37,9 +34,12 @@ class Iframe3Controller extends Controller<HTMLElement> {
     })
     await espagoFrame.init()
 
-    const finish = () => window.location.assign(this.finishPathValue)
+    const finishPayment = () => this.finishPayment()
+    await espagoFrame.open({ onPaymentResult: finishPayment, onError: finishPayment, onClose: finishPayment })
+  }
 
-    espagoFrame.open({ onPaymentResult: finish, onError: finish, onClose: finish })
+  finishPayment() {
+    window.location.assign(this.finishPathValue)
   }
 }
 

@@ -10,7 +10,9 @@ class Views::Payments::Iframe3 < Views::Base
   #: -> void
   def view_template
     render Components::Iframe3Controller.new(payment: @payment) do
-      div { p { 'You can pay in the window that opens here.' } }
+      p { 'You can pay in the window that opens here.' }
     end
+    # Not `async`, because the controller needs `EspagoFrame` as soon as it connects.
+    script(src: 'https://js.espago.com/espagoFrame.js')
   end
 end

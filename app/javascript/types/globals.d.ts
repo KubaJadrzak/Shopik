@@ -5,7 +5,7 @@ declare function showEspagoFrame(): void
 
 /** Espago iFrame 3.0, defined by https://js.espago.com/espagoFrame.js */
 declare class EspagoFrame {
-  constructor(options: { key: string, env: string, payment: string, token: string })
+  constructor(options: { key: string, env: 'production' | 'sandbox', payment: string, token: string })
   init(): Promise<void>
-  open(callbacks: { onPaymentResult: () => void, onError: () => void, onClose: () => void }): void
+  open(callbacks: { onPaymentResult: () => void, onError: () => void, onClose: () => void }): Promise<void>
 }

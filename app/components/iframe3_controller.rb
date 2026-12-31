@@ -16,8 +16,7 @@ module Components
     #: ?{ -> void } -> void
     def view_template(&)
       div(
-        class: 'iframe3',
-        data:  {
+        data: {
           controller: self.class.controller_name,
           self.class.value_key(:public_key)           => Shopik.espago_public_key,
           self.class.value_key(:live)                 => Shopik.espago_live?.to_s,
