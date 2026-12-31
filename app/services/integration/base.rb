@@ -40,6 +40,10 @@ module Integration
     #: (::Order, PaymentForm) -> ::Card?
     def saved_card(_order, _form) = nil
 
+    # Nil where the customer has nothing left to do.
+    #: (::Payment, EspagoClient::Model::Charge) -> String?
+    def next_page(_payment, charge) = charge.redirect_url || charge.dcc_decision_information&.redirect_url
+
     private
 
     #: (::Payment) -> String

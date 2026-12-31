@@ -35,10 +35,11 @@ class PaymentsController < ApplicationController
     payment = order.start_payment(integration, card: integration.saved_card(order, form), save_card: form.save_card)
     return payment_not_accepted(order) unless payment
 
-    response = ::Processor::Charge::Create.new(payment, payment_means:).process
-    return redirect_to iframe3_payment_path(payment) if iframe3_started?(payment, response)
+    charge = ::Processor::Charge::Create.new(payment, payment_means:).process.body
+    next_page = integration.next_page(payment, charge) if charge
+    return redirect_to next_page, allow_other_host: true if next_page.present?
 
-    continue_payment(payment, response)
+    finish_payment(payment)
   end
 
   #: -> void
@@ -71,24 +72,6 @@ class PaymentsController < ApplicationController
   #: (::Order) -> void
   def payment_not_accepted(order)
     redirect_to order_path(order), alert: order.cancelled? ? 'This order was cancelled!' : 'This order already has a payment!'
-  end
-
-  # An iFrame 3.0 charge starts in state new with a payment token, and the customer then pays on Shopik's iframe3 page.
-  #: (::Payment, EspagoClient::Response::Charge) -> bool
-  def iframe3_started?(payment, response)
-    charge = response.body
-    return false unless payment.iframe3? && charge
-
-    charge.new? && charge.payment_token.present?
-  end
-
-  #: (::Payment, EspagoClient::Response::Charge) -> void
-  def continue_payment(payment, response)
-    charge = response.body
-    redirect_url = charge&.redirect_url || charge&.dcc_decision_information&.redirect_url
-    return redirect_to redirect_url, allow_other_host: true if redirect_url.present?
-
-    finish_payment(payment)
   end
 
   #: (::Payment) -> void
