@@ -88,7 +88,7 @@ module PaymentsControllerTest
       { 'cc' => 'card', 'google_pay' => 'google_pay', 'apple_pay' => 'apple_pay', 'added_later' => nil }.each do |espago_name, payment_method|
         payment = f.payment(:create, order: f.order(:create, user: @user), espago_charge_id: 'pay_1', integration: 'secure_web_page')
         stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
-          .to_return(status: 200, body: { id: 'pay_1', state: 'executed', payment_method: espago_name }.to_json)
+          .to_return(status: 200, body: { id: 'pay_1', state: 'executed', transaction_id: 'tr_1', payment_method: espago_name }.to_json)
 
         get success_payment_path(payment)
 
@@ -96,25 +96,67 @@ module PaymentsControllerTest
       end
     end
 
+    test 'SUCCESS should leave the payment method open until the customer pays, although Espago already names one' do
+      payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1', integration: 'secure_web_page')
+      stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
+        .to_return(status: 200, body: { id: 'pay_1', state: 'new', payment_method: 'cc' }.to_json)
+
+      get success_payment_path(payment)
+
+      assert_nil payment.reload.payment_method
+    end
+
     test 'SUCCESS should keep the payment method of a Saved Card, which Espago reports as a card' do
       payment = f.payment(:create, order: @order, espago_charge_id: 'pay_1', integration: 'saved_card', payment_method: 'saved_card')
       stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
-        .to_return(status: 200, body: { id: 'pay_1', state: 'executed', payment_method: 'cc' }.to_json)
+        .to_return(status: 200, body: { id: 'pay_1', state: 'executed', transaction_id: 'tr_1', payment_method: 'cc' }.to_json)
 
       get success_payment_path(payment)
 
       assert_equal 'saved_card', payment.reload.payment_method
     end
 
-    test 'SUCCESS should keep a payment executed when Espago says its charge was refunded' do
-      payment = f.payment(:create, :settled, order: @order, espago_charge_id: 'pay_1')
+    test 'SUCCESS should count a payment whose charge was refunded as executed, and not take over the transaction of the refund' do
+      settled = f.payment(:create, :settled, order: @order, espago_charge_id: 'pay_1', transaction_id: 'tr_1')
+      unfinished = f.payment(:create, order: f.order(:create, user: @user), espago_charge_id: 'pay_1')
       stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1')
-        .to_return(status: 200, body: { id: 'pay_1', state: 'refunded' }.to_json)
+        .to_return(status: 200, body: { id: 'pay_1', state: 'refunded', transaction_id: 'tr_refund' }.to_json)
+
+      [settled, unfinished].each do |payment|
+        get success_payment_path(payment)
+
+        assert_equal 'executed', payment.reload.state
+        assert_predicate payment, :settled?
+        assert_equal 'refunded', payment.responses.sole.state
+      end
+      assert_equal ['tr_1', nil], [settled.transaction_id, unfinished.transaction_id]
+    end
+
+    test 'SUCCESS should not let an answer that arrives late undo a newer one' do
+      [%w[executed tds_redirected], %w[reversed executed]].each do |newer, late|
+        payment = f.payment(:create, order: f.order(:create, user: @user), espago_charge_id: 'pay_1')
+        stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1').to_return do
+          Payment.find(payment.id).update!(state: newer)
+          { status: 200, body: { id: 'pay_1', state: late }.to_json }
+        end
+
+        get success_payment_path(payment)
+
+        assert_equal newer, payment.reload.state
+        assert_equal 'Payment successful!', flash[:notice]
+      end
+    end
+
+    test 'SUCCESS should keep an order shipped when an answer from before the settlement arrives late' do
+      payment = f.payment(:create, :executed, order: @order, espago_charge_id: 'pay_1')
+      stub_request(:get, 'https://sandbox.espago.com/api/charges/pay_1').to_return do
+        Payment.find(payment.id).update!(settled_at: Time.current)
+        { status: 200, body: { id: 'pay_1', state: 'executed', reversable: true }.to_json }
+      end
 
       get success_payment_path(payment)
 
-      assert_equal 'executed', payment.reload.state
-      assert_equal 'refunded', payment.responses.sole.state
+      assert_equal 'Shipped', @order.reload.state
     end
 
     test 'SUCCESS should not change the state of the payment when the check fails' do

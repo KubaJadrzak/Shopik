@@ -71,6 +71,9 @@ class Payment < PublicIdRecord
   def direct_charge? = Integration.of(self).direct_charge?
 
   #: -> bool
+  def card_not_saved? = storing? && successful? && card.nil?
+
+  #: -> bool
   def settled? = !settled_at.nil?
 
   #: -> bool

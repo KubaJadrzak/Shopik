@@ -16,10 +16,10 @@ module Processor
 
       private
 
-      #: (EspagoClient::Request::Base[untyped, EspagoClient::Response::Charge] request, action: Symbol, ?charge_details: bool) -> EspagoClient::Response::Charge
-      def send_request(request, action:, charge_details: true)
+      #: (EspagoClient::Request::Base[untyped, EspagoClient::Response::Charge] request, action: Symbol) -> EspagoClient::Response::Charge
+      def send_request(request, action:)
         response = RequestSender.new(@payment).process(request, action:)
-        RequestManager.new(@payment, response, charge_details:).process
+        RequestManager.new(@payment, response).process
         response
       end
     end

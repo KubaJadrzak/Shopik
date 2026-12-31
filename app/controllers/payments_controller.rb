@@ -113,7 +113,9 @@ class PaymentsController < ApplicationController
 
   #: (::Payment) -> Hash[Symbol, String]
   def payment_flash(payment)
-    if payment.successful?
+    if payment.card_not_saved?
+      { notice: "Payment successful, but we couldn't save your card." }
+    elsif payment.successful?
       { notice: 'Payment successful!' }
     elsif payment.refused?
       { alert: "We couldn't start your payment. Please try again!" }
