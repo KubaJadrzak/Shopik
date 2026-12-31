@@ -25,24 +25,22 @@ class Views::Payments::New < Views::Base
           strong { number_to_currency(@order.total_price) }
         end
         payment_form
-        a(id: 'pay_btn', class: 'btn btn-primary w-100 mt-4', data: { action: PaymentController.process_payment_action }) { 'Pay' }
         p(class: 'text-center text-muted mb-0') { small { 'Payments provided by Espago' } }
       end
-      user = @order.user #: as !nil
-      render Components::GooglePayModal.new(amount: @order.total_price, email: user.email)
-      render Components::ApplePayModal.new(amount: @order.total_price)
+      render Components::GooglePayModal.new(order: @order)
+      render Components::ApplePayModal.new(order: @order)
     end
+    iframe_script
   end
 
   private
 
   #: -> void
   def payment_form
-    form_with url: payments_path, method: :post,
-              html: { id: 'espago_form', data: { turbo: false } } do |form|
+    form_with url: payments_path, html: { id: 'espago_form', data: { turbo: false } } do
       hidden_field_tag :order_number, @order.public_id
       integrations
-      form.submit 'Process Payment', class: 'd-none', data: PaymentController.form_btn_target_anchor
+      button(type: 'submit', id: 'pay_btn', class: 'btn btn-primary w-100 mt-4', data: PaymentController.open_iframe_on('click')) { 'Pay' }
     end
   end
 
@@ -61,8 +59,6 @@ class Views::Payments::New < Views::Base
       render Components::GooglePayButton.new
       render Components::ApplePayButton.new
     end
-    wallet_radio('google_pay')
-    wallet_radio('apple_pay')
   end
 
   #: (String value, String text, ?checked: bool) -> void
@@ -85,6 +81,7 @@ class Views::Payments::New < Views::Base
   #: -> void
   def save_card_switch
     div(class: 'form-check form-switch mt-3') do
+      # After Back, the browser selects the earlier radio again without a change event, but before `pageshow`.
       input(
         class: 'form-check-input',
         type:  'checkbox',
@@ -92,25 +89,20 @@ class Views::Payments::New < Views::Base
         id:    'save_card',
         name:  'save_card',
         value: 'true',
-        data:  PaymentController.save_card_target_anchor,
+        data:  merge(PaymentController.save_card_target_anchor, PaymentController.update_save_card_on('pageshow@window')),
       )
       whitespace
       label(class: 'form-check-label', for: 'save_card') { 'Save card information for future payments' }
     end
   end
 
-  # Hidden radios that `PaymentController#payWithWallet` checks before submitting the form.
-  #: (String) -> void
-  def wallet_radio(id)
-    div(class: 'form-check d-none') do
-      input(
-        class: 'form-check-input',
-        type:  'radio',
-        name:  'integration',
-        id:,
-        value: id,
-        data:  PaymentController.integration_target_anchor,
-      )
-    end
+  # Espago's script reads its settings from this tag, and puts the card token into `#espago_form`, which it then submits.
+  #: -> void
+  def iframe_script
+    script(
+      async: true,
+      src:   'https://js.espago.com/iframe.js',
+      data:  { id: 'EspagoFrameScript', key: Shopik.espago_public_key, live: Shopik.espago_live?.to_s, button: 'Pay' },
+    )
   end
 end

@@ -11,8 +11,8 @@ class Components::ApplePayModal < Components::WalletModal
   def modal_id = ID
 
   # @override
-  #: -> String
-  def wallet_name = 'Apple Pay'
+  #: -> Integration::ApplePay
+  def integration = Integration::ApplePay.new
 
   # @override
   #: -> String
@@ -24,7 +24,7 @@ class Components::ApplePayModal < Components::WalletModal
     top_bar
     payment_card
     total
-    pay_button
+    pay_button('Pay', 'apple-pay-sheet-pay')
   end
 
   #: -> void
@@ -51,16 +51,7 @@ class Components::ApplePayModal < Components::WalletModal
   def total
     div(class: 'apple-pay-sheet-total') do
       div(class: 'apple-pay-sheet-muted') { 'Pay Shopik' }
-      div(class: 'apple-pay-sheet-amount') { number_to_currency(@amount) }
+      div(class: 'apple-pay-sheet-amount') { number_to_currency(@order.total_price) }
     end
-  end
-
-  #: -> void
-  def pay_button
-    button(
-      type:  'button',
-      class: 'apple-pay-sheet-pay',
-      data:  Components::PaymentController.pay_with_wallet_on('click', wallet: 'apple_pay'),
-    ) { 'Pay' }
   end
 end

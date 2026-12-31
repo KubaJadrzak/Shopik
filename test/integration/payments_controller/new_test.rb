@@ -26,9 +26,25 @@ module PaymentsControllerTest
       end
       assert_select 'label[for=iframe]', text: 'iFrame (legacy)', count: 1
       assert_select '#espago_form input[type=checkbox][name=save_card][value=true]', count: 1
+      assert_select '#espago_form button[type=submit]', text: 'Pay', count: 1
     end
 
-    test 'NEW should run the scripts of Espago against the environment that ESPAGO_BASE_URL names' do
+    test 'NEW should give each wallet sheet a form that pays for the order with that wallet' do
+      get new_payment_path(order_number: @order.public_id)
+
+      assert_select "#googlePayModal form[method=post][action='#{payments_path}']", count: 1 do
+        assert_select 'input[name=order_number][value=?]', @order.public_id, count: 1
+        assert_select 'input[name=integration][value=google_pay]', count: 1
+        assert_select 'button[type=submit][data-turbo=false]', text: 'Continue', count: 1
+      end
+      assert_select "#applePayModal form[method=post][action='#{payments_path}']", count: 1 do
+        assert_select 'input[name=order_number][value=?]', @order.public_id, count: 1
+        assert_select 'input[name=integration][value=apple_pay]', count: 1
+        assert_select 'button[type=submit][data-turbo=false]', text: 'Pay', count: 1
+      end
+    end
+
+    test 'NEW should run the iFrame against the environment that ESPAGO_BASE_URL names' do
       base_url = ENV.fetch('ESPAGO_BASE_URL')
 
       { 'https://sandbox.espago.com' => 'false', 'https://live.example.com' => 'true' }.each do |url, live|
@@ -36,7 +52,7 @@ module PaymentsControllerTest
 
         get new_payment_path(order_number: @order.public_id)
 
-        assert_select '[data-controller=payment][data-payment-live-value=?]', live, count: 1
+        assert_select 'script[data-id=EspagoFrameScript][data-live=?]', live, count: 1
       end
     ensure
       ENV['ESPAGO_BASE_URL'] = base_url

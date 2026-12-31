@@ -4,12 +4,6 @@
 class Components::GooglePayModal < Components::WalletModal
   ID = 'googlePayModal'
 
-  #: (amount: BigDecimal, email: String) -> void
-  def initialize(amount:, email:)
-    super(amount:)
-    @email = email
-  end
-
   private
 
   # @override
@@ -17,8 +11,8 @@ class Components::GooglePayModal < Components::WalletModal
   def modal_id = ID
 
   # @override
-  #: -> String
-  def wallet_name = 'Google Pay'
+  #: -> Integration::GooglePay
+  def integration = Integration::GooglePay.new
 
   # @override
   #: -> String
@@ -43,9 +37,10 @@ class Components::GooglePayModal < Components::WalletModal
 
   #: -> void
   def account_row
+    user = @order.user #: as !nil
     div(class: 'google-pay-sheet-row') do
-      span(class: 'google-pay-sheet-avatar') { @email.first.to_s.upcase }
-      span { @email }
+      span(class: 'google-pay-sheet-avatar') { user.email.first.to_s.upcase }
+      span { user.email }
     end
   end
 
@@ -62,13 +57,9 @@ class Components::GooglePayModal < Components::WalletModal
     div(class: 'google-pay-sheet-bottom-bar') do
       div do
         div(class: 'google-pay-sheet-muted') { 'Total' }
-        div(class: 'fw-medium') { number_to_currency(@amount) }
+        div(class: 'fw-medium') { number_to_currency(@order.total_price) }
       end
-      button(
-        type:  'button',
-        class: 'google-pay-sheet-continue',
-        data:  Components::PaymentController.pay_with_wallet_on('click', wallet: 'google_pay'),
-      ) { 'Continue' }
+      pay_button('Continue', 'google-pay-sheet-continue')
     end
   end
 end

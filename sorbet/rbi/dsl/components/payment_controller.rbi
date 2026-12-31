@@ -12,21 +12,6 @@ class Components::PaymentController
   extend PhlexControllerMethods
 
   module PhlexControllerMethods
-    # Returns the identifier of `formBtn`
-    # target on `"payment"` Stimulus controller
-    #
-    # Result: `"formBtn"`
-    sig { returns(String) }
-    def form_btn_target; end
-
-    # Returns an anchor hash for `formBtn`
-    # target on `"payment"` Stimulus controller
-    # that can be used to attach this target to a particular DOM element.
-    #
-    # Result: `{ payment-target => "formBtn" }`
-    sig { returns(T::Hash[String, String]) }
-    def form_btn_target_anchor; end
-
     # Returns the identifier of `integration`
     # target on `"payment"` Stimulus controller
     #
@@ -42,31 +27,18 @@ class Components::PaymentController
     sig { returns(T::Hash[String, String]) }
     def integration_target_anchor; end
 
-    # Returns the identifier of `payWithWallet`
+    # Returns the identifier of `openIframe`
     # action on `"payment"` Stimulus controller
     #
-    # Result: `"payment#payWithWallet"`
+    # Result: `"payment#openIframe"`
     sig { returns(String) }
-    def pay_with_wallet_action; end
+    def open_iframe_action; end
 
-    # Returns na anchor hash that can be used to attach `payWithWallet`
-    # action on `"payment"` Stimulus controller
-    # to a particular DOM event.
-    sig { params(event_name: String, wallet: String).returns(T::Hash[T.any(Symbol, String), String]) }
-    def pay_with_wallet_on(event_name, wallet:); end
-
-    # Returns the identifier of `processPayment`
-    # action on `"payment"` Stimulus controller
-    #
-    # Result: `"payment#processPayment"`
-    sig { returns(String) }
-    def process_payment_action; end
-
-    # Returns na anchor hash that can be used to attach `processPayment`
+    # Returns na anchor hash that can be used to attach `openIframe`
     # action on `"payment"` Stimulus controller
     # to a particular DOM event.
     sig { params(event_name: String).returns(T::Hash[T.any(Symbol, String), String]) }
-    def process_payment_on(event_name); end
+    def open_iframe_on(event_name); end
 
     # Returns the identifier of `saveCard`
     # target on `"payment"` Stimulus controller
