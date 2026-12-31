@@ -11,7 +11,10 @@ module Processor
         return unless charge_id
 
         request = EspagoClient::Request::Charge::Reverse.new(env: Shopik.espago_env, charge_id:)
-        send_request(request, action: :reverse_charge)
+        response = send_request(request, action: :reverse_charge)
+        Check.new(@payment).process unless @payment.reversed?
+
+        response
       end
     end
   end

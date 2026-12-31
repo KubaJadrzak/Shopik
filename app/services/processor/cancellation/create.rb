@@ -25,15 +25,8 @@ module Processor
       #: (::Payment) -> Symbol
       def reverse(payment)
         Charge::Check.new(payment).process
-        return outcome(payment) if payment.reversed? || payment.settled?
+        response = Charge::Reverse.new(payment).process if payment.reversable?
 
-        response = Charge::Reverse.new(payment).process
-        Charge::Check.new(payment).process unless payment.reversed?
-        outcome(payment, response)
-      end
-
-      #: (::Payment, ?EspagoClient::Response[EspagoClient::Model::Charge]?) -> Symbol
-      def outcome(payment, response = nil)
         if payment.reversed? then :cancelled
         elsif payment.settled? then :shipped
         elsif response&.request_uncertain? then :uncertain
